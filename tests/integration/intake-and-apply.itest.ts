@@ -1,0 +1,255 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { applyToIntake, withdrawApplication } from "@/app/actions/application";
+import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
+import { prisma } from "@/lib/db";
+import { listPublicIntakes } from "@/lib/queries/intakes";
+import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+
+beforeEach(async () => {
+  await resetDatabase();
+});
+
+async function publishedIntake(recruiterId: string, title: string, overrides = {}) {
+  signInAs(recruiterId);
+  const created = await createIntake(intakeInput({ title, ...overrides }), { acknowledgeOverlap: true });
+  if (!created.ok) throw new Error(`create failed: ${created.error}`);
+  const published = await publishIntake(created.intakeId);
+  if (!published.ok) throw new Error("publish failed");
+  return created;
+}
+
+describe("intake lifecycle", () => {
+  it("creates a draft with system code, five stages and both benchmarks", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    signInAs(recruiter.id);
+    const created = await createIntake(intakeInput());
+    expect(created).toMatchObject({ ok: true });
+    if (!created.ok) return;
+    expect(created.code).toMatch(/^INT-ARMY-2000-0001$/);
+    const stored = await prisma.intake.findUniqueOrThrow({
+      where: { id: created.intakeId },
+      include: { stages: true, benchmarks: true },
+    });
+    expect(stored.status).toBe("DRAFT");
+    expect(stored.stages).toHaveLength(5);
+    expect(stored.benchmarks).toHaveLength(2);
+  });
+
+  it("rejects a reused title in the same branch, case-insensitively", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    signInAs(recruiter.id);
+    await createIntake(intakeInput({ title: "Same Title" }));
+    expect(await createIntake(intakeInput({ title: "same title" }))).toEqual({ ok: false, error: "title_taken" });
+    const navy = await createRecruiter("NAVY");
+    signInAs(navy.id);
+    expect(await createIntake(intakeInput({ title: "same title" }))).toMatchObject({ ok: true });
+  });
+
+  it("warns about an overlapping published intake of the same branch and track until acknowledged", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    await publishedIntake(recruiter.id, "First drive");
+    signInAs(recruiter.id);
+    const warned = await createIntake(intakeInput({ title: "Second drive" }));
+    expect(warned).toMatchObject({ ok: false, error: "overlap" });
+    expect(await createIntake(intakeInput({ title: "Second drive" }), { acknowledgeOverlap: true })).toMatchObject({
+      ok: true,
+    });
+    // A different track does not overlap.
+    expect(
+      await createIntake(
+        intakeInput({ title: "Enlist drive", track: "ENLISTMENT", minEducation: "SPM", minCgpa: null }),
+      ),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("blocks a recruiter from touching another branch's intake", async () => {
+    const army = await createRecruiter("ARMY");
+    const navy = await createRecruiter("NAVY");
+    const created = await publishedIntake(army.id, "Army drive");
+    signInAs(navy.id);
+    expect(await updateIntake(created.intakeId, intakeInput({ title: "Hijacked" }))).toEqual({
+      ok: false,
+      error: "forbidden",
+    });
+    expect(await publishIntake(created.intakeId)).toEqual({ ok: false, error: "forbidden" });
+    expect(await deleteDraftIntake(created.intakeId)).toEqual({ ok: false, error: "forbidden" });
+  });
+
+  it("denies applicants and anonymous users", async () => {
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    expect(await createIntake(intakeInput())).toEqual({ ok: false, error: "forbidden" });
+    signInAs(null);
+    expect(await createIntake(intakeInput())).toEqual({ ok: false, error: "forbidden" });
+  });
+
+  it("freezes criteria once an application exists but allows the close date to move", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const created = await publishedIntake(recruiter.id, "Frozen drive");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    expect(await applyToIntake(created.intakeId)).toMatchObject({ ok: true });
+
+    signInAs(recruiter.id);
+    expect(await updateIntake(created.intakeId, intakeInput({ title: "Frozen drive", ageMax: 35 }))).toEqual({
+      ok: false,
+      error: "edit_blocked",
+      reason: "CRITERIA_LOCKED",
+    });
+    expect(
+      await updateIntake(created.intakeId, intakeInput({ title: "Frozen drive", closesOn: "2099-06-30", quota: 50 })),
+    ).toEqual({ ok: true });
+    expect(await deleteDraftIntake(created.intakeId)).toEqual({ ok: false, error: "wrong_status" });
+  });
+
+  it("audits changed field names, never values", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const created = await publishedIntake(recruiter.id, "Audited drive");
+    await updateIntake(created.intakeId, intakeInput({ title: "Audited drive", quota: 7342 }));
+    const entry = await prisma.auditLog.findFirstOrThrow({ where: { action: "intake.update" } });
+    expect(entry.changedFields).toEqual(["quota"]);
+    // Ids are random, so leave them out of the comparison.
+    const visible = { action: entry.action, changedFields: entry.changedFields, remark: entry.remark };
+    expect(JSON.stringify(visible)).not.toContain("7342");
+  });
+});
+
+describe("public listing", () => {
+  it("shows only published intakes, with closed ones behind the archive filter", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    await publishedIntake(recruiter.id, "Open drive");
+    await publishedIntake(recruiter.id, "Closed drive", { opensOn: "2000-01-01", closesOn: "2000-02-01", track: "SPECIALIST" });
+    signInAs(recruiter.id);
+    await createIntake(intakeInput({ title: "Hidden draft", track: "ENLISTMENT", minEducation: "SPM", minCgpa: null }));
+
+    const current = await listPublicIntakes({});
+    expect(current.items.map((item) => item.title)).toEqual(["Open drive"]);
+    const archived = await listPublicIntakes({ archive: "true" });
+    expect(archived.items.map((item) => item.title)).toEqual(["Closed drive"]);
+  });
+});
+
+describe("applying", () => {
+  it("creates an application with a Verification result and a system code", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Apply drive");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    const result = await applyToIntake(intake.intakeId);
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    expect(result.code).toMatch(/^APP-ARMY-\d{4}-0001$/);
+    const application = await prisma.application.findUniqueOrThrow({
+      where: { id: result.applicationId },
+      include: { results: true },
+    });
+    expect(application.currentStage).toBe("VERIFICATION");
+    expect(application.results).toMatchObject([{ stage: "VERIFICATION", outcome: "PENDING" }]);
+  });
+
+  it("rejects a duplicate application and double submit", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Dup drive");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    const results = await Promise.all([applyToIntake(intake.intakeId), applyToIntake(intake.intakeId)]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.find((result) => !result.ok)).toMatchObject({ error: "already_applied" });
+  });
+
+  it("enforces the cap of 2 active applications even under concurrent submits", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const a = await publishedIntake(recruiter.id, "Drive A");
+    const b = await publishedIntake(recruiter.id, "Drive B", { track: "SPECIALIST" });
+    const c = await publishedIntake(recruiter.id, "Drive C", { track: "ENLISTMENT", minEducation: "SPM", minCgpa: null });
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    const results = await Promise.all([a, b, c].map((intake) => applyToIntake(intake.intakeId)));
+    expect(results.filter((result) => result.ok)).toHaveLength(2);
+    expect(results.find((result) => !result.ok)).toMatchObject({ error: "cap_reached" });
+  });
+
+  it("frees a slot when an application is withdrawn", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const a = await publishedIntake(recruiter.id, "Drive A");
+    const b = await publishedIntake(recruiter.id, "Drive B", { track: "SPECIALIST" });
+    const c = await publishedIntake(recruiter.id, "Drive C", { track: "ENLISTMENT", minEducation: "SPM", minCgpa: null });
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    const first = await applyToIntake(a.intakeId);
+    await applyToIntake(b.intakeId);
+    expect(await applyToIntake(c.intakeId)).toMatchObject({ error: "cap_reached" });
+    if (!first.ok) throw new Error("setup failed");
+    expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
+    expect(await applyToIntake(c.intakeId)).toMatchObject({ ok: true });
+  });
+
+  it("rechecks eligibility on the server", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Strict drive");
+    const lowCgpa = await createApplicant("low", { cgpa: "2.00" });
+    signInAs(lowCgpa.id);
+    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "not_eligible", failures: ["CGPA"] });
+    const tooOld = await createApplicant("old", { dateOfBirth: "1970-01-01" });
+    signInAs(tooOld.id);
+    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "not_eligible", failures: ["TOO_OLD"] });
+  });
+
+  it("refuses closed, upcoming and draft intakes", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const closed = await publishedIntake(recruiter.id, "Closed", { opensOn: "2000-01-01", closesOn: "2000-02-01" });
+    const upcoming = await publishedIntake(recruiter.id, "Upcoming", {
+      opensOn: "2098-01-01",
+      closesOn: "2098-02-01",
+      track: "SPECIALIST",
+    });
+    signInAs(recruiter.id);
+    const draft = await createIntake(
+      intakeInput({ title: "Draft", track: "ENLISTMENT", minEducation: "SPM", minCgpa: null }),
+    );
+    if (!draft.ok) throw new Error("setup failed");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    expect(await applyToIntake(closed.intakeId)).toEqual({ ok: false, error: "not_open" });
+    expect(await applyToIntake(upcoming.intakeId)).toEqual({ ok: false, error: "not_open" });
+    expect(await applyToIntake(draft.intakeId)).toEqual({ ok: false, error: "not_found" });
+  });
+
+  it("needs a profile, and recruiters cannot apply", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Any drive");
+    signInAs(recruiter.id);
+    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "forbidden" });
+    const bare = await prisma.user.create({
+      data: { email: "bare@test.local", passwordHash: "x", role: "applicant" },
+    });
+    signInAs(bare.id);
+    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "profile_required" });
+  });
+
+  it("only lets the owner withdraw, and not from the interview stage", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Withdraw drive");
+    const owner = await createApplicant("owner");
+    const other = await createApplicant("other");
+    signInAs(owner.id);
+    const applied = await applyToIntake(intake.intakeId);
+    if (!applied.ok) throw new Error("setup failed");
+
+    signInAs(other.id);
+    expect(await withdrawApplication(applied.applicationId)).toEqual({ ok: false, error: "not_found" });
+
+    await prisma.application.update({ where: { id: applied.applicationId }, data: { currentStage: "INTERVIEW" } });
+    signInAs(owner.id);
+    expect(await withdrawApplication(applied.applicationId)).toEqual({ ok: false, error: "not_allowed" });
+  });
+
+  it("takes effect immediately when an account is deactivated", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Deactivation drive");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    await prisma.user.update({ where: { id: applicant.id }, data: { active: false } });
+    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "forbidden" });
+  });
+});

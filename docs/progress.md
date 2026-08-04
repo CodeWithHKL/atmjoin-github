@@ -1,0 +1,144 @@
+# Progress
+
+Last updated: 2026-10-23 (end of session 1)
+
+## Current phase
+Backend feature-complete, including documents. Nothing is committed to git yet. Phases 7 and 8 (UI) need the owner's frontend references.
+
+## Resume here (next session)
+1. Ask the owner for the reference/template for the first page; do not invent layouts.
+2. Suggested order: design tokens, theme (light/dark/system, no flash), fonts (Rajdhani headings, Barlow body) and one shared message catalogue; then public pages; then applicant screens; recruiter screens; super admin screens. Playwright setup with the first flow.
+3. Decide whether to make a first git commit (the repo was initialised by create-next-app; nothing has been committed).
+4. Open questions that still need the owner: do recruiters need to see an applicant's IC number (audited reveal or masked)? Should super admins be able to open documents (audited reveal)? Confirm the PROPOSED assumptions in `docs/decisions.md`.
+5. Local setup if starting fresh: `.env` needs `DATABASE_URL` and `AUTH_SECRET` (copy `.env.example`); then `npx prisma migrate dev`, `npm run db:seed`.
+
+## Phases
+- [x] 0. Requirements captured (CLAUDE.md, decisions.md)
+- [x] 1. Data model (Prisma schema, track enum, audit log) and auth, branch-scope helper
+- [x] 2. Intake CRUD + lifecycle, eligibility, apply (cap 2)
+- [x] 3. One stage end to end (Verification): result entry, finalize gate, audit
+- [x] 4. Remaining four stages
+- [x] 5. Final selection preview/confirm, offer response, waitlist promotion
+- [x] 6. Audit log views, super_admin pages
+- [ ] 7. Public pages and design tokens (needs user's frontend references)
+- [ ] 8. Extras
+
+## Documents report
+Built:
+- `lib/documents.ts` (pure): content sniffing by magic bytes, file-name sanitising, required kinds per track, upload policy, verification lock, inline/attachment choice. `lib/storage.ts`: random-key files on local disk, written via a temporary name.
+- `app/actions/document.ts`: `uploadDocument` (multipart form: `kind`, `file`) and `deleteDocument`; both lock the applicant's profile row, audit with field names only, and clean up files on failure.
+- `lib/document-download.ts` and `app/api/documents/[id]/route.ts`: authorised streaming (owner, or recruiter of a branch the applicant applied to); recruiter views are audited; everyone else gets 404, anonymous gets 401.
+- `lib/queries/documents.ts`: the applicant's own list (no storage path) and a recruiter's per-application list with missing kinds; the Verification worklist now carries `missingDocuments`.
+- Migration `document_content_type_size`; `next.config.ts` raises the Server Action body limit to 6 MB.
+- Tests: 88 unit and 81 integration. New ones cover disguised files, oversize, empty, replace removing the old file, the 10-file cap, simultaneous uploads, the verification lock, owner/recruiter/other-branch/super-admin/anonymous access, deactivated accounts, a vanished file, and audit entries not containing file names. A live HTTP check confirmed 401 for anonymous and 404 for an unknown id.
+
+Not done / risks:
+- Uploaded files are not virus-scanned and not encrypted at rest. Images are not re-encoded, so image metadata (such as GPS) is stored as uploaded.
+- Replaced or deleted files are removed after the database commit; a crash in between leaves an unreferenced file and there is no cleanup job.
+- Super admins cannot open documents at all; add an audited reveal if you want that.
+- Local disk storage will not survive a move to multiple servers.
+- The upload action itself is covered by integration tests that call it directly; a browser-driven upload test comes with Playwright once there is a page.
+
+## Phase 6 report
+Built:
+- `app/actions/admin.ts`: `createRecruiter`, `setRecruiterBranch`, `setRecruiterActive` (super_admin only, recruiters only, audited with field names).
+- `app/actions/reveal.ts`: `revealApplicantIc` and `revealApplicantMedical`; the audit entry (reason and target, no value) is written in the same transaction as the read.
+- `lib/queries/admin.ts`: `listRecruiters`, `getCrossBranchMetrics` (counts only), `listAuditLog` (filters and pagination).
+- `app/actions/announcement.ts` and `lib/queries/announcements.ts`: recruiters post to their own published intakes; applicants still in the running are notified and can read them.
+- `app/actions/notification.ts` and `lib/queries/notifications.ts`: list, count unread, mark one or all read, strictly the caller's own.
+- Tests: 75 unit and 67 integration. New ones cover role gates for every new action, immediate effect of a branch change and of deactivation, password hashing, the reveal audit never containing the value, metrics exposing no personal data, audit filters and pagination, the audit table rejecting update and delete, announcement audience, and the earlier-missing login rate limiter tests.
+
+Not done / risks:
+- No password reset, so a recruiter who forgets the temporary password cannot recover it in the app (out of scope in v1, but a real gap).
+- Recruiters have no query that shows an applicant's IC number. If they need it to verify documents, that needs a decision (an audited reveal, or a masked form).
+- Reveal has no rate limit and no second approval.
+- Document upload and download is now built (see the Documents report).
+- The Playwright config and end-to-end flows are not set up yet; they need pages.
+
+## Phase 5 report
+Built:
+- `lib/selection.ts`: pure scoring (fractions x weights), ranking and `computeFinalSelection`, plus a SHA-256 `selectionFingerprint` of the proposed result.
+- `lib/selection-data.ts`: `evaluateFinalSelection` runs the Interview gate and computes the proposal; the preview and the confirming transaction both call it.
+- `previewFinalSelection` (read-only, paginated, name and points only), `getSelectionSummary` (quota, held and free places, next waitlisted) and `listSelection` (offer state derived on read).
+- `app/actions/selection.ts`: `finalizeInterview` (confirm with the fingerprint; recompute and compare inside the transaction), `respondToOffer` (accept or decline once, before the deadline day ends; accepting withdraws the applicant's other live applications), `promoteNextWaitlisted` (row-locks the intake; fails safely if no place is free, the applicant is no longer next, or the intake is completed).
+- `lib/application-rules.ts`: `holdsPlace`, `freePlaces`, `checkOfferResponse`.
+- Applicant progress now includes the derived offer state and deadline, never rank or scores.
+- Tests: 75 unit and 52 integration. New ones cover the scoring formulas, tie-breaks, quota above passers, empty cohort, a stale preview being refused, exactly-once confirm under a triple submit, deadline day boundaries, NO_RESPONSE being derived and not stored, accept-withdraws-others, two simultaneous accepts yielding one, promotion races yielding one, a lapsed offer freeing a place, and a completed intake no longer promoting.
+
+Not done / risks:
+- All score fractions, W, and the 14-day offer window are PROPOSED (see decisions.md, Phase 5). Changing a formula only needs edits in `lib/selection.ts` and `lib/config.ts`.
+- The preview computes the whole cohort in memory and slices the page; fine for a prototype, not for tens of thousands of applicants.
+- Selected and waitlisted rows are written one by one in the confirm transaction (ranks differ); a large cohort would be slow.
+- No "offer deadline near" notification (no scheduler).
+- A declined or lapsed applicant stays at status SELECTED, as the spec says, so any future report must filter on the offer state, not just the status.
+
+## Phase 4 report
+Built:
+- `lib/outcome.ts`: pure `deriveAptitude`, `deriveMedical` (height, BMI, fit for service), `derivePhysical` (three benchmarks), each returning the outcome and the failure reasons.
+- `lib/stage-entry.ts`: pure `buildStageEntry`, an exhaustive switch over the five stages that turns validated input into the outcome and measurement columns.
+- `lib/validation/stage.ts`: per-stage input union (zero run time and out-of-range values rejected; derived stages ignore any outcome the caller sends).
+- `app/actions/stage.ts`: `enterStageResult` now covers all five stages, plus `flagStageResult`. Both go through one shared transaction (shared stage lock, current-stage check, remark rule, audit with field names only). `finalizeStage` now covers Verification, Aptitude, Medical and Physical; Interview is left to Phase 5.
+- `getStageResultDetail`: the branch recruiter's view of one result's measurements (the only place medical values are readable).
+- Migration `result_fit_for_service` adds the doctor's verdict column.
+- Tests: 59 unit and 36 integration. New ones cover derivation at the thresholds, gender-specific benchmarks, a failed medical rejecting regardless of other scores, correcting a score, flag-keeps-measurements, wrong-stage entry, locking after finalize, branch isolation, and that no secret value reaches the audit log, notifications, worklist or the applicant view.
+
+Not done / risks:
+- Interview cannot be finalized and the intake cannot be completed until Phase 5 (final selection).
+- The physical score fraction for ranking is undecided (see decisions.md, Phase 4).
+- Medical fields (height, weight, doctor note) are stored as plain columns. They are kept out of lists, logs and audit text, but are not encrypted at rest, and the super_admin audited-reveal flow is Phase 6.
+- The integration run prints a pg deprecation warning ("client.query() while already executing"). It comes from inside Prisma's own query interpreter on a single transaction connection, not from our code; harmless today but worth rechecking after a Prisma or pg upgrade.
+- I removed one parallel query pair inside a transaction (apply) while looking for it.
+
+## Phase 3 report
+Built:
+- `lib/pipeline.ts`: pure, unit-tested stage order, finalize gate (`checkFinalizeGate`, all blockers reported at once), finalize plan, flag-remark rule, and the applicant-visible stage status. `SUPPORTED_STAGES` is `["VERIFICATION"]`; Phase 4 widens it.
+- `app/actions/stage.ts`: `enterStageResult`, `finalizeStage`, `setStageSchedule`. Finalize runs in one transaction: row-locks the stage and the intake's applications, re-checks the gate, advances passers (new PENDING result for the next stage), rejects failers with the stage recorded, locks the stage's results, writes notifications and one audit entry. Result entry takes a shared lock on the stage so it can't race a finalize.
+- `lib/queries/stages.ts`: recruiter stage overview (counts, schedule, blockers per stage), paginated worklist (name only), and the applicant's own progress (passed/failed only after finalize, "TBA" schedule until set, no remarks or scores).
+- `lib/codes.ts` gained a bulk code reservation for creating many results at once.
+- Tests: 44 unit and 26 integration. New ones cover the full flag-resolve-finalize flow, locking after finalize, the close-date extension lock, exactly-once finalize under three concurrent calls, withdrawn applicants, branch isolation, schedules and the applicant's view.
+
+Not done / risks:
+- Result entry and finalize reject every stage except Verification (`stage_not_supported`) until Phase 4.
+- Finalizing the last stage (Interview) is deliberately unsupported; it belongs to Phase 5 with final selection.
+- Concurrency is tested for double-finalize only. A withdrawal racing a finalize is handled by locking the intake's application rows but has no dedicated test.
+- Notifications are stored with a kind and the stage name; the message text catalogue arrives with the UI.
+- Fixed a flaky Phase 2 test (a random id contained "99").
+
+## Phase 2 report
+Built:
+- Pure, unit-tested rules: `lib/eligibility.ts`, `lib/intake-rules.ts` (visibility, overlap, edit locks, lifecycle guards), `lib/application-rules.ts` (offer derivation, active-application cap, withdraw), `lib/track-rules.ts` (exhaustive per-track switch), `lib/pagination.ts`.
+- Zod schemas for intakes and profiles; intake criteria are validated per track (weights = 100, run time > 0, CGPA rules).
+- Server Actions: `app/actions/intake.ts` (create, update, publish, complete, delete draft), `profile.ts` (save profile), `application.ts` (apply, withdraw). Each checks session, role and branch scope itself and writes an audit entry naming fields only.
+- Apply locks the applicant's profile row (`FOR UPDATE`) so concurrent submits cannot exceed the cap of 2.
+- Queries with filters and server-side pagination: public intake list (open/upcoming by default, closed behind `archive`), recruiter's branch intakes, applicant's own applications, applicants of one intake (name only).
+- Migration: unique intake title per branch.
+- Tests: 30 unit tests, plus 17 integration tests (`npm run test:integration`) against a separate `_test` database. They cover branch isolation, the locks, overlap warnings, eligibility rechecks, double submit, the concurrent cap, withdraw ownership and immediate deactivation.
+
+Not done / risks:
+- No UI: no page calls these actions yet; waiting for your frontend references.
+- `completeIntake` exists but cannot succeed until Phase 3 can finalize the Interview stage.
+- `pg` is imported directly by test setup; it is installed only as a dependency of the Prisma adapter.
+- Several rules are PROPOSED readings (see docs/decisions.md, Phase 2); please confirm or correct them.
+
+## Phase 1 report
+Built:
+- Next.js 16 / React 19 / TypeScript scaffold; Tailwind, ESLint, Prettier, Vitest, Playwright installed (Playwright not configured yet).
+- `prisma/schema.prisma` plus two migrations: `init`, and `audit_append_only_and_checks` (audit trigger rejects UPDATE/DELETE; CHECK constraints for weights = 100, branch matches role, positive run times, date and age ranges).
+- `auth.ts` (Auth.js credentials, JWT carries user id only), `lib/auth/authz.ts` (`requireUser`, `requireRole`, `requireRecruiter`, `assertBranchScope`; role, branch and active re-read from DB each call).
+- `lib/`: db, config (cap 2, waitlist depth, rate limit), injectable clock, audit writer, atomic code generator, DB-backed login rate limiter, Zod auth schemas.
+- `app/actions/applicant-signup.ts` server action (no UI yet).
+- `prisma/seed.ts`: demo admin, one recruiter per branch, one applicant, 7 published intakes covering all three tracks across all three branches. Demo password for every account is in the seed file (fake data).
+
+Verified: migrations applied, DB trigger and constraints block bad writes, credentials login returns a session, `tsc`, `eslint`, `next build` and `vitest` pass.
+
+Not yet done / risks:
+- next-auth is the v5 beta (`5.0.0-beta.32`), the only line that supports the App Router; pinned.
+- Rate limiter (5 failures per 15 minutes) still has no automated test.
+- No Playwright config or tests yet (arrives with the first UI flow).
+- `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
+
+## Next step
+Phase 7 (public pages, design tokens, theme, fonts, screens for the three roles) is blocked on your frontend references. Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+
+## Open questions
+See "Known unknowns" in CLAUDE.md.

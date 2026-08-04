@@ -1,0 +1,85 @@
+# Decisions log
+
+Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assumption).
+
+## 2026-10-23
+- Stack: Next.js App Router + Prisma + PostgreSQL, Server Actions for writes. CONFIRMED.
+- Roles: applicant, recruiter (one branch), super_admin. Visitors are not a role. CONFIRMED.
+- Tracks: OFFICER, ENLISTMENT, SPECIALIST; same five stages for all. CONFIRMED.
+- Intake model: recruiters open any number of intakes per branch (replaces the earlier fixed 6 branch x track intakes). CONFIRMED.
+- Applicant signup: plain email + password. No email OTP, no email service. CONFIRMED.
+- FLAGGED results block stage finalize until resolved with remark + audit entry. CONFIRMED.
+- No corrections after finalize in v1; a late Interview error is a known limitation. CONFIRMED.
+- Specialist track: officer-like rules (degree, min CGPA, academic = CGPA/4.0), single interview date/venue per intake. PROPOSED.
+- Max age defaults: officer 30, enlistment 25, specialist 35, editable per intake. PROPOSED.
+- Waitlist depth W is a config constant, default W = quota N. PROPOSED.
+- Applicants do not see scores, only outcome, rejection stage, schedule, offer. PROPOSED.
+- Application cap = 2 active applications, config constant. PROPOSED (unconfirmed ATM rule).
+- Reporting-day attendance, MFA, BM translation, in-app-only notifications: out of v1 / deferred. CONFIRMED.
+- Unit test framework: Vitest. CONFIRMED.
+
+## 2026-10-23 (Phase 2)
+- Age is measured on the application date, not the intake close date. PROPOSED.
+- A higher qualification may apply to a lower-education intake (a degree holder can apply to enlistment). PROPOSED.
+- Enlistment intakes: minimum education SPM or DIPLOMA, no CGPA. Officer and specialist: DEGREE with a minimum CGPA. Enforced when an intake is saved. PROPOSED (see Specialist entry above).
+- Once any application exists, only these may change: title, quota, location, close date. Track, criteria and the open date are frozen. The close date may not be extended after Verification is finalized (it may still be shortened). PROPOSED reading of "dates can be extended or the intake closed".
+- Intake titles are unique per branch, case-insensitive (database unique index). PROPOSED reading of "a distinct title is required".
+- Overlap warning: same branch, same track, PUBLISHED intakes whose date ranges overlap (touching counts). The recruiter must acknowledge to proceed. PROPOSED.
+- One application per applicant per intake for life: a withdrawn applicant cannot reapply to the same intake (the unique index enforces it). PROPOSED.
+- Applicant IC numbers are stored as 12 digits without dashes. PROPOSED.
+- Integration tests use a separate `<database>_test` database, created and migrated automatically.
+
+## 2026-10-23 (Phase 3)
+- Verification is decided by hand: the recruiter sets PASSED / FAILED / FLAGGED per applicant. No automatic document checking. CONFIRMED by the spec (assessments are offline).
+- Setting a flag needs a remark, and resolving a flag needs a remark. Remarks live on the result and are never copied into the audit log. PROPOSED reading of "with a remark and an audit entry".
+- Re-entering the same outcome is rejected as a no-op so the audit log only records real changes. PROPOSED.
+- Applicants only see a stage outcome after the recruiter finalizes that stage for the whole intake; before that it reads "in review". Flagged results also read "in review". PROPOSED.
+- Applicants never see remarks. PROPOSED.
+- Finalize notifies every applicant who was at the stage (passed or rejected) in-app; setting a schedule notifies applicants currently at that stage. PROPOSED.
+- Verification can only be finalized the day after the close date (today > close date), since the close date is inclusive. CONFIRMED by the spec.
+- A recruiter may enter a result while the intake is still open or after it closes, up to finalize. PROPOSED.
+
+## 2026-10-23 (Phase 4)
+- Aptitude, Medical and Physical results are entered as measurements; the system derives PASSED or FAILED from the intake's criteria. The caller cannot send an outcome for these stages. CONFIRMED by the spec ("outcome derivation" in pure functions).
+- Aptitude passes at score >= the intake's pass score (inclusive). PROPOSED.
+- Medical passes only if height >= minimum, BMI within the intake's range (both inclusive, BMI = kg / m^2 unrounded) AND the doctor marks the applicant fit for service. The fit-for-service verdict is a new field so a doctor can fail an applicant on grounds other than height and BMI. PROPOSED.
+- Physical passes only if all three benchmarks are met (run time <= limit, push-ups and sit-ups >= minimums), using the benchmark for the applicant's gender from their profile. Limits inclusive. PROPOSED.
+- Interview is decided by the panel: the recruiter enters the score (0-100) and PASSED or FAILED. There is no interview pass score on the intake. PROPOSED.
+- Flagging is a separate action for every stage; it keeps any measurements already entered. Resolving a flag means re-entering the result with a remark. CONFIRMED by the spec; the mechanism is PROPOSED.
+- Entering the same measurements again is a no-op; correcting a measurement before finalize is allowed and re-derives the outcome. PROPOSED.
+- Scores (aptitude, interview) are stored for final selection but are not shown to applicants. PROPOSED, as before.
+- The physical score fraction used for ranking is NOT decided yet; it is a Phase 5 item. The benchmarks only give pass/fail thresholds, so a ranking formula needs a "full marks" target or another assumption.
+
+## 2026-10-23 (Phase 5)
+- Score fractions (all PROPOSED, not ATM rules): academic = CGPA / 4.0 for officer and specialist, full marks for enlistment; aptitude = score / 100; interview = score / 100; physical = mean of three ratios against the intake benchmark (run = benchmark time / actual time, push-ups and sit-ups = actual / minimum), each capped at 1.5x, then divided by 1.5. Meeting every benchmark exactly scores 0.667; 1.5x or better on all three scores 1.0. A benchmark minimum of 0 counts as the ceiling for that component.
+- Points = fraction x the intake's weight, rounded to 6 decimals. Medical carries no weight. Ranking: total points, then aptitude points, then application order. CONFIRMED by the spec; the fractions above are not.
+- Waitlist depth W = quota (config constant). Offer window = 14 days (config constant, date-only, whole deadline day counts). PROPOSED.
+- Applicants who fail the Interview, and applicants who pass but are not ranked inside quota + waitlist, are REJECTED with rejectedAtStage = INTERVIEW. PROPOSED.
+- Confirming final selection requires the fingerprint returned by the preview; it is the explicit confirmation. The selection is recomputed inside the finalize transaction and refused (`preview_changed`) if the fingerprint differs. CONFIRMED by the spec.
+- Accepting an offer withdraws the applicant's other IN_PROGRESS, WAITLISTED and SELECTED applications, at any stage including Interview. This is a system withdrawal, separate from the voluntary "before the interview stage" rule. PROPOSED reading.
+- Declining keeps the application at status SELECTED with offerResponse DECLINED, as in the spec; the place is freed by the derived rule, not by a status change.
+- Promotion is by waitlist rank. A recruiter may name the applicant they expect to promote; if that applicant is no longer next the action fails safely. Promotion requires the intake to be PUBLISHED; a COMPLETED intake no longer promotes. PROPOSED.
+- "Offer deadline near" notifications are not generated (no scheduled job); the UI can derive the warning from the deadline. PROPOSED.
+- Applicants never see their rank, points or scores.
+
+## 2026-10-23 (Phase 6)
+- The super_admin creates recruiter accounts with a temporary password it hands over. There is no password reset in v1 (CONFIRMED out of scope), so a forgotten recruiter password is not recoverable in the app. PROPOSED stopgap: none; flagged as a gap.
+- Super_admin manages recruiters only: create, move to another branch, deactivate, reactivate. It cannot touch applicants or other super admins, and super_admin accounts are created only by seeding. PROPOSED.
+- Branch changes and deactivation take effect on the recruiter's next request, because the session is re-read from the database. CONFIRMED by the spec.
+- Reading an applicant's IC number or Medical values is possible for the super_admin only through `revealApplicantIc` / `revealApplicantMedical`, which require a reason of at least 10 characters that contains no IC-shaped number. The audit entry is written in the same transaction as the read and records the reason and target, never the value. CONFIRMED by the spec ("audited reveal").
+- Recruiters read Medical values for their own branch through the result detail view without a reveal, since they enter them. IC numbers are not exposed to recruiters by any query yet; whether recruiters need them is an open question. PROPOSED.
+- Cross-branch metrics are counts only: intakes by status, applications by status, in-progress by stage, and offer states with NO_RESPONSE derived. PROPOSED.
+- The audit log view is super_admin only, newest first, filterable by action prefix, entity type, actor role and Malaysia-time date range. PROPOSED.
+- Announcements are plain text posted to one intake (title 3-120, body up to 2000). They notify applicants whose application is IN_PROGRESS, WAITLISTED or SELECTED; rejected and withdrawn applicants are not notified and no longer see them. Drafts cannot be announced to. PROPOSED.
+- Notifications carry a kind and small params only (for example the announcement id); message text will come from a central catalogue with the UI.
+
+## 2026-10-23 (Documents)
+- Storage is local disk under `STORAGE_DIR` (default `./storage`, git-ignored), outside the web root. Files are saved under a random 32-hex key; the user's file name is kept only as display text. CONFIRMED by the owner ("sure" to local disk).
+- Allowed types: PDF, JPEG, PNG, decided from the file's first bytes, not its name or declared type. Maximum 5 MB per file and 10 files per applicant. CONFIRMED by the owner (defaults accepted).
+- Documents are checked at Verification, not required to apply. The recruiter's Verification worklist lists each applicant's missing required documents; the system does not block PASSED on them. CONFIRMED by the owner.
+- Required kinds for every track: IC copy, academic certificate, photo. PROPOSED.
+- A new upload of IC copy, certificate or photo replaces the previous one; "other" may repeat. PROPOSED.
+- Once any live application (in progress, waitlisted or selected) has passed Verification, existing documents can no longer be replaced or deleted, because they are the verified evidence. New documents can still be added. PROPOSED reading of "locking uploads once Verification is finalized", chosen because the profile is shared across an applicant's applications.
+- Who may open a document: its owner, and recruiters of a branch the applicant has applied to. Super admins cannot, since an IC copy is as sensitive as the IC number; an audited document reveal could be added if needed. Everyone else, and missing files, get the same 404. PROPOSED.
+- A recruiter opening an applicant's document is audited (document, recruiter, time; no file name). Owners opening their own are not. PROPOSED.
+- Images are served inline; PDFs are served as downloads, with `nosniff`, `no-store` and a sandbox CSP. PROPOSED.

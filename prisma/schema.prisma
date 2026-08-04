@@ -1,0 +1,333 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  applicant
+  recruiter
+  super_admin
+}
+
+enum Branch {
+  ARMY
+  NAVY
+  AIR_FORCE
+}
+
+// Each track is its own value; never encode one as another.
+enum Track {
+  OFFICER
+  ENLISTMENT
+  SPECIALIST
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum EducationLevel {
+  SPM
+  DIPLOMA
+  DEGREE
+}
+
+enum IntakeStatus {
+  DRAFT
+  PUBLISHED
+  COMPLETED
+}
+
+// Declared in pipeline order.
+enum Stage {
+  VERIFICATION
+  APTITUDE
+  MEDICAL
+  PHYSICAL
+  INTERVIEW
+}
+
+enum ResultOutcome {
+  PENDING
+  PASSED
+  FAILED
+  FLAGGED
+}
+
+enum ApplicationStatus {
+  IN_PROGRESS
+  SELECTED
+  WAITLISTED
+  REJECTED
+  WITHDRAWN
+}
+
+// NO_RESPONSE is derived on read, never stored.
+enum OfferResponse {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum DocumentKind {
+  IC_COPY
+  ACADEMIC_CERTIFICATE
+  PHOTO
+  OTHER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  // Required for recruiters, null for applicants and super_admin.
+  branch       Branch?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile        ApplicantProfile?
+  enteredResults StageResult[]
+  notifications  Notification[]
+  announcements  Announcement[]
+  intakesCreated Intake[]
+  auditEntries   AuditLog[]
+}
+
+model ApplicantProfile {
+  id               String         @id @default(cuid())
+  userId           String         @unique
+  fullName         String
+  // Sensitive: never in list views, logs or audit text.
+  icNumber         String         @unique
+  // Stored independently; eligibility never parses these from the IC number.
+  dateOfBirth      DateTime       @db.Date
+  gender           Gender
+  citizenMalaysian Boolean        @default(true)
+  education        EducationLevel
+  cgpa             Decimal?       @db.Decimal(3, 2)
+  // Sensitive.
+  phone            String?
+  address          String?
+  updatedAt        DateTime       @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  documents    Document[]
+  applications Application[]
+}
+
+model Document {
+  id          String       @id @default(cuid())
+  profileId   String
+  kind        DocumentKind
+  fileName    String
+  storagePath String
+  contentType String
+  sizeBytes   Int
+  uploadedAt  DateTime     @default(now())
+
+  profile ApplicantProfile @relation(fields: [profileId], references: [id])
+
+  @@index([profileId])
+}
+
+model Intake {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  branch      Branch
+  track       Track
+  title       String
+  quota       Int
+  // Date-only, Malaysia calendar dates, inclusive.
+  opensOn     DateTime     @db.Date
+  closesOn    DateTime     @db.Date
+  location    String
+  status      IntakeStatus @default(DRAFT)
+  completedAt DateTime?
+  createdById String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Criteria live on the intake as data.
+  weightAcademic    Int
+  weightAptitude    Int
+  weightPhysical    Int
+  weightInterview   Int
+  ageMin            Int
+  ageMax            Int
+  minEducation      EducationLevel
+  minCgpa           Decimal?       @db.Decimal(3, 2)
+  aptitudePassScore Int
+  minHeightCm       Int
+  bmiMin            Decimal        @db.Decimal(4, 1)
+  bmiMax            Decimal        @db.Decimal(4, 1)
+
+  createdBy     User                @relation(fields: [createdById], references: [id])
+  benchmarks    PhysicalBenchmark[]
+  stages        IntakeStage[]
+  applications  Application[]
+  announcements Announcement[]
+
+  @@index([branch, status])
+  @@index([branch, track])
+}
+
+model PhysicalBenchmark {
+  id            String @id @default(cuid())
+  intakeId      String
+  gender        Gender
+  // Must be > 0: the run fraction divides by the applicant's time.
+  maxRunSeconds Int
+  minPushUps    Int
+  minSitUps     Int
+
+  intake Intake @relation(fields: [intakeId], references: [id])
+
+  @@unique([intakeId, gender])
+}
+
+// One row per intake per stage: schedule and finalize state.
+model IntakeStage {
+  id            String    @id @default(cuid())
+  intakeId      String
+  stage         Stage
+  scheduledOn   DateTime? @db.Date
+  scheduledTime String?
+  venue         String?
+  finalizedAt   DateTime?
+  finalizedById String?
+
+  intake Intake @relation(fields: [intakeId], references: [id])
+
+  @@unique([intakeId, stage])
+}
+
+model Application {
+  id               String            @id @default(cuid())
+  code             String            @unique
+  // Monotonic; the final tie-break when ranking.
+  orderNo          Int               @default(autoincrement())
+  applicantId      String
+  intakeId         String
+  status           ApplicationStatus @default(IN_PROGRESS)
+  currentStage     Stage             @default(VERIFICATION)
+  rejectedAtStage  Stage?
+  // Snapshot at apply time so later profile edits don't change scoring.
+  educationAtApply EducationLevel
+  cgpaAtApply      Decimal?          @db.Decimal(3, 2)
+  appliedAt        DateTime          @default(now())
+  withdrawnAt      DateTime?
+
+  offerResponse    OfferResponse?
+  offerDeadline    DateTime?      @db.Date
+  offerRespondedAt DateTime?
+  promotedAt       DateTime?
+  // Set at final selection for the ranked list.
+  rank             Int?
+
+  applicant ApplicantProfile @relation(fields: [applicantId], references: [id])
+  intake    Intake           @relation(fields: [intakeId], references: [id])
+  results   StageResult[]
+
+  @@unique([applicantId, intakeId])
+  @@index([intakeId, status, currentStage])
+}
+
+model StageResult {
+  id            String        @id @default(cuid())
+  code          String        @unique
+  applicationId String
+  stage         Stage
+  outcome       ResultOutcome @default(PENDING)
+  remark        String?
+  enteredById   String?
+  enteredAt     DateTime?
+  lockedAt      DateTime?
+
+  // Measurements, each used by one stage only.
+  aptitudeScore  Int?
+  heightCm       Int?
+  weightKg       Decimal? @db.Decimal(5, 1)
+  // Sensitive: never shown to applicants or in lists.
+  doctorNote     String?
+  // Doctor's overall verdict; height and BMI limits are checked separately.
+  fitForService  Boolean?
+  runSeconds     Int?
+  pushUps        Int?
+  sitUps         Int?
+  interviewScore Int?
+
+  application Application @relation(fields: [applicationId], references: [id])
+  enteredBy   User?       @relation(fields: [enteredById], references: [id])
+
+  @@unique([applicationId, stage])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  // Key into the central message catalogue.
+  kind      String
+  params    Json?
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  intakeId  String
+  authorId  String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+
+  intake Intake @relation(fields: [intakeId], references: [id])
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@index([intakeId])
+}
+
+// Append-only; a database trigger rejects UPDATE and DELETE (see migrations).
+model AuditLog {
+  id            String   @id @default(cuid())
+  at            DateTime @default(now())
+  actorId       String?
+  actorRole     Role?
+  action        String
+  entityType    String
+  entityId      String
+  // Field names only, never values.
+  changedFields String[]
+  remark        String?
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([at])
+}
+
+model LoginAttempt {
+  id      String   @id @default(cuid())
+  // Normalised email; limiter keys on this.
+  key     String
+  at      DateTime @default(now())
+  success Boolean
+
+  @@index([key, at])
+}
+
+// Source of system-generated codes (INT-ARMY-2026-0001 etc.).
+model CodeCounter {
+  key   String @id
+  value Int    @default(0)
+}

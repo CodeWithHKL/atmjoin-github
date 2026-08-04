@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import {
+  applicantStageStatus,
+  checkFinalizeGate,
+  checkResultTransition,
+  nextStage,
+  planFinalize,
+  previousStage,
+  type FinalizeGateInput,
+  type StageApplicantFacts,
+} from "@/lib/pipeline";
+
+const applicant = (id: string, overrides: Partial<StageApplicantFacts> = {}): StageApplicantFacts => ({
+  id,
+  status: "IN_PROGRESS",
+  currentStage: "VERIFICATION",
+  outcome: "PASSED",
+  ...overrides,
+});
+
+const gateInput = (overrides: Partial<FinalizeGateInput> = {}): FinalizeGateInput => ({
+  stage: "VERIFICATION",
+  stageFinalized: false,
+  previousStageFinalized: null,
+  closesOn: "2027-03-31",
+  today: "2027-04-01",
+  applicants: [applicant("a"), applicant("b", { outcome: "FAILED" })],
+  ...overrides,
+});
+
+describe("stage order", () => {
+  it("walks the five stages in order", () => {
+    expect(previousStage("VERIFICATION")).toBeNull();
+    expect(previousStage("APTITUDE")).toBe("VERIFICATION");
+    expect(nextStage("PHYSICAL")).toBe("INTERVIEW");
+    expect(nextStage("INTERVIEW")).toBeNull();
+  });
+});
+
+describe("checkFinalizeGate", () => {
+  it("passes when everyone has a decided result and the intake has closed", () => {
+    expect(checkFinalizeGate(gateInput())).toEqual([]);
+  });
+
+  it("blocks Verification until the day after the close date", () => {
+    expect(checkFinalizeGate(gateInput({ today: "2027-03-31" }))).toEqual([{ code: "INTAKE_STILL_OPEN" }]);
+  });
+
+  it("does not apply the close-date rule to later stages", () => {
+    const input = gateInput({
+      stage: "APTITUDE",
+      previousStageFinalized: true,
+      today: "2027-03-01",
+      applicants: [applicant("a", { currentStage: "APTITUDE" })],
+    });
+    expect(checkFinalizeGate(input)).toEqual([]);
+  });
+
+  it("blocks when the previous stage is not finalized, or this one already is", () => {
+    const later = gateInput({ stage: "APTITUDE", previousStageFinalized: false, applicants: [] });
+    expect(checkFinalizeGate(later)).toEqual([{ code: "PREVIOUS_STAGE_NOT_FINALIZED" }]);
+    expect(checkFinalizeGate(gateInput({ stageFinalized: true }))).toEqual([{ code: "ALREADY_FINALIZED" }]);
+  });
+
+  it("counts pending and flagged results", () => {
+    const applicants = [
+      applicant("a", { outcome: "PENDING" }),
+      applicant("b", { outcome: "PENDING" }),
+      applicant("c", { outcome: "FLAGGED" }),
+      applicant("d"),
+    ];
+    expect(checkFinalizeGate(gateInput({ applicants }))).toEqual([
+      { code: "PENDING_RESULTS", count: 2 },
+      { code: "FLAGGED_RESULTS", count: 1 },
+    ]);
+  });
+
+  it("ignores rejected, withdrawn and applicants at other stages", () => {
+    const applicants = [
+      applicant("a"),
+      applicant("rejected", { status: "REJECTED", outcome: "PENDING" }),
+      applicant("withdrawn", { status: "WITHDRAWN", outcome: "PENDING" }),
+      applicant("elsewhere", { currentStage: "APTITUDE", outcome: "PENDING" }),
+    ];
+    expect(checkFinalizeGate(gateInput({ applicants }))).toEqual([]);
+  });
+
+  it("reports every blocker at once", () => {
+    const blockers = checkFinalizeGate(
+      gateInput({ stageFinalized: true, today: "2027-03-01", applicants: [applicant("a", { outcome: "PENDING" })] }),
+    );
+    expect(blockers.map((blocker) => blocker.code)).toEqual(["ALREADY_FINALIZED", "INTAKE_STILL_OPEN", "PENDING_RESULTS"]);
+  });
+});
+
+describe("planFinalize", () => {
+  it("advances passers and rejects failers, leaving everyone else alone", () => {
+    const applicants = [
+      applicant("pass"),
+      applicant("fail", { outcome: "FAILED" }),
+      applicant("gone", { status: "WITHDRAWN", outcome: "PASSED" }),
+      applicant("elsewhere", { currentStage: "MEDICAL" }),
+    ];
+    expect(planFinalize(applicants, "VERIFICATION")).toEqual({ advance: ["pass"], reject: ["fail"] });
+  });
+});
+
+describe("checkResultTransition", () => {
+  it("allows plain decisions without a remark", () => {
+    expect(checkResultTransition("PENDING", "PASSED", null)).toBeNull();
+    expect(checkResultTransition("PASSED", "FAILED", null)).toBeNull();
+  });
+  it("requires a remark to flag and to resolve a flag", () => {
+    expect(checkResultTransition("PENDING", "FLAGGED", null)).toBe("REMARK_REQUIRED");
+    expect(checkResultTransition("PENDING", "FLAGGED", "   ")).toBe("REMARK_REQUIRED");
+    expect(checkResultTransition("PENDING", "FLAGGED", "Blurry certificate")).toBeNull();
+    expect(checkResultTransition("FLAGGED", "PASSED", null)).toBe("REMARK_REQUIRED");
+    expect(checkResultTransition("FLAGGED", "FAILED", "Certificate is forged")).toBeNull();
+  });
+  it("treats repeating the same outcome as no change", () => {
+    expect(checkResultTransition("PASSED", "PASSED", null)).toBe("NO_CHANGE");
+  });
+  it("counts a corrected measurement as a change even if the outcome is the same", () => {
+    expect(checkResultTransition("PASSED", "PASSED", null, { measurementsChanged: true })).toBeNull();
+  });
+});
+
+describe("applicantStageStatus", () => {
+  it("hides outcomes until the stage is finalized", () => {
+    expect(applicantStageStatus({ stageFinalized: false, outcome: "PASSED" })).toBe("IN_REVIEW");
+    expect(applicantStageStatus({ stageFinalized: false, outcome: "FAILED" })).toBe("IN_REVIEW");
+    expect(applicantStageStatus({ stageFinalized: true, outcome: "PASSED" })).toBe("PASSED");
+    expect(applicantStageStatus({ stageFinalized: true, outcome: "FAILED" })).toBe("FAILED");
+  });
+  it("shows later stages as upcoming and flags as in review", () => {
+    expect(applicantStageStatus({ stageFinalized: false, outcome: null })).toBe("UPCOMING");
+    expect(applicantStageStatus({ stageFinalized: true, outcome: "FLAGGED" })).toBe("IN_REVIEW");
+  });
+});

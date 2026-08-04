@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+
+# generated Prisma client
+/generated/
+
+# uploaded documents (never commit)
+/storage/
