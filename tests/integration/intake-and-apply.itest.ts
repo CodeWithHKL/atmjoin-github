@@ -127,6 +127,23 @@ describe("public listing", () => {
     const archived = await listPublicIntakes({ archive: "true" });
     expect(archived.items.map((item) => item.title)).toEqual(["Closed drive"]);
   });
+
+  it("filters by status, orders by closing date and pages with a custom size", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    await publishedIntake(recruiter.id, "Closes late", { closesOn: "2099-12-31" });
+    await publishedIntake(recruiter.id, "Closes early", { closesOn: "2099-06-30", track: "SPECIALIST" });
+    await publishedIntake(recruiter.id, "Opens later", { opensOn: "2098-01-01", closesOn: "2098-02-01", track: "ENLISTMENT", minEducation: "SPM", minCgpa: null });
+
+    const titles = async (filters: object) => (await listPublicIntakes(filters)).items.map((item) => item.title);
+    expect(await titles({})).toEqual(["Opens later", "Closes early", "Closes late"]);
+    expect(await titles({ status: "open" })).toEqual(["Closes early", "Closes late"]);
+    expect(await titles({ status: "soon" })).toEqual(["Opens later"]);
+    expect(await titles({ status: "closed" })).toEqual([]);
+
+    const firstPage = await listPublicIntakes({}, 2);
+    expect(firstPage).toMatchObject({ total: 3, pageSize: 2, pageCount: 2 });
+    expect(firstPage.items).toHaveLength(2);
+  });
 });
 
 describe("applying", () => {

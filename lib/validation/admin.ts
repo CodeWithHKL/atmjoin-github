@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Branch } from "@/generated/prisma/enums";
 import { PASSWORD_MIN_LENGTH } from "@/lib/config";
+import { APPLICATION_CAP_RANGE } from "@/lib/settings";
 
 const idField = z.string().min(1).max(64);
 
@@ -12,6 +13,10 @@ export const createRecruiterSchema = z.object({
 });
 
 export const setRecruiterBranchSchema = z.object({ userId: idField, branch: z.enum(Branch) });
+
+export const setApplicationCapSchema = z.object({
+  cap: z.number().int().min(APPLICATION_CAP_RANGE.min).max(APPLICATION_CAP_RANGE.max),
+});
 
 export const setRecruiterActiveSchema = z.object({ userId: idField, active: z.boolean() });
 

@@ -1,4 +1,5 @@
 // Unconfirmed ATM rules live here as constants so they are easy to change.
+// Default for the application cap; a super admin can override it in the app (lib/settings.ts).
 export const MAX_ACTIVE_APPLICATIONS = 2;
 
 // PROPOSED: waitlist depth equals the quota (W = N).

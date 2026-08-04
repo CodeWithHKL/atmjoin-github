@@ -83,3 +83,12 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Who may open a document: its owner, and recruiters of a branch the applicant has applied to. Super admins cannot, since an IC copy is as sensitive as the IC number; an audited document reveal could be added if needed. Everyone else, and missing files, get the same 404. PROPOSED.
 - A recruiter opening an applicant's document is audited (document, recruiter, time; no file name). Owners opening their own are not. PROPOSED.
 - Images are served inline; PDFs are served as downloads, with `nosniff`, `no-store` and a sandbox CSP. PROPOSED.
+
+## 2026-10-25 (Public UI port)
+- The public pages were copied (not moved) from the owner's reference app `atmjoinui` into `app/(public)`; the reference folder is never edited. The navbar and footer shell is the layout for all public pages. CONFIRMED by the owner.
+- Enlistment has no CGPA: SPM or Diploma, full academic marks when the minimum education is met. Public copy corrected. CONFIRMED by the owner.
+- Age limits stay per intake (defaults 30/25/35 are editable). Public track pages say the range is shown on the intake. CONFIRMED by the owner ("make it flexible").
+- The cap on active applications is now a super_admin setting (`SystemSetting` key `application_cap`, range 1-10, audited with the field name only). Until set, the config default of 2 applies. The change applies to the next apply; existing applications are untouched. Public text must not hard-code "2". CONFIRMED by the owner.
+- Public pages read live PUBLISHED intakes from the database; the status chips are Open, Opening soon and Closed (Closed is the archive filter). Intakes are ordered by close date, soonest first. Days left use the injectable clock. The Closed chip is an addition to the reference design. PROPOSED.
+- An intake's single location string is shown as base (text before the first comma) and area (the rest). PROPOSED.
+- Colours are tokens in `app/globals.css`; the theme is `data-theme` on `<html>`, set by an inline script before paint (default system, saved in localStorage). `lucide-react` added with the owner's approval.

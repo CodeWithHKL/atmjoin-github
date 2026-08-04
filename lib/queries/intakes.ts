@@ -2,10 +2,10 @@ import { z } from "zod";
 import { Branch, IntakeStatus, Track } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireRecruiter } from "@/lib/auth/authz";
-import { dateOnlyToString, malaysiaToday, toDateOnly } from "@/lib/clock";
+import { dateOnlyToString, malaysiaToday, systemClock, toDateOnly, type Clock } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { intakeVisibility, type IntakeVisibility } from "@/lib/intake-rules";
-import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
+import { PAGE_SIZE, buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 
 const searchSchema = z.string().trim().max(80).optional().catch(undefined);
 
@@ -14,6 +14,8 @@ export const publicIntakeFilterSchema = z.object({
   track: z.enum(Track).optional().catch(undefined),
   // Closed intakes sit behind this archive filter.
   archive: z.preprocess((value) => value === true || value === "true", z.boolean()),
+  // "closed" is the archive; "open" and "soon" narrow the default view.
+  status: z.enum(["open", "soon", "closed"]).optional().catch(undefined),
   q: searchSchema,
   page: pageParamSchema,
 });
@@ -39,10 +41,22 @@ export interface PublicIntakeCard {
 }
 
 /** Published intakes for visitors and applicants. Never exposes drafts or staff data. */
-export async function listPublicIntakes(rawFilters: unknown): Promise<Page<PublicIntakeCard>> {
+export async function listPublicIntakes(
+  rawFilters: unknown,
+  pageSize: number = PAGE_SIZE,
+  clock: Clock = systemClock,
+): Promise<Page<PublicIntakeCard>> {
   const filters = publicIntakeFilterSchema.parse(rawFilters ?? {});
-  const today = malaysiaToday();
+  const today = malaysiaToday(clock);
   const todayDate = toDateOnly(today);
+  const archive = filters.archive || filters.status === "closed";
+  const timing: Prisma.IntakeWhereInput = archive
+    ? { closesOn: { lt: todayDate } }
+    : filters.status === "open"
+      ? { opensOn: { lte: todayDate }, closesOn: { gte: todayDate } }
+      : filters.status === "soon"
+        ? { opensOn: { gt: todayDate } }
+        : { closesOn: { gte: todayDate } };
 
   const where: Prisma.IntakeWhereInput = {
     status: "PUBLISHED",
@@ -50,14 +64,15 @@ export async function listPublicIntakes(rawFilters: unknown): Promise<Page<Publi
     ...(filters.track ? { track: filters.track } : {}),
     ...(filters.q ? { title: { contains: filters.q, mode: "insensitive" } } : {}),
     // Default view: open or opening soon. Archive: already closed.
-    ...(filters.archive ? { closesOn: { lt: todayDate } } : { closesOn: { gte: todayDate } }),
+    ...timing,
   };
 
   const [rows, total] = await Promise.all([
     prisma.intake.findMany({
       where,
-      orderBy: [{ opensOn: filters.archive ? "desc" : "asc" }, { id: "asc" }],
-      ...pageWindow(filters.page),
+      // Closing soonest first; the archive shows the most recently closed first.
+      orderBy: [{ closesOn: archive ? "desc" : "asc" }, { id: "asc" }],
+      ...pageWindow(filters.page, pageSize),
       select: {
         id: true,
         code: true,
@@ -78,7 +93,7 @@ export async function listPublicIntakes(rawFilters: unknown): Promise<Page<Publi
     const closesOn = dateOnlyToString(row.closesOn);
     return { ...row, opensOn, closesOn, visibility: intakeVisibility(opensOn, closesOn, today) };
   });
-  return buildPage(items, total, filters.page);
+  return buildPage(items, total, filters.page, pageSize);
 }
 
 export interface BranchIntakeRow extends PublicIntakeCard {

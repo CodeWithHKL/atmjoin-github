@@ -6,7 +6,7 @@ import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, requireApplicant } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaToday } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
-import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
+import { getApplicationCap } from "@/lib/settings";
 import { prisma } from "@/lib/db";
 import { checkEligibility, type EligibilityFailure } from "@/lib/eligibility";
 import { isIntakeOpen } from "@/lib/intake-rules";
@@ -75,7 +75,7 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
           offerResponse: application.offerResponse,
           offerDeadline: application.offerDeadline ? dateOnlyToString(application.offerDeadline) : null,
         }));
-        if (!canApplyUnderCap(facts, today, MAX_ACTIVE_APPLICATIONS)) return { ok: false, error: "cap_reached" };
+        if (!canApplyUnderCap(facts, today, await getApplicationCap(tx))) return { ok: false, error: "cap_reached" };
 
         const year = Number(today.slice(0, 4));
         const code = await nextCode(tx, `APP-${intake.branch}`, year);

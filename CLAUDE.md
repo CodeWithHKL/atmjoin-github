@@ -263,4 +263,4 @@ corrections after finalize. Offer response and waitlist are in scope.
 - A declined or lapsed offer keeps the application at status SELECTED; filter on the offer state for reports.
 
 ## Status
-Backend is complete (see `docs/progress.md`). The UI is not started: build no page until the owner supplies its reference. Resume from "Next step" in `docs/progress.md`.
+Backend is complete and the public pages are ported from the owner's reference app (C:/Users/rampa/Projects/atmjoinui, read-only: never edit it). Other screens (login, signup, dashboards): build no page until the owner supplies its reference. Resume from "Next step" in `docs/progress.md`.

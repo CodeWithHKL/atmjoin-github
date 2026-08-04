@@ -1,0 +1,428 @@
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* Tabs: label is a real link, the chevron is a separate toggle button */
+.nd-tab-item {
+  display: flex;
+}
+.nd-tab-link {
+  display: flex;
+  align-items: center;
+  padding: 0 0.25rem 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.nd-tab-item:not(.nd-has-sub) .nd-tab-link {
+  padding-right: 0.75rem;
+}
+@media (min-width: 1100px) {
+  .nd-tab-link {
+    padding-left: 1.25rem;
+    font-size: 1rem;
+  }
+  .nd-tab-item:not(.nd-has-sub) .nd-tab-link {
+    padding-right: 1.25rem;
+  }
+}
+@media (min-width: 1280px) {
+  .nd-tab-link {
+    padding-left: 1.75rem;
+  }
+  .nd-tab-item:not(.nd-has-sub) .nd-tab-link {
+    padding-right: 1.75rem;
+  }
+}
+.nd-lbl {
+  position: relative;
+  padding: 0.25rem 0;
+}
+.nd-lbl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 3px;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: var(--o, left);
+  transition: transform 0.3s ease-out;
+}
+.nd-tab-item:hover .nd-lbl::after,
+.nd-tab-link:focus-visible .nd-lbl::after,
+.nd-tab-item.is-active .nd-lbl::after,
+.nd-mobile a:hover .nd-lbl::after,
+.nd-mobile a:focus-visible .nd-lbl::after,
+.nd-mobile summary:hover .nd-lbl::after,
+.nd-mobile summary:focus-visible .nd-lbl::after,
+.nd-mobile details[open] > summary .nd-lbl::after {
+  transform: scaleX(1);
+}
+/* Current page: its tab, dropdown link and mobile entries stay underlined */
+.nd-tab-item[data-current] .nd-tab-link .nd-lbl::after,
+.nd-mobile a[aria-current="page"] .nd-lbl::after,
+.nd-mobile summary[data-current] .nd-lbl::after {
+  transform: scaleX(1);
+}
+.nd-tab-toggle {
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem 0 0.125rem;
+}
+.nd-tab-toggle svg {
+  transition: transform 0.3s;
+}
+.is-active .nd-tab-toggle svg {
+  transform: rotate(180deg);
+}
+
+/* Panels sit right after their tab in the DOM, so Tab key order is natural */
+.nd-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 1px);
+  width: 100%;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.is-active > .nd-panel {
+  opacity: 1;
+  visibility: visible;
+}
+/* bridges the 1px bar border so the pointer never leaves the tab while moving into the panel */
+.nd-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+}
+.nd-sub {
+  position: relative;
+  display: inline-block;
+  padding: 2px 0;
+}
+.nd-sub::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: var(--o, left);
+  transition: transform 0.3s ease-out;
+}
+.nd-sub:hover::after,
+.nd-sub:focus-visible::after,
+.nd-sub[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.nd-mask {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+  background: var(--scrim);
+}
+.nd-mask[data-open="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Icon buttons (theme, profile) and hamburger: opposite-colour fill wipes in from the side the pointer enters */
+.nd-icon-btn {
+  position: relative;
+  display: flex;
+  width: 3rem;
+  align-items: center;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .nd-icon-btn {
+    width: 4rem;
+  }
+}
+@media (min-width: 1280px) {
+  .nd-icon-btn {
+    width: 88px;
+  }
+}
+.nd-icon-btn,
+.nd-burger {
+  position: relative;
+  overflow: hidden;
+  transition: color 0.4s;
+}
+.nd-icon-btn::before,
+.nd-burger::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  transform: scaleX(0);
+  transform-origin: var(--o, left);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nd-icon-btn:hover,
+  .nd-burger:hover {
+    color: var(--bg);
+  }
+  .nd-icon-btn:hover::before,
+  .nd-burger:hover::before {
+    transform: scaleX(1);
+  }
+}
+.nd-icon-btn:focus-visible,
+.nd-icon-btn[aria-expanded="true"],
+.nd-burger:focus-visible {
+  color: var(--bg);
+  outline-offset: -4px;
+}
+.nd-icon-btn:focus-visible::before,
+.nd-icon-btn[aria-expanded="true"]::before,
+.nd-burger:focus-visible::before {
+  transform: scaleX(1);
+}
+.nd-icon-btn svg {
+  position: relative;
+  transition: transform 0.5s;
+}
+.nd-icon-btn:hover svg[data-mode="light"] {
+  transform: rotate(90deg);
+}
+.nd-icon-btn:hover svg[data-mode="dark"] {
+  transform: rotate(-12deg);
+}
+
+/* Main call to action: fill wipes in from the side the pointer enters */
+.nd-btn-wipe {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--fg);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: border-color 0.5s;
+}
+@media (min-width: 640px) {
+  .nd-btn-wipe {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+  }
+}
+.nd-btn-wipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: var(--o, left);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nd-btn-wipe span {
+  position: relative;
+  transition: color 0.5s;
+}
+.nd-btn-wipe:hover,
+.nd-btn-wipe:focus-visible,
+:is(.nd-track-card, .nd-intake-card):hover .nd-btn-wipe {
+  border-color: var(--accent);
+}
+.nd-btn-wipe:hover::before,
+.nd-btn-wipe:focus-visible::before,
+:is(.nd-track-card, .nd-intake-card):hover .nd-btn-wipe::before {
+  transform: scaleX(1);
+}
+.nd-btn-wipe:hover span,
+.nd-btn-wipe:focus-visible span,
+:is(.nd-track-card, .nd-intake-card):hover .nd-btn-wipe span {
+  color: var(--on-accent);
+}
+
+/* Navbar button: always yellow; on hover the opposite colour (black in light mode, white in dark mode) wipes in */
+.nd-btn-solid {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  transition:
+    border-color 0.5s,
+    color 0.5s;
+}
+.nd-btn-solid::before {
+  background: var(--fg);
+}
+.nd-btn-solid span,
+.nd-btn-solid:hover span,
+.nd-btn-solid:focus-visible span,
+:is(.nd-track-card, .nd-intake-card):hover .nd-btn-solid span {
+  color: inherit;
+}
+.nd-btn-solid:hover,
+.nd-btn-solid:focus-visible,
+:is(.nd-track-card, .nd-intake-card):hover .nd-btn-solid {
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+/* Branch card button: outlined in the branch colour, fill wipes in from the pointer side (--bc fill, --bt text) */
+.nd-branch-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--bc);
+  background: var(--bbg, var(--scrim-soft));
+  color: var(--btx, var(--on-dark));
+  transition: color 0.5s;
+}
+.nd-branch-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bc);
+  transform: scaleX(0);
+  transform-origin: var(--o, left);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nd-branch-btn > * {
+  position: relative;
+}
+/* Hovering anywhere on the card fills its button too */
+.nd-branch-btn:hover,
+.nd-branch-btn:focus-visible,
+.nd-branch-card:hover .nd-branch-btn {
+  color: var(--bt);
+}
+.nd-branch-btn:hover::before,
+.nd-branch-btn:focus-visible::before,
+.nd-branch-card:hover .nd-branch-btn::before {
+  transform: scaleX(1);
+}
+.nd-branch-card:hover .nd-branch-btn svg {
+  transform: translateX(0.25rem);
+}
+
+.nd-acct-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 12rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-menu);
+}
+.nd-acct-menu[hidden] {
+  display: none;
+}
+.nd-acct-menu a {
+  display: block;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.nd-acct-menu a:hover,
+.nd-acct-menu a:focus-visible {
+  background: var(--sub);
+}
+/* Logout: red fill on hover (profile dropdown on desktop, menu card on mobile) */
+.nd-acct-menu a,
+.nd-mobile .nd-mlink {
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.nd-acct-menu a.nd-logout:hover,
+.nd-acct-menu a.nd-logout:focus-visible,
+.nd-mobile a.nd-logout:hover,
+.nd-mobile a.nd-logout:focus-visible {
+  background: var(--danger);
+  color: var(--on-dark);
+}
+.nd-mobile a.nd-logout .nd-lbl::after {
+  background: var(--on-dark);
+}
+
+.nd-mobile summary {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+}
+.nd-mobile summary::-webkit-details-marker {
+  display: none;
+}
+.nd-mobile details[open] summary svg {
+  transform: rotate(180deg);
+}
+.nd-mobile .nd-mlink {
+  display: block;
+  padding: 1rem 1.5rem;
+}
+.nd-mobile .nd-msub {
+  background: var(--sub);
+  padding: 0.25rem 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.nd-mobile .nd-msub a {
+  display: block;
+  padding: 0.625rem 1.5rem 0.625rem 2.5rem;
+}
+/* mobile submenu underline: same size and colour as the desktop dropdown links */
+.nd-mobile .nd-msub .nd-lbl {
+  padding: 2px 0;
+}
+.nd-mobile .nd-msub .nd-lbl::after {
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+}
+
+/* Hamburger: lines morph into an X when open */
+.nd-burger svg {
+  position: relative;
+}
+.nd-burger path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.3s ease,
+    opacity 0.2s ease;
+}
+.nd-burger[aria-expanded="true"] .nd-bar-top {
+  transform: translateY(5px) rotate(45deg);
+}
+.nd-burger[aria-expanded="true"] .nd-bar-mid {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.nd-burger[aria-expanded="true"] .nd-bar-bot {
+  transform: translateY(-5px) rotate(-45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nd-header,
+  .nd-panel,
+  .nd-mask,
+  .nd-icon-btn svg,
+  .nd-tab-toggle svg {
+    transition-duration: 0.01ms !important;
+  }
+}

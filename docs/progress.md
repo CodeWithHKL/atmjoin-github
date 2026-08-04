@@ -1,9 +1,9 @@
 # Progress
 
-Last updated: 2026-10-23 (end of session 1)
+Last updated: 2026-10-25 (session 2)
 
 ## Current phase
-Backend feature-complete, including documents. Nothing is committed to git yet. Phases 7 and 8 (UI) need the owner's frontend references.
+Backend feature-complete and committed. Phase 7 started: the public pages are ported from the owner's reference app and read live intakes. Not yet committed. Login, signup and the three role dashboards are waiting on references.
 
 ## Resume here (next session)
 1. Ask the owner for the reference/template for the first page; do not invent layouts.
@@ -20,8 +20,22 @@ Backend feature-complete, including documents. Nothing is committed to git yet. 
 - [x] 4. Remaining four stages
 - [x] 5. Final selection preview/confirm, offer response, waitlist promotion
 - [x] 6. Audit log views, super_admin pages
-- [ ] 7. Public pages and design tokens (needs user's frontend references)
+- [~] 7. Public pages and design tokens done (see Phase 7a report); login/signup and role screens need references
 - [ ] 8. Extras
+
+## Phase 7a report (public UI)
+Built:
+- Copied from `atmjoinui`: landing, branches, careers (tracks, intakes), eligibility, guide, life in ATM, with assets. Route group `app/(public)`, shell in `components/site`. Named exports; hard-coded colours replaced by tokens in `app/globals.css`; theme set on `<html>` before paint.
+- Intake cards, the Intakes page and the landing/branch/eligibility cards read `listPublicIntakes` (new `status` filter, close-date order, page size). `lib/intake-timing.ts` (tested) derives days left; `lib/messages/en.ts` holds built text.
+- Application cap is now a super_admin setting (`SystemSetting`, `setApplicationCap`), default 2.
+- Copy fixed: enlistment has no CGPA; age ranges are per intake.
+- Tests: 92 unit, 85 integration.
+
+Not done / risks:
+- Missing references: `/find-your-fit` quiz, intake detail page (`/careers/intakes/[code]`, the card button links there and 404s), login and signup (navbar buttons use `#login`), `Apply Now` target, dashboards.
+- The UI copy is still in per-section data files, not one catalogue. Consolidate before Bahasa Malaysia.
+- Public copy to check against the backend: "Subject results" for enlistment and "background and security check" are not backend rules; the documents list (birth certificate, professional certificates) is wider than the three required kinds; the FAQ says "TBC" for the application limit.
+- The navbar role is `null` until login exists.
 
 ## Documents report
 Built:
@@ -138,7 +152,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Phase 7 (public pages, design tokens, theme, fonts, screens for the three roles) is blocked on your frontend references. Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Ask the owner for: login/signup, intake detail, find-your-fit, then applicant, recruiter and super admin screens. Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.

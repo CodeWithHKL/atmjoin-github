@@ -331,3 +331,11 @@ model CodeCounter {
   key   String @id
   value Int    @default(0)
 }
+
+// Rules that ATM may change over time and the super admin edits in the app. One row per key.
+model SystemSetting {
+  key         String   @id
+  intValue    Int
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}

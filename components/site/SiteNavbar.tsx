@@ -1,0 +1,501 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import { BRANCHES } from "../branches/data";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Moon, Sun, User } from "lucide-react";
+import { Footer } from "./Footer";
+import "./site.css";
+
+type Role = "applicant" | "recruiter" | "super_admin";
+type Theme = "system" | "light" | "dark";
+
+interface SubItem {
+  label: string;
+  href: string;
+}
+
+interface MenuItem {
+  label: string;
+  href: string;
+  sub?: SubItem[];
+}
+
+// One place for menu text and structure. Every main item has its own page (href); children are subpages.
+const MENU: MenuItem[] = [
+  { label: "Home", href: "/" },
+  {
+    label: "Branches",
+    href: "/branches",
+    sub: BRANCHES.map((b) => ({ label: `${b.name} (${b.abbr})`, href: `/branches/${b.slug}` })),
+  },
+  {
+    label: "Careers",
+    href: "/careers",
+    sub: [
+      { label: "Tracks", href: "/careers/tracks" },
+      { label: "Intakes", href: "/careers/intakes" },
+      { label: "Find your fit", href: "/find-your-fit" },
+    ],
+  },
+  {
+    label: "Eligibility",
+    href: "/eligibility",
+    sub: [
+      { label: "General requirements", href: "/eligibility/general" },
+      { label: "Officer", href: "/eligibility/officer" },
+      { label: "Enlistment", href: "/eligibility/enlistment" },
+      { label: "Specialist", href: "/eligibility/specialist" },
+      { label: "Medical and Physical", href: "/eligibility/medical-and-physical" },
+    ],
+  },
+  {
+    label: "Life in ATM",
+    href: "/life-in-atm",
+    sub: [
+      { label: "Benefits", href: "/life-in-atm/benefits" },
+      { label: "People stories", href: "/life-in-atm/stories" },
+    ],
+  },
+  {
+    label: "Guide",
+    href: "/guide",
+    sub: [
+      { label: "How to apply", href: "/guide/how-to-apply" },
+      { label: "The five stages", href: "/guide/five-stages" },
+      { label: "Offers and waitlist", href: "/guide/offers-and-waitlist" },
+      { label: "FAQ", href: "/guide/faq" },
+      { label: "Contact", href: "/guide/contact" },
+    ],
+  },
+];
+
+// Links per role. The first signed-in link becomes the main button.
+const ROLES: Record<Role, string[]> = {
+  applicant: ["Dashboard", "My applications", "Notifications", "Profile", "Logout"],
+  recruiter: ["Dashboard", "Intakes", "Applicants", "Announcements", "Logout"],
+  super_admin: ["Dashboard", "Recruiter accounts", "Metrics", "Audit log", "Logout"],
+};
+
+// Label of the main button when it should differ from the first link (the link keeps its own name in the menu)
+const BUTTON_LABELS: Partial<Record<Role, string>> = {
+  recruiter: "Recruiter",
+  super_admin: "Super Admin",
+};
+
+// Where the main button and the "Dashboard" menu link go. Pages not built yet; the other menu links still use "#".
+const DASHBOARD_HREF: Partial<Record<Role, string>> = {
+  recruiter: "/recruiter/dashboard",
+  super_admin: "/admin/dashboard",
+};
+
+const THEME_KEY = "theme";
+const WIPE_TARGETS =
+  ".nd-tab-item, .nd-btn-wipe, .nd-branch-btn, .nd-branch-card, .nd-track-card, .nd-intake-card, .nd-icon-btn, .nd-burger, .nd-mobile a, .nd-mobile summary";
+
+// Device dark-mode preference and the saved theme, read without a flash or a hydration mismatch
+const themeListeners = new Set<() => void>();
+const subscribeDevice = (cb: () => void) => {
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const getDeviceDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+const subscribeSaved = (cb: () => void) => {
+  themeListeners.add(cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    themeListeners.delete(cb);
+    window.removeEventListener("storage", cb);
+  };
+};
+const getSaved = (): Theme => {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved === "light" || saved === "dark" ? saved : "system";
+  } catch {
+    return "system";
+  }
+};
+
+// Real pages only: "#" placeholders never count as the current page
+const isHere = (pathname: string, href: string) => href.startsWith("/") && pathname === href;
+const inSection = (pathname: string, href: string) =>
+  isHere(pathname, href) ||
+  (href !== "/" && href.startsWith("/") && pathname.startsWith(`${href}/`));
+
+function Lbl({ children }: { children: React.ReactNode }) {
+  return <span className="nd-lbl">{children}</span>;
+}
+
+export function SiteNavbar({ role, children }: { role: Role | null; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const theme = useSyncExternalStore(subscribeSaved, getSaved, () => "system" as Theme);
+  const deviceDark = useSyncExternalStore(subscribeDevice, getDeviceDark, () => false);
+  const [openTab, setOpenTab] = useState<number | null>(null);
+  const [acctOpen, setAcctOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSub, setMobileSub] = useState<number | null>(null);
+  const [hidden, setHidden] = useState(false);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const acctRef = useRef<HTMLDivElement>(null);
+  const acctBtnRef = useRef<HTMLButtonElement>(null);
+  const toggleRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lastY = useRef(0);
+  // Read inside the scroll handler so it never goes stale
+  const keepVisible = useRef(false);
+  useEffect(() => {
+    keepVisible.current = mobileOpen;
+  }, [mobileOpen]);
+
+  const links = role ? ROLES[role] : [];
+  const linkHref = (l: string) => (l === "Dashboard" && role ? (DASHBOARD_HREF[role] ?? "#") : "#");
+  const mode = theme === "system" ? (deviceDark ? "dark" : "light") : theme;
+
+  const toggleTheme = () => {
+    const next: Theme = mode === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {}
+    document.documentElement.dataset.theme = next;
+    themeListeners.forEach((cb) => cb());
+  };
+
+  const closeAcct = useCallback((refocus: boolean) => {
+    setAcctOpen((was) => {
+      if (was && refocus) acctBtnRef.current?.focus();
+      return false;
+    });
+  }, []);
+
+  // Escape closes menus; outside click closes the account menu
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpenTab((open) => {
+        if (open !== null) {
+          const li = toggleRefs.current[open]?.closest("li");
+          if (li?.contains(document.activeElement)) toggleRefs.current[open]?.focus();
+        }
+        return null;
+      });
+      closeAcct(true);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!acctRef.current?.contains(e.target as Node)) setAcctOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+    };
+  }, [closeAcct]);
+
+  // Hide on scroll down, show on scroll up (never while focus is inside or the drawer is open)
+  useEffect(() => {
+    lastY.current = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY.current) < 6) return;
+      const keep = keepVisible.current || headerRef.current?.contains(document.activeElement);
+      if (y > lastY.current && y > 120 && !keep) {
+        setHidden(true);
+        setOpenTab(null);
+        setAcctOpen(false);
+      } else if (y < lastY.current) {
+        setHidden(false);
+      }
+      lastY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Wipe direction: effects enter and leave from the side the pointer is on
+  const setWipeOrigin = (e: ReactPointerEvent<HTMLElement>) => {
+    const target = e.target as Element;
+    const sub = target.closest<HTMLElement>(".nd-sub");
+    if (!sub && target.closest(".nd-panel")) return;
+    const el = sub ?? target.closest<HTMLElement>(WIPE_TARGETS);
+    if (!el || el.contains(e.relatedTarget as Node | null)) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--o", e.clientX < r.left + r.width / 2 ? "left" : "right");
+  };
+
+  return (
+    <div className="min-h-screen" onPointerOver={setWipeOrigin} onPointerOut={setWipeOrigin}>
+      <header
+        ref={headerRef}
+        className="nd-header fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out"
+        style={{
+          fontFamily: "var(--font-rajdhani), sans-serif",
+          transform: hidden ? "translateY(-100%)" : undefined,
+        }}
+      >
+        <div className="relative z-50 border-b border-(--line) bg-(--bg)">
+          <div className="flex h-16 xl:h-[88px]">
+            <a
+              href="#"
+              className="flex flex-1 items-center pl-4 pr-3 text-xl font-bold uppercase tracking-wider sm:pl-6 lg:flex-none lg:border-r lg:border-(--line) lg:px-8"
+            >
+              ATM<span className="text-(--accent)">JOIN</span>
+            </a>
+
+            <nav aria-label="Main" className="hidden lg:block">
+              <ul
+                className="flex h-full"
+                onPointerLeave={(e) => e.pointerType === "mouse" && setOpenTab(null)}
+              >
+                {MENU.map((m, i) => {
+                  const active = openTab === i;
+                  const current = inSection(pathname, m.href);
+                  return (
+                    <li
+                      key={m.label}
+                      className={`nd-tab-item${m.sub ? " nd-has-sub" : ""}${active ? " is-active" : ""}`}
+                      data-current={current || undefined}
+                      // Hover is for mouse only; touch and keyboard use the chevron button.
+                      onPointerEnter={(e) =>
+                        e.pointerType === "mouse" && setOpenTab(m.sub ? i : null)
+                      }
+                      onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget))
+                          setOpenTab((o) => (o === i ? null : o));
+                      }}
+                    >
+                      <a
+                        className="nd-tab-link"
+                        href={m.href}
+                        aria-current={isHere(pathname, m.href) ? "page" : undefined}
+                      >
+                        <Lbl>{m.label}</Lbl>
+                      </a>
+                      {m.sub && (
+                        <>
+                          <button
+                            ref={(el) => {
+                              toggleRefs.current[i] = el;
+                            }}
+                            type="button"
+                            className="nd-tab-toggle"
+                            aria-expanded={active}
+                            aria-controls={`nd-panel-${i}`}
+                            aria-label={`${m.label} submenu`}
+                            onClick={() => setOpenTab(active ? null : i)}
+                          >
+                            <ChevronDown size={16} aria-hidden />
+                          </button>
+                          <div id={`nd-panel-${i}`} className="nd-panel">
+                            <div className="mx-auto grid max-w-6xl grid-cols-4 gap-8 px-8 py-10">
+                              <div>
+                                <ul className="space-y-2">
+                                  <li>
+                                    <a
+                                      className="nd-sub"
+                                      href={m.href}
+                                      aria-current={isHere(pathname, m.href) ? "page" : undefined}
+                                    >
+                                      {`All ${m.label}`}
+                                    </a>
+                                  </li>
+                                  {m.sub.map((s) => (
+                                    <li key={s.label}>
+                                      <a
+                                        className="nd-sub"
+                                        href={s.href}
+                                        aria-current={isHere(pathname, s.href) ? "page" : undefined}
+                                      >
+                                        {s.label}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="ml-auto flex items-stretch border-l border-(--line)">
+              <button
+                type="button"
+                className="nd-icon-btn"
+                onClick={toggleTheme}
+                title="Toggle theme"
+                aria-label={`Theme: ${mode}. Switch to ${mode === "dark" ? "light" : "dark"}.`}
+              >
+                {mode === "dark" ? (
+                  <Moon data-mode="dark" size={22} aria-hidden />
+                ) : (
+                  <Sun data-mode="light" size={22} aria-hidden />
+                )}
+              </button>
+
+              {links.length ? (
+                <>
+                  <div ref={acctRef} className="relative flex self-stretch">
+                    <button
+                      ref={acctBtnRef}
+                      type="button"
+                      className="nd-icon-btn"
+                      aria-expanded={acctOpen}
+                      aria-controls="nd-acct-menu"
+                      aria-label="Account menu"
+                      onClick={() => setAcctOpen((o) => !o)}
+                    >
+                      <User size={22} aria-hidden />
+                    </button>
+                    <ul id="nd-acct-menu" className="nd-acct-menu" hidden={!acctOpen}>
+                      {links.map((l) => (
+                        <li key={l}>
+                          <a
+                            className={l === "Logout" ? "nd-logout" : undefined}
+                            href={linkHref(l)}
+                          >
+                            {l}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="flex items-center pl-3 pr-2 sm:pl-5 sm:pr-4 xl:pl-8 xl:pr-6">
+                    <a
+                      className="nd-btn-wipe nd-btn-solid"
+                      href={(role && DASHBOARD_HREF[role]) || "#"}
+                    >
+                      <span>{(role && BUTTON_LABELS[role]) ?? links[0]}</span>
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <a
+                    href="#login"
+                    className="nd-icon-btn"
+                    aria-label="Profile (log in)"
+                    title="Profile"
+                  >
+                    <User size={22} aria-hidden />
+                  </a>
+                  <div className="flex items-center pl-3 pr-2 sm:pl-5 sm:pr-4 xl:pl-8 xl:pr-6">
+                    <a className="nd-btn-wipe nd-btn-solid" href="#login">
+                      <span>Apply Now</span>
+                    </a>
+                  </div>
+                </>
+              )}
+
+              <button
+                type="button"
+                className="nd-burger flex w-14 items-center justify-center border-l border-(--line) sm:w-16 lg:hidden"
+                aria-label="Menu"
+                aria-expanded={mobileOpen}
+                aria-controls="nd-mobile"
+                onClick={() => setMobileOpen((o) => !o)}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path className="nd-bar-top" d="M4 7h16" />
+                  <path className="nd-bar-mid" d="M4 12h16" />
+                  <path className="nd-bar-bot" d="M4 17h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="nd-mobile"
+            hidden={!mobileOpen}
+            className="nd-mobile max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-(--line) bg-(--bg) lg:hidden"
+          >
+            <ul className="divide-y divide-(--line) text-sm font-semibold uppercase tracking-wide">
+              {MENU.map((m, i) =>
+                m.sub ? (
+                  <li key={m.label}>
+                    <details open={mobileSub === i}>
+                      <summary
+                        data-current={inSection(pathname, m.href) || undefined}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setMobileSub(mobileSub === i ? null : i);
+                        }}
+                      >
+                        <Lbl>{m.label}</Lbl>
+                        <ChevronDown
+                          size={16}
+                          aria-hidden
+                          className="transition-transform duration-300"
+                        />
+                      </summary>
+                      <ul className="nd-msub">
+                        <li>
+                          <a
+                            href={m.href}
+                            aria-current={isHere(pathname, m.href) ? "page" : undefined}
+                          >
+                            <Lbl>{`All ${m.label}`}</Lbl>
+                          </a>
+                        </li>
+                        {m.sub.map((s) => (
+                          <li key={s.label}>
+                            <a
+                              href={s.href}
+                              aria-current={isHere(pathname, s.href) ? "page" : undefined}
+                            >
+                              <Lbl>{s.label}</Lbl>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                ) : (
+                  <li key={m.label}>
+                    <a
+                      className="nd-mlink"
+                      href={m.href}
+                      aria-current={isHere(pathname, m.href) ? "page" : undefined}
+                    >
+                      <Lbl>{m.label}</Lbl>
+                    </a>
+                  </li>
+                ),
+              )}
+              {links.map((l) => (
+                <li key={l}>
+                  <a className={`nd-mlink${l === "Logout" ? " nd-logout" : ""}`} href={linkHref(l)}>
+                    <Lbl>{l}</Lbl>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div
+          data-open={openTab !== null}
+          className="nd-mask fixed inset-0 top-16 z-30 hidden xl:top-[88px] lg:block"
+          onClick={() => setOpenTab(null)}
+        />
+      </header>
+      <div className="h-16 xl:h-[88px]" />
+
+      <main>{children}</main>
+      <Footer />
+    </div>
+  );
+}

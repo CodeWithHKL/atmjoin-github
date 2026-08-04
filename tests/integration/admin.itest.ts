@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createRecruiter, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
+import { createRecruiter, setApplicationCap, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
 import { applyToIntake } from "@/app/actions/application";
 import { postAnnouncement } from "@/app/actions/announcement";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
@@ -366,5 +366,55 @@ describe("announcements and notifications", () => {
     signInAs(null);
     expect(await markAllNotificationsRead()).toEqual({ ok: false, error: "forbidden" });
     expect(await markNotificationRead(42)).toEqual({ ok: false, error: "forbidden" });
+  });
+});
+
+describe("application cap setting", () => {
+  it("is editable only by the super admin, within range, and audited without the value", async () => {
+    const admin = await createSuperAdmin();
+    const recruiter = await createRecruiterRow("ARMY");
+    for (const outsider of [null, recruiter.id, (await createApplicant("a1")).id]) {
+      signInAs(outsider);
+      expect(await setApplicationCap({ cap: 3 })).toEqual({ ok: false, error: "forbidden" });
+    }
+
+    signInAs(admin.id);
+    for (const bad of [0, -1, 11, 2.5, "3", null]) {
+      expect(await setApplicationCap({ cap: bad })).toEqual({ ok: false, error: "invalid" });
+    }
+    expect(await setApplicationCap({ cap: 3 })).toEqual({ ok: true });
+
+    const entry = await prisma.auditLog.findFirstOrThrow({ where: { action: "setting.application_cap" } });
+    expect(entry.changedFields).toEqual(["intValue"]);
+    expect(JSON.stringify(entry)).not.toContain("3");
+  });
+
+  it("changes how many active applications the next apply allows", async () => {
+    const admin = await createSuperAdmin();
+    const recruiter = await createRecruiterRow("ARMY");
+    signInAs(recruiter.id);
+    const intakes: string[] = [];
+    for (const [index, track] of (["OFFICER", "SPECIALIST", "ENLISTMENT"] as const).entries()) {
+      const created = await createIntake(
+        intakeInput({ title: `Cap drive ${index}`, track, ...(track === "ENLISTMENT" ? { minEducation: "SPM", minCgpa: null } : {}) }),
+        { acknowledgeOverlap: true },
+      );
+      if (!created.ok) throw new Error("create failed");
+      await publishIntake(created.intakeId);
+      intakes.push(created.intakeId);
+    }
+
+    signInAs(admin.id);
+    expect(await setApplicationCap({ cap: 1 })).toEqual({ ok: true });
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    expect(await applyToIntake(intakes[0])).toMatchObject({ ok: true });
+    expect(await applyToIntake(intakes[1])).toMatchObject({ error: "cap_reached" });
+
+    signInAs(admin.id);
+    await setApplicationCap({ cap: 3 });
+    signInAs(applicant.id);
+    expect(await applyToIntake(intakes[1])).toMatchObject({ ok: true });
+    expect(await applyToIntake(intakes[2])).toMatchObject({ ok: true });
   });
 });
