@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { prisma } from "@/lib/db";
+import { getApplyPanelState, getPublicIntakeDetail } from "@/lib/queries/intake-detail";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
 
@@ -143,6 +144,41 @@ describe("public listing", () => {
     const firstPage = await listPublicIntakes({}, 2);
     expect(firstPage).toMatchObject({ total: 3, pageSize: 2, pageCount: 2 });
     expect(firstPage.items).toHaveLength(2);
+  });
+});
+
+describe("intake detail", () => {
+  it("returns a published intake by code, with a five-stage schedule that starts as TBA, and hides drafts", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const published = await publishedIntake(recruiter.id, "Detail drive");
+    signInAs(recruiter.id);
+    const draft = await createIntake(intakeInput({ title: "Secret draft", track: "SPECIALIST" }));
+    if (!draft.ok) throw new Error("create failed");
+
+    const codeOf = async (id: string) => (await prisma.intake.findUniqueOrThrow({ where: { id } })).code;
+    const detail = await getPublicIntakeDetail(await codeOf(published.intakeId));
+    expect(detail).toMatchObject({ title: "Detail drive", branch: "ARMY", visibility: "OPEN" });
+    expect(detail?.schedule.map((entry) => entry.stage)).toEqual(["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"]);
+    expect(detail?.schedule.every((entry) => entry.date === null && entry.venue === null)).toBe(true);
+
+    expect(await getPublicIntakeDetail(await codeOf(draft.intakeId))).toBeNull();
+    expect(await getPublicIntakeDetail("not a code!")).toBeNull();
+    expect(await getPublicIntakeDetail("INT-NOPE-2026-0001")).toBeNull();
+  });
+
+  it("tells the apply panel who is looking and whether they already applied", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Panel drive");
+    const applicant = await createApplicant("a1");
+
+    signInAs(null);
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "visitor" });
+    signInAs(recruiter.id);
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "staff" });
+    signInAs(applicant.id);
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false });
+    await applyToIntake(intake.intakeId);
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: true });
   });
 });
 

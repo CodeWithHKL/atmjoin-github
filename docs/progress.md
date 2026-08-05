@@ -48,6 +48,18 @@ Not done / risks:
 - No "already signed in" redirect on /login and /signup.
 - The login rate limit is keyed on email only, so it does not stop one IP trying many emails.
 
+## Phase 7c report (intake detail page)
+Built (no reference existed; same style as the other pages, owner approved designing it):
+- `/careers/intakes/[code]` (the system code is the link): header with branch, track, location, dates, places and days left; requirements (age, education, CGPA only where the track uses one, aptitude pass score, height, BMI); physical benchmarks per gender; the five-stage schedule ("TBA" until set); how selection is weighted; an Apply panel.
+- `lib/queries/intake-detail.ts`: `getPublicIntakeDetail` (PUBLISHED only; drafts, completed and malformed codes give not found) and `getApplyPanelState`. The Apply panel offers sign up/log in to visitors, nothing to staff, "applied" to those who applied, and the Apply button to applicants with a profile. The server action re-checks everything; failures show the specific reason, including eligibility failures.
+- Text is in `lib/messages/en.ts`. Tests: 86 integration (2 new), 7 Playwright.
+
+Not done / risks:
+- There is no applicant profile page, so an applicant without a profile cannot apply from the UI; the panel says so. The demo applicant has a profile.
+- A not-found intake is streamed, so the HTTP status is 200 with the not-found page (Next adds noindex); it is not a real 404 status.
+- Weights and pass score are shown publicly; confirm that is acceptable (they are intake data, scores themselves stay hidden).
+- The e2e wrong-password test now uses its own email, because failed logins count against an email and rate-limited the demo account.
+
 ## Documents report
 Built:
 - `lib/documents.ts` (pure): content sniffing by magic bytes, file-name sanitising, required kinds per track, upload policy, verification lock, inline/attachment choice. `lib/storage.ts`: random-key files on local disk, written via a temporary name.
@@ -163,7 +175,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Ask the owner for: intake detail, find-your-fit, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Ask the owner for: applicant profile page, find-your-fit, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.

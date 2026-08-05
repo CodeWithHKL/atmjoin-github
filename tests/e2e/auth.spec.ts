@@ -18,7 +18,8 @@ test("a visitor can sign up, is logged in, and can log out", async ({ page }) =>
 
 test("a wrong password shows one generic error", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Email").fill("applicant@demo.atmjoin.test");
+  // An address of its own: failures count against the email, and the demo account must not get rate limited
+  await page.getByLabel("Email").fill(uniqueEmail());
   await page.getByLabel("Password").fill("definitely-wrong-password");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("wrong");
