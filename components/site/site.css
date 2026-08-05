@@ -328,31 +328,31 @@
 .nd-acct-menu[hidden] {
   display: none;
 }
-.nd-acct-menu a {
+.nd-acct-menu :is(a, button) {
   display: block;
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
   font-weight: 600;
 }
-.nd-acct-menu a:hover,
-.nd-acct-menu a:focus-visible {
+.nd-acct-menu :is(a, button):hover,
+.nd-acct-menu :is(a, button):focus-visible {
   background: var(--sub);
 }
 /* Logout: red fill on hover (profile dropdown on desktop, menu card on mobile) */
-.nd-acct-menu a,
+.nd-acct-menu :is(a, button),
 .nd-mobile .nd-mlink {
   transition:
     background-color 0.3s,
     color 0.3s;
 }
-.nd-acct-menu a.nd-logout:hover,
-.nd-acct-menu a.nd-logout:focus-visible,
-.nd-mobile a.nd-logout:hover,
-.nd-mobile a.nd-logout:focus-visible {
+.nd-acct-menu :is(a, button).nd-logout:hover,
+.nd-acct-menu :is(a, button).nd-logout:focus-visible,
+.nd-mobile .nd-logout:hover,
+.nd-mobile .nd-logout:focus-visible {
   background: var(--danger);
   color: var(--on-dark);
 }
-.nd-mobile a.nd-logout .nd-lbl::after {
+.nd-mobile .nd-logout .nd-lbl::after {
   background: var(--on-dark);
 }
 
@@ -425,4 +425,14 @@
   .nd-tab-toggle svg {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Logout is a form button (it posts to a Server Action) but looks like the links around it */
+.nd-acct-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 600;
 }

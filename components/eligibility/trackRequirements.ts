@@ -186,7 +186,10 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
         id: "age",
         title: "Age",
         items: [
-          { label: "Age range", text: "You are within the age range shown on the intake you apply to." },
+          {
+            label: "Age range",
+            text: "You are within the age range shown on the intake you apply to.",
+          },
         ],
       },
       {

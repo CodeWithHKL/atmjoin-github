@@ -5,6 +5,27 @@ import type { IntakeTiming } from "@/lib/intake-timing";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export const messages = {
+  auth: {
+    loginTitle: "Log in",
+    loginIntro: "Use the email and password you signed up with.",
+    signupTitle: "Create your account",
+    signupIntro:
+      "Sign up with an email and a password. You fill in your profile and apply after that.",
+    email: "Email",
+    password: "Password",
+    passwordHint: (min: number) => `At least ${min} characters.`,
+    loginButton: "Log in",
+    signupButton: "Create account",
+    working: "Please wait...",
+    noAccount: "No account yet?",
+    haveAccount: "Already have an account?",
+    errors: {
+      invalid: "Check the email and password and try again.",
+      credentials: "The email or password is wrong, or the account cannot log in right now.",
+      emailTaken: "An account with this email already exists.",
+      signupInvalid: "Enter a valid email and a password that meets the length rule.",
+    },
+  },
   intakeTiming(timing: IntakeTiming): string {
     switch (timing.kind) {
       case "opens_in":

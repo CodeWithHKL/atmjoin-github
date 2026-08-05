@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { BRANCHES } from "../branches/data";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Moon, Sun, User } from "lucide-react";
+import { logOut } from "@/app/actions/auth";
 import { Footer } from "./Footer";
 import "./site.css";
 
@@ -237,12 +239,12 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
       >
         <div className="relative z-50 border-b border-(--line) bg-(--bg)">
           <div className="flex h-16 xl:h-[88px]">
-            <a
-              href="#"
+            <Link
+              href="/"
               className="flex flex-1 items-center pl-4 pr-3 text-xl font-bold uppercase tracking-wider sm:pl-6 lg:flex-none lg:border-r lg:border-(--line) lg:px-8"
             >
               ATM<span className="text-(--accent)">JOIN</span>
-            </a>
+            </Link>
 
             <nav aria-label="Main" className="hidden lg:block">
               <ul
@@ -356,12 +358,15 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
                     <ul id="nd-acct-menu" className="nd-acct-menu" hidden={!acctOpen}>
                       {links.map((l) => (
                         <li key={l}>
-                          <a
-                            className={l === "Logout" ? "nd-logout" : undefined}
-                            href={linkHref(l)}
-                          >
-                            {l}
-                          </a>
+                          {l === "Logout" ? (
+                            <form action={logOut}>
+                              <button type="submit" className="nd-logout">
+                                {l}
+                              </button>
+                            </form>
+                          ) : (
+                            <a href={linkHref(l)}>{l}</a>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -378,7 +383,7 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
               ) : (
                 <>
                   <a
-                    href="#login"
+                    href="/login"
                     className="nd-icon-btn"
                     aria-label="Profile (log in)"
                     title="Profile"
@@ -386,7 +391,7 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
                     <User size={22} aria-hidden />
                   </a>
                   <div className="flex items-center pl-3 pr-2 sm:pl-5 sm:pr-4 xl:pl-8 xl:pr-6">
-                    <a className="nd-btn-wipe nd-btn-solid" href="#login">
+                    <a className="nd-btn-wipe nd-btn-solid" href="/signup">
                       <span>Apply Now</span>
                     </a>
                   </div>
@@ -478,9 +483,17 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
               )}
               {links.map((l) => (
                 <li key={l}>
-                  <a className={`nd-mlink${l === "Logout" ? " nd-logout" : ""}`} href={linkHref(l)}>
-                    <Lbl>{l}</Lbl>
-                  </a>
+                  {l === "Logout" ? (
+                    <form action={logOut}>
+                      <button type="submit" className="nd-mlink nd-logout w-full text-left">
+                        <Lbl>{l}</Lbl>
+                      </button>
+                    </form>
+                  ) : (
+                    <a className="nd-mlink" href={linkHref(l)}>
+                      <Lbl>{l}</Lbl>
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

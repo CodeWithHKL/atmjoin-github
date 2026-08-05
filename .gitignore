@@ -47,3 +47,7 @@ next-env.d.ts
 
 # uploaded documents (never commit)
 /storage/
+
+# Playwright
+/test-results/
+/playwright-report/

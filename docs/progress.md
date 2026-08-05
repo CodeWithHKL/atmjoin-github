@@ -29,13 +29,24 @@ Built:
 - Intake cards, the Intakes page and the landing/branch/eligibility cards read `listPublicIntakes` (new `status` filter, close-date order, page size). `lib/intake-timing.ts` (tested) derives days left; `lib/messages/en.ts` holds built text.
 - Application cap is now a super_admin setting (`SystemSetting`, `setApplicationCap`), default 2.
 - Copy fixed: enlistment has no CGPA; age ranges are per intake.
-- Tests: 92 unit, 85 integration.
+- Tests: 92 unit, 84 integration, 4 Playwright (`npx playwright test`; needs the seeded dev DB, and `DEMO_PASSWORD` set to the seed password for the demo login test).
 
 Not done / risks:
 - Missing references: `/find-your-fit` quiz, intake detail page (`/careers/intakes/[code]`, the card button links there and 404s), login and signup (navbar buttons use `#login`), `Apply Now` target, dashboards.
 - The UI copy is still in per-section data files, not one catalogue. Consolidate before Bahasa Malaysia.
 - Public copy to check against the backend: "Subject results" for enlistment and "background and security check" are not backend rules; the documents list (birth certificate, professional certificates) is wider than the three required kinds; the FAQ says "TBC" for the application limit.
 - The navbar role is `null` until login exists.
+
+## Phase 7b report (login and signup)
+Built (no reference existed, so the design reuses the public pages' style; owner approved this approach and should review it):
+- `/login` and `/signup` in `app/(public)`, with the signup-bg.png image panel on large screens. `app/actions/auth.ts` holds `logIn` (one generic error for wrong password, unknown email, deactivated and rate-limited) and `logOut`. Signup creates the account then logs in.
+- The navbar role now comes from `getCurrentUser()` (database, every request) through `SessionNavbar`; the page body stays static. Logout is a form button.
+- Playwright configured (`playwright.config.ts`, `tests/e2e/auth.spec.ts`).
+
+Not done / risks:
+- After login everyone goes to `/`: the role dashboards do not exist, so the navbar's dashboard and menu links still point to `#`.
+- No "already signed in" redirect on /login and /signup.
+- The login rate limit is keyed on email only, so it does not stop one IP trying many emails.
 
 ## Documents report
 Built:
@@ -152,7 +163,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Ask the owner for: login/signup, intake detail, find-your-fit, then applicant, recruiter and super admin screens. Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Ask the owner for: intake detail, find-your-fit, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.

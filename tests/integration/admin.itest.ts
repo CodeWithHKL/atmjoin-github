@@ -386,7 +386,9 @@ describe("application cap setting", () => {
 
     const entry = await prisma.auditLog.findFirstOrThrow({ where: { action: "setting.application_cap" } });
     expect(entry.changedFields).toEqual(["intValue"]);
-    expect(JSON.stringify(entry)).not.toContain("3");
+    // Ids and timestamps are random, so only the fields that could carry the value are compared.
+    const visible = { action: entry.action, changedFields: entry.changedFields, remark: entry.remark };
+    expect(JSON.stringify(visible)).not.toContain("3");
   });
 
   it("changes how many active applications the next apply allows", async () => {
