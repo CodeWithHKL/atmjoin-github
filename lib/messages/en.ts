@@ -5,6 +5,7 @@ import type { IntakeTiming } from "@/lib/intake-timing";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export const messages = {
+  notApplicant: "This page is for applicant accounts.",
   auth: {
     loginTitle: "Log in",
     loginIntro: "Use the email and password you signed up with.",
@@ -25,6 +26,136 @@ export const messages = {
       emailTaken: "An account with this email already exists.",
       signupInvalid: "Enter a valid email and a password that meets the length rule.",
     },
+  },
+  applications: {
+    title: "My applications",
+    intro:
+      "Follow each application through the five stages. Results show once a stage is finalized for everyone in the intake.",
+    empty: "You have not applied to any intake yet.",
+    browse: "Browse intakes",
+    filterAll: "All",
+    status: {
+      IN_PROGRESS: "In progress",
+      SELECTED: "Selected",
+      WAITLISTED: "Waitlisted",
+      REJECTED: "Rejected",
+      WITHDRAWN: "Withdrawn",
+    },
+    stageStatus: {
+      UPCOMING: "Upcoming",
+      IN_REVIEW: "In review",
+      PASSED: "Passed",
+      FAILED: "Not passed",
+    },
+    applicationCode: "Application",
+    viewIntake: "View intake",
+    scheduleTitle: "Your next step",
+    scheduleFor: (stage: string) => `${stage} stage`,
+    rejectedAt: (stage: string) => `Not selected. You did not pass the ${stage} stage.`,
+    rejectedFinal: "Not selected for this intake.",
+    withdrawn: "You withdrew this application.",
+    waitlisted: "You are on the waitlist. You will be told if a place opens up.",
+    selectedPending: (deadline: string) =>
+      `Congratulations, you are selected. Accept or decline your offer by the end of ${deadline}.`,
+    selectedAccepted: "You accepted your offer.",
+    selectedDeclined: "You declined your offer.",
+    selectedNoResponse: (deadline: string) =>
+      `The offer expired on ${deadline} without a response.`,
+    accept: "Accept offer",
+    decline: "Decline offer",
+    confirmDecline: "Decline this offer? This cannot be undone.",
+    confirmAccept: "Accept this offer? Your other applications will be withdrawn.",
+    withdraw: "Withdraw application",
+    confirmWithdraw: "Withdraw this application? This cannot be undone.",
+    working: "Please wait...",
+    acceptedOthers: (n: number) =>
+      n === 0
+        ? "Offer accepted."
+        : `Offer accepted. ${n} other ${n === 1 ? "application was" : "applications were"} withdrawn.`,
+    declined: "Offer declined.",
+    withdrawnDone: "Application withdrawn.",
+    errors: {
+      invalid: "Something went wrong. Please try again.",
+      forbidden: "Log in as an applicant to do this.",
+      not_found: "This application could not be found.",
+      not_allowed: "You can no longer withdraw this application.",
+      not_selected: "This application has no offer to answer.",
+      already_responded: "You have already answered this offer.",
+      deadline_passed: "The offer deadline has passed.",
+      other: "That could not be done right now.",
+    },
+  },
+  documents: {
+    title: "Your documents",
+    intro:
+      "Upload the documents recruiters check at Verification. PDF, JPEG or PNG, up to 5 MB each.",
+    requiredTitle: "Required",
+    otherTitle: "Other documents",
+    kind: {
+      IC_COPY: "Identity card (MyKad) copy",
+      ACADEMIC_CERTIFICATE: "Academic certificate",
+      PHOTO: "Passport-size photograph",
+      OTHER: "Other document",
+    },
+    missing: "Not uploaded",
+    uploaded: (name: string) => `Uploaded: ${name}`,
+    view: "View",
+    upload: "Upload",
+    replace: "Replace",
+    uploading: "Uploading...",
+    remove: "Remove",
+    confirmRemove: "Remove this document?",
+    chooseFile: "Choose a file",
+    noOther: "No other documents.",
+    locked:
+      "A verified application is using your documents, so existing ones can no longer be replaced or removed. You can still add new ones.",
+    needProfile: "Complete your profile before you upload documents.",
+    profileLink: "Go to your profile",
+    done: "Done.",
+    errors: {
+      invalid: "Choose a file and try again.",
+      forbidden: "Log in as an applicant to do this.",
+      profile_required: "Complete your profile before you upload documents.",
+      not_found: "That document could not be found.",
+      empty: "That file is empty.",
+      too_large: "That file is larger than 5 MB.",
+      unsupported_type: "Only PDF, JPEG and PNG files are accepted.",
+      too_many: "You have reached the limit of 10 documents.",
+      locked: "That document is locked because it has been verified.",
+    },
+    size: (bytes: number) =>
+      bytes < 1024 * 1024
+        ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+        : `${(bytes / 1024 / 1024).toFixed(1)} MB`,
+  },
+  notifications: {
+    title: "Notifications",
+    intro: "Updates about your applications and announcements from recruiters.",
+    empty: "No notifications yet.",
+    emptyUnread: "No unread notifications.",
+    all: "All",
+    unread: "Unread",
+    markAllRead: "Mark all as read",
+    markRead: "Mark as read",
+    unreadBadge: "New",
+    announcementsTitle: "Announcements",
+    announcementsEmpty: "No announcements.",
+    announcementFrom: (intake: string) => `About ${intake}`,
+    text: {
+      "stage.passed": (stage: string) => `You passed the ${stage} stage and moved to the next one.`,
+      "stage.rejected": (stage: string) =>
+        `You did not pass the ${stage} stage, so your application ended there.`,
+      "schedule.set": (stage: string) =>
+        `The schedule for the ${stage} stage was set. Check your applications.`,
+      "selection.selected": () =>
+        "You are selected. Open your applications to accept or decline the offer.",
+      "selection.waitlisted": () => "You are on the waitlist for an intake.",
+      "selection.rejected": () => "You were not selected for an intake.",
+      "selection.promoted": () =>
+        "A place opened up and you moved up from the waitlist. Open your applications to answer the offer.",
+      "announcement.posted": () => "A recruiter posted a new announcement.",
+    },
+    unknown: "You have a new update.",
   },
   profile: {
     title: "Your profile",

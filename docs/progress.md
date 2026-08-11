@@ -71,6 +71,23 @@ Not done / risks:
 - The profile page shows the applicant their own IC number in full (it is their own data).
 - No document upload page yet (the upload actions exist).
 
+## Phase 7e report (applicant screens)
+Built (no references; same style, owner approved designing them; please review):
+- `/applications`: status filter, server-side pagination, one card per application with the five-stage stepper (state written out, not colour only), the current stage's schedule ("TBA" until set), the outcome text, offer Accept/Decline (with confirm), and Withdraw (only while allowed). Uses `listMyApplications` and `getMyProgress`, so no scores, ranks, remarks or medical values appear.
+- `/documents`: required documents (derived from `requiredDocumentKinds`), upload/replace/view/remove, other documents, locked notice. The server still sniffs the file type and enforces size, count and lock.
+- `/notifications`: notification text built from kind and params (`components/notifications/describe.ts`, text in `lib/messages/en.ts`), mark read, mark all read, unread filter; announcements under their own filter.
+- Navbar applicant menu is now My applications, Documents, Notifications, Profile, Logout.
+- Shared: `components/portal` (PortalPage guard, FilterChips, PageNav).
+- Tests: 17 Playwright, including the full apply, follow and withdraw flow against an intake created in the dev database by `tests/e2e/open-intake-cli.ts` (run through tsx; it retires the intake afterwards).
+
+Not done / risks:
+- No "offer deadline near" notification (no scheduler); the card shows the deadline text only.
+- No unread count in the navbar.
+- Accept/Decline/Withdraw/Remove use the browser confirm dialog, not a styled dialog.
+- The Playwright suite uses the dev server and dev database and left one flaky failure once (a signup test timed out on first compile); reruns passed.
+- During streaming, the signed-out navbar fallback briefly holds a second copy of the page body in the DOM; it is replaced when the session resolves.
+- Selection offers, waitlist and rejected states are covered by the pure functions and integration tests, but not by browser tests (they need recruiter screens to drive).
+
 ## Documents report
 Built:
 - `lib/documents.ts` (pure): content sniffing by magic bytes, file-name sanitising, required kinds per track, upload policy, verification lock, inline/attachment choice. `lib/storage.ts`: random-key files on local disk, written via a temporary name.
@@ -186,7 +203,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Ask the owner for: applicant documents page, my applications and notifications, find-your-fit, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Ask the owner for: find-your-fit, then the recruiter and super admin screens (applicant screens are built without references; review them), then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.

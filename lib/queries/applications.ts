@@ -19,6 +19,7 @@ export interface MyApplicationRow {
   currentStage: string;
   rejectedAtStage: string | null;
   intakeTitle: string;
+  intakeCode: string;
   branch: string;
   offer: string | null;
   offerDeadline: string | null;
@@ -49,7 +50,7 @@ export async function listMyApplications(rawFilters: unknown): Promise<Page<MyAp
         rejectedAtStage: true,
         offerResponse: true,
         offerDeadline: true,
-        intake: { select: { title: true, branch: true } },
+        intake: { select: { title: true, code: true, branch: true } },
       },
     }),
     prisma.application.count({ where }),
@@ -64,6 +65,7 @@ export async function listMyApplications(rawFilters: unknown): Promise<Page<MyAp
       currentStage: row.currentStage,
       rejectedAtStage: row.rejectedAtStage,
       intakeTitle: row.intake.title,
+      intakeCode: row.intake.code,
       branch: row.intake.branch,
       offer: effectiveOffer({ offerResponse: row.offerResponse, offerDeadline }, today),
       offerDeadline,
@@ -83,7 +85,10 @@ export interface BranchApplicantRow {
 }
 
 /** Applicants for one intake, only if it belongs to the recruiter's branch. */
-export async function listIntakeApplicants(intakeId: string, rawFilters: unknown): Promise<Page<BranchApplicantRow> | null> {
+export async function listIntakeApplicants(
+  intakeId: string,
+  rawFilters: unknown,
+): Promise<Page<BranchApplicantRow> | null> {
   const recruiter = await requireRecruiter();
   const filters = filterSchema.parse(rawFilters ?? {});
 
@@ -114,6 +119,9 @@ export async function listIntakeApplicants(intakeId: string, rawFilters: unknown
     prisma.application.count({ where }),
   ]);
 
-  const items = rows.map(({ applicant, ...row }) => ({ ...row, applicantName: applicant.fullName }));
+  const items = rows.map(({ applicant, ...row }) => ({
+    ...row,
+    applicantName: applicant.fullName,
+  }));
   return buildPage(items, total, filters.page);
 }

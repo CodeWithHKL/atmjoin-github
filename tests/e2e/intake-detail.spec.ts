@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("an intake card opens its detail page with requirements and a TBA schedule", async ({ page }) => {
+test("an intake card opens its detail page with requirements and a TBA schedule", async ({
+  page,
+}) => {
   await page.goto("/careers/intakes");
   await page.getByRole("link", { name: "View details" }).first().click();
 
@@ -11,7 +13,9 @@ test("an intake card opens its detail page with requirements and a TBA schedule"
   await expect(page.getByText("TBA").first()).toBeVisible();
 });
 
-test("a visitor never gets an Apply button; open intakes offer sign up, upcoming ones say when they open", async ({ page }) => {
+test("a visitor never gets an Apply button; open intakes offer sign up, upcoming ones say when they open", async ({
+  page,
+}) => {
   await page.goto("/careers/intakes");
   await page.getByRole("link", { name: "View details" }).first().click();
 

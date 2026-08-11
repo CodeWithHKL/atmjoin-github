@@ -75,7 +75,7 @@ const MENU: MenuItem[] = [
 
 // Links per role. The first signed-in link becomes the main button.
 const ROLES: Record<Role, string[]> = {
-  applicant: ["Dashboard", "My applications", "Notifications", "Profile", "Logout"],
+  applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
   recruiter: ["Dashboard", "Intakes", "Applicants", "Announcements", "Logout"],
   super_admin: ["Dashboard", "Recruiter accounts", "Metrics", "Audit log", "Logout"],
 };
@@ -86,10 +86,18 @@ const BUTTON_LABELS: Partial<Record<Role, string>> = {
   super_admin: "Super Admin",
 };
 
-// Where the main button and the "Dashboard" menu link go. Pages not built yet; the other menu links still use "#".
-const DASHBOARD_HREF: Partial<Record<Role, string>> = {
+// Where the main button and the menu links go. Recruiter and admin pages are not built yet, so their links use "#".
+const DASHBOARD_HREF: Record<Role, string> = {
+  applicant: "/applications",
   recruiter: "/recruiter/dashboard",
   super_admin: "/admin/dashboard",
+};
+
+const LINK_HREF: Record<string, string> = {
+  "My applications": "/applications",
+  Documents: "/documents",
+  Notifications: "/notifications",
+  Profile: "/profile",
 };
 
 const THEME_KEY = "theme";
@@ -153,10 +161,8 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
   }, [mobileOpen]);
 
   const links = role ? ROLES[role] : [];
-  const linkHref = (l: string) => {
-    if (l === "Profile") return "/profile";
-    return l === "Dashboard" && role ? (DASHBOARD_HREF[role] ?? "#") : "#";
-  };
+  const linkHref = (l: string) =>
+    LINK_HREF[l] ?? (l === "Dashboard" && role ? DASHBOARD_HREF[role] : "#");
   const mode = theme === "system" ? (deviceDark ? "dark" : "light") : theme;
 
   const toggleTheme = () => {
@@ -377,7 +383,7 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
                   <div className="flex items-center pl-3 pr-2 sm:pl-5 sm:pr-4 xl:pl-8 xl:pr-6">
                     <a
                       className="nd-btn-wipe nd-btn-solid"
-                      href={(role && DASHBOARD_HREF[role]) || "#"}
+                      href={role ? DASHBOARD_HREF[role] : "#"}
                     >
                       <span>{(role && BUTTON_LABELS[role]) ?? links[0]}</span>
                     </a>
