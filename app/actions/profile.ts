@@ -10,13 +10,18 @@ import { profileInputSchema } from "@/lib/validation/profile";
 
 export type ProfileResult =
   | { ok: true }
-  | { ok: false; error: "invalid" | "forbidden" | "ic_taken" };
+  // `fields` names the inputs that failed validation, never their values.
+  | { ok: false; error: "invalid"; fields: string[] }
+  | { ok: false; error: "forbidden" | "ic_taken" };
 
 export async function saveApplicantProfile(input: unknown): Promise<ProfileResult> {
   try {
     const applicant = await requireRole("applicant");
     const parsed = profileInputSchema.safeParse(input);
-    if (!parsed.success) return { ok: false, error: "invalid" };
+    if (!parsed.success) {
+      const fields = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0] ?? "")))].filter(Boolean);
+      return { ok: false, error: "invalid", fields };
+    }
     const data = parsed.data;
 
     const existing = await prisma.applicantProfile.findUnique({ where: { userId: applicant.id } });

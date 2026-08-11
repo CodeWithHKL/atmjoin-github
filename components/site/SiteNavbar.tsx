@@ -153,7 +153,10 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
   }, [mobileOpen]);
 
   const links = role ? ROLES[role] : [];
-  const linkHref = (l: string) => (l === "Dashboard" && role ? (DASHBOARD_HREF[role] ?? "#") : "#");
+  const linkHref = (l: string) => {
+    if (l === "Profile") return "/profile";
+    return l === "Dashboard" && role ? (DASHBOARD_HREF[role] ?? "#") : "#";
+  };
   const mode = theme === "system" ? (deviceDark ? "dark" : "light") : theme;
 
   const toggleTheme = () => {

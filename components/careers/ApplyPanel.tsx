@@ -46,7 +46,14 @@ export function ApplyPanel({
   } else if (state.alreadyApplied) {
     body = <p className="font-semibold">{text.applyDone}</p>;
   } else if (!state.hasProfile) {
-    body = <p>{text.applyNeedsProfile}</p>;
+    body = (
+      <>
+        <p>{text.applyNeedsProfile}</p>
+        <Link href="/profile" className={`${linkClass} nd-btn-solid mt-4`}>
+          <span>{text.profileLink}</span>
+        </Link>
+      </>
+    );
   } else {
     body = <ApplyButton intakeId={intakeId} />;
   }

@@ -60,6 +60,17 @@ Not done / risks:
 - Weights and pass score are shown publicly; confirm that is acceptable (they are intake data, scores themselves stay hidden).
 - The e2e wrong-password test now uses its own email, because failed logins count against an email and rate-limited the demo account.
 
+## Phase 7d report (applicant profile page)
+Built (no reference; same style, owner approved designing it):
+- `/profile` for signed-in applicants (visitors go to /login, staff see a note). Fields: full name, IC number, date of birth, gender, citizenship, education, CGPA (shown only for a degree), phone and address (optional). Navbar "Profile" and the intake Apply panel link to it.
+- `saveApplicantProfile` now returns the names of invalid fields (never values) so the form can highlight them. `getMyProfile` returns only the caller's own profile.
+- Tests: 92 integration (6 new for the profile), 10 Playwright (3 new). Existing test files were left unformatted on purpose.
+
+Not done / risks:
+- Editing the profile after applying is allowed and changes what eligibility is checked against for future applications only; there is no rule yet about changing date of birth or education once applications exist. Needs a decision.
+- The profile page shows the applicant their own IC number in full (it is their own data).
+- No document upload page yet (the upload actions exist).
+
 ## Documents report
 Built:
 - `lib/documents.ts` (pure): content sniffing by magic bytes, file-name sanitising, required kinds per track, upload policy, verification lock, inline/attachment choice. `lib/storage.ts`: random-key files on local disk, written via a temporary name.
@@ -175,7 +186,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Ask the owner for: applicant profile page, find-your-fit, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Ask the owner for: applicant documents page, my applications and notifications, find-your-fit, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.
