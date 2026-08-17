@@ -3,6 +3,7 @@ import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { prisma } from "@/lib/db";
 import { getApplyPanelState, getPublicIntakeDetail } from "@/lib/queries/intake-detail";
+import { getBranchIntake } from "@/lib/queries/recruiter-intake";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
 
@@ -179,6 +180,28 @@ describe("intake detail", () => {
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false });
     await applyToIntake(intake.intakeId);
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: true });
+  });
+});
+
+describe("recruiter intake detail", () => {
+  it("returns the full intake to a recruiter of its branch only", async () => {
+    const army = await createRecruiter("ARMY");
+    const navy = await createRecruiter("NAVY");
+    const intake = await publishedIntake(army.id, "Scoped drive");
+
+    signInAs(army.id);
+    expect(await getBranchIntake(intake.intakeId)).toMatchObject({
+      status: "PUBLISHED",
+      applicationCount: 0,
+      verificationFinalized: false,
+      input: { title: "Scoped drive", quota: 10 },
+    });
+
+    signInAs(navy.id);
+    expect(await getBranchIntake(intake.intakeId)).toBeNull();
+
+    signInAs(null);
+    await expect(getBranchIntake(intake.intakeId)).rejects.toThrow();
   });
 });
 

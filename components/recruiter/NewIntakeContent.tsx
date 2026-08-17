@@ -1,0 +1,23 @@
+import { connection } from "next/server";
+import { malaysiaToday } from "@/lib/clock";
+import { messages } from "@/lib/messages/en";
+import { IntakeForm } from "./IntakeForm";
+import { defaultIntakeInput, toFormValues } from "./intake-form-values";
+import { RecruiterPage } from "./RecruiterPage";
+
+const text = messages.recruiter.form;
+
+export async function NewIntakeContent() {
+  // Today's date seeds the open and close dates, so this is read per request
+  await connection();
+  return (
+    <RecruiterPage title={text.createTitle} intro={text.createIntro}>
+      <IntakeForm
+        mode="create"
+        initial={toFormValues(defaultIntakeInput(malaysiaToday()))}
+        criteriaLocked={false}
+        openDateLocked={false}
+      />
+    </RecruiterPage>
+  );
+}

@@ -1,13 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
 import { BRANCHES } from "../branches/data";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Moon, Sun, User } from "lucide-react";
 import { logOut } from "@/app/actions/auth";
-import { Footer } from "./Footer";
 import "./site.css";
 
 type Role = "applicant" | "recruiter" | "super_admin";
@@ -76,7 +74,7 @@ const MENU: MenuItem[] = [
 // Links per role. The first signed-in link becomes the main button.
 const ROLES: Record<Role, string[]> = {
   applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
-  recruiter: ["Dashboard", "Intakes", "Applicants", "Announcements", "Logout"],
+  recruiter: ["Intakes", "Logout"],
   super_admin: ["Dashboard", "Recruiter accounts", "Metrics", "Audit log", "Logout"],
 };
 
@@ -89,7 +87,7 @@ const BUTTON_LABELS: Partial<Record<Role, string>> = {
 // Where the main button and the menu links go. Recruiter and admin pages are not built yet, so their links use "#".
 const DASHBOARD_HREF: Record<Role, string> = {
   applicant: "/applications",
-  recruiter: "/recruiter/dashboard",
+  recruiter: "/recruiter/intakes",
   super_admin: "/admin/dashboard",
 };
 
@@ -98,12 +96,10 @@ const LINK_HREF: Record<string, string> = {
   Documents: "/documents",
   Notifications: "/notifications",
   Profile: "/profile",
+  Intakes: "/recruiter/intakes",
 };
 
 const THEME_KEY = "theme";
-const WIPE_TARGETS =
-  ".nd-tab-item, .nd-btn-wipe, .nd-branch-btn, .nd-branch-card, .nd-track-card, .nd-intake-card, .nd-icon-btn, .nd-burger, .nd-mobile a, .nd-mobile summary";
-
 // Device dark-mode preference and the saved theme, read without a flash or a hydration mismatch
 const themeListeners = new Set<() => void>();
 const subscribeDevice = (cb: () => void) => {
@@ -139,7 +135,7 @@ function Lbl({ children }: { children: React.ReactNode }) {
   return <span className="nd-lbl">{children}</span>;
 }
 
-export function SiteNavbar({ role, children }: { role: Role | null; children: React.ReactNode }) {
+export function SiteNavbar({ role }: { role: Role | null }) {
   const pathname = usePathname();
   const theme = useSyncExternalStore(subscribeSaved, getSaved, () => "system" as Theme);
   const deviceDark = useSyncExternalStore(subscribeDevice, getDeviceDark, () => false);
@@ -225,19 +221,8 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Wipe direction: effects enter and leave from the side the pointer is on
-  const setWipeOrigin = (e: ReactPointerEvent<HTMLElement>) => {
-    const target = e.target as Element;
-    const sub = target.closest<HTMLElement>(".nd-sub");
-    if (!sub && target.closest(".nd-panel")) return;
-    const el = sub ?? target.closest<HTMLElement>(WIPE_TARGETS);
-    if (!el || el.contains(e.relatedTarget as Node | null)) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--o", e.clientX < r.left + r.width / 2 ? "left" : "right");
-  };
-
   return (
-    <div className="min-h-screen" onPointerOver={setWipeOrigin} onPointerOut={setWipeOrigin}>
+    <>
       <header
         ref={headerRef}
         className="nd-header fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out"
@@ -515,9 +500,6 @@ export function SiteNavbar({ role, children }: { role: Role | null; children: Re
         />
       </header>
       <div className="h-16 xl:h-[88px]" />
-
-      <main>{children}</main>
-      <Footer />
-    </div>
+    </>
   );
 }

@@ -1,10 +1,12 @@
 import type { IntakeTiming } from "@/lib/intake-timing";
+import { recruiterMessages } from "./recruiter";
 
 // User-facing text that is built from data lives here, so Bahasa Malaysia can be added next to it.
 // Static page copy still sits in the data files beside each page section (components/*/data.ts).
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export const messages = {
+  recruiter: recruiterMessages,
   notApplicant: "This page is for applicant accounts.",
   auth: {
     loginTitle: "Log in",
