@@ -1,7 +1,9 @@
 import type { IntakeEditError } from "@/lib/intake-rules";
+import { recruiterStageMessages } from "./recruiter-stages";
 
 // Text for the recruiter screens. Built text lives here so Bahasa Malaysia can be added next to it.
 export const recruiterMessages = {
+  ...recruiterStageMessages,
   notRecruiter: "This page is for recruiter accounts.",
   nav: {
     overview: "Overview",
@@ -15,7 +17,8 @@ export const recruiterMessages = {
   track: { OFFICER: "Officer", ENLISTMENT: "Enlistment", SPECIALIST: "Specialist" },
   intakes: {
     title: "Intakes",
-    intro: "Every recruitment drive of your branch. Create a draft, publish it when it is ready, and run it through the five stages.",
+    intro:
+      "Every recruitment drive of your branch. Create a draft, publish it when it is ready, and run it through the five stages.",
     create: "New intake",
     search: "Search by title",
     searchButton: "Search",
@@ -39,7 +42,8 @@ export const recruiterMessages = {
     sectionCriteria: "Criteria",
     sectionCriteriaIntro: "Track and criteria cannot change once the first application arrives.",
     sectionScoring: "Scoring weights",
-    sectionScoringIntro: "Aptitude, physical, interview and academic weights must add up to 100. Medical is pass or fail with no weight.",
+    sectionScoringIntro:
+      "Aptitude, physical, interview and academic weights must add up to 100. Medical is pass or fail with no weight.",
     sectionBenchmarks: "Physical benchmarks",
     sectionBenchmarksIntro: "Run time is the longest allowed time for 2.4 km, in seconds.",
     title: "Title",
@@ -98,10 +102,12 @@ export const recruiterMessages = {
   overview: {
     code: "Code",
     publish: "Publish",
-    publishHelp: "Publishing makes the intake visible to applicants and lets them apply while it is open.",
+    publishHelp:
+      "Publishing makes the intake visible to applicants and lets them apply while it is open.",
     confirmPublish: "Publish this intake? Applicants will be able to see it.",
     complete: "Mark as completed",
-    completeHelp: "Completing stops further waitlist promotions. It is only possible after final selection has run.",
+    completeHelp:
+      "Completing stops further waitlist promotions. It is only possible after final selection has run.",
     confirmComplete: "Mark this intake as completed? Waitlist promotions will stop.",
     delete: "Delete draft",
     confirmDelete: "Delete this draft? This cannot be undone.",

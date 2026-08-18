@@ -21,3 +21,8 @@ export function createOpenIntake(): OpenIntake {
 export function retireIntake(id: string): void {
   run("retire", id);
 }
+
+// Ends the application period, so the recruiter can finalize Verification
+export function closeIntake(id: string): void {
+  run("close", id);
+}

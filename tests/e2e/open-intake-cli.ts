@@ -57,14 +57,25 @@ export async function retireIntake(id: string): Promise<void> {
   await prisma.intake.update({ where: { id }, data: { status: "COMPLETED" } });
 }
 
+// Moves both dates into the past, so the Verification stage can be finalized after applicants have applied
+export async function closeIntake(id: string): Promise<void> {
+  const today = malaysiaToday();
+  await prisma.intake.update({
+    where: { id },
+    data: { opensOn: toDateOnly(addDays(today, -10)), closesOn: toDateOnly(addDays(today, -1)) },
+  });
+}
+
 async function main(): Promise<void> {
   const [command, id] = process.argv.slice(2);
   if (command === "create") {
     console.log(JSON.stringify(await createOpenIntake()));
+  } else if (command === "close" && id) {
+    await closeIntake(id);
   } else if (command === "retire" && id) {
     await retireIntake(id);
   } else {
-    throw new Error("Usage: create | retire <id>");
+    throw new Error("Usage: create | close <id> | retire <id>");
   }
   await prisma.$disconnect();
 }

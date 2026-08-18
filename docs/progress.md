@@ -88,6 +88,26 @@ Not done / risks:
 - During streaming, the signed-out navbar fallback briefly holds a second copy of the page body in the DOM; it is replaced when the session resolves.
 - Selection offers, waitlist and rejected states are covered by the pure functions and integration tests, but not by browser tests (they need recruiter screens to drive).
 
+## Phase 7f report (recruiter screens)
+Built (no references; same style, owner approved designing them; please review):
+- `/recruiter/intakes`: the branch's intakes with status, track and title filters, search and pagination; `/recruiter/intakes/new` and the Overview tab edit form (all criteria, weights, benchmarks; client-side checks use the same Zod schema as the server; overlap warning with "Save anyway"; edit locks explained). Publish, Complete and Delete draft buttons only offer what the lifecycle rules allow.
+- Intake tabs: Overview, Stages, Applicants, Selection, Announcements (`components/recruiter/IntakeWorkspace.tsx`).
+- Stages: per-stage counts, schedule form, finalize with the gate's reasons shown, and a worklist per stage with one entry form per stage (Verification outcome; Aptitude score; Medical height, weight, fit, doctor note; Physical run, push-ups, sit-ups; Interview score and outcome), a Flag button and remark. Pass or fail for Aptitude, Medical and Physical is derived by the server.
+- Applicants: names only, status filter; an applicant page lists documents with view links (audited by the download route).
+- Selection: preview with counts and ranked table, Confirm (sends the preview fingerprint); after the Interview is finalized: places summary, selected and waitlist lists, Promote next (names the applicant it expects).
+- Announcements: post form and list.
+- Navbar recruiter menu is Intakes and Logout. The page body no longer sits inside the navbar's Suspense fallback (`SiteFrame`), so it is never rendered twice.
+- Tests: 94 unit, 93 integration, 22 Playwright, including one full journey (apply, five stages entered by a recruiter, final selection, accepted offer) with an applicant and a recruiter in separate browser contexts.
+
+Not done / risks:
+- Recruiters have no way to see an applicant's IC number (open question in decisions.md); no reveal button exists for recruiters.
+- No recruiter dashboard with counts across intakes; the intake list is the landing page.
+- The worklist loads one result detail per row (up to a page of 20), which is fine now but not for large pages.
+- Confirm dialogs are the browser's own. Finalize and selection are irreversible; there is no undo, as specified.
+- A recruiter cannot correct a finalized stage (no corrections in v1), so a late error at Interview is unfixable, as specified.
+- Playwright runs against the dev server and dev database with 2 workers. Test intakes are marked completed afterwards, and their applicants and applications remain in the dev database.
+- Super admin screens are not built yet.
+
 ## Documents report
 Built:
 - `lib/documents.ts` (pure): content sniffing by magic bytes, file-name sanitising, required kinds per track, upload policy, verification lock, inline/attachment choice. `lib/storage.ts`: random-key files on local disk, written via a temporary name.
@@ -203,7 +223,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Ask the owner for: find-your-fit, then the recruiter and super admin screens (applicant screens are built without references; review them), then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Ask the owner for: find-your-fit, then the super admin screens (applicant and recruiter screens are built without references; review them), then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.
