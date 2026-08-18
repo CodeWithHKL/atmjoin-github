@@ -5,11 +5,11 @@ import { applyToIntake } from "@/app/actions/application";
 import { postAnnouncement } from "@/app/actions/announcement";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/notification";
-import { revealApplicantIc, revealApplicantMedical } from "@/app/actions/reveal";
+import { revealApplicantIc, revealApplicantMedical, revealByCode } from "@/app/actions/reveal";
 import { enterStageResult, finalizeStage } from "@/app/actions/stage";
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
-import { getCrossBranchMetrics, listAuditLog, listRecruiters } from "@/lib/queries/admin";
+import { getAdminSettings, getCrossBranchMetrics, listAuditLog, listRecruiters } from "@/lib/queries/admin";
 import { listIntakeAnnouncements, listMyAnnouncements } from "@/lib/queries/announcements";
 import { countMyUnreadNotifications, listMyNotifications } from "@/lib/queries/notifications";
 import {
@@ -418,5 +418,45 @@ describe("application cap setting", () => {
     signInAs(applicant.id);
     expect(await applyToIntake(intakes[1])).toMatchObject({ ok: true });
     expect(await applyToIntake(intakes[2])).toMatchObject({ ok: true });
+  });
+});
+
+describe("reveal by application code", () => {
+  it("finds the application by its code, audits the reveal, and refuses everyone else", async () => {
+    const admin = await createSuperAdmin();
+    const recruiter = await createRecruiterRow("ARMY");
+    const { people } = await intakeWithApplicants(recruiter.id, 1, "Code drive");
+    const application = await prisma.application.findUniqueOrThrow({ where: { id: people[0].applicationId } });
+    const profile = await prisma.applicantProfile.findFirstOrThrow({ where: { userId: people[0].userId } });
+
+    signInAs(admin.id);
+    expect(await revealByCode({ code: "not a code", kind: "IC", reason: REASON })).toEqual({ ok: false, error: "invalid" });
+    expect(await revealByCode({ code: "APP-ARMY-2000-9999", kind: "IC", reason: REASON })).toEqual({ ok: false, error: "not_found" });
+    expect(await revealByCode({ code: application.code.toLowerCase(), kind: "IC", reason: "short" })).toEqual({ ok: false, error: "invalid" });
+    expect(await prisma.auditLog.count({ where: { action: "reveal.ic" } })).toBe(0);
+
+    expect(await revealByCode({ code: application.code.toLowerCase(), kind: "IC", reason: REASON })).toEqual({
+      ok: true,
+      kind: "IC",
+      icNumber: profile.icNumber,
+    });
+    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "reveal.ic" } });
+    expect(audit.remark).toBe(REASON);
+    expect(JSON.stringify({ remark: audit.remark, fields: audit.changedFields })).not.toContain(profile.icNumber);
+
+    signInAs(recruiter.id);
+    expect(await revealByCode({ code: application.code, kind: "IC", reason: REASON })).toEqual({ ok: false, error: "forbidden" });
+  });
+});
+
+describe("admin settings", () => {
+  it("reports the default until a super admin sets the cap, then the stored value", async () => {
+    const admin = await createSuperAdmin();
+    signInAs(admin.id);
+    expect(await getAdminSettings()).toEqual({ applicationCap: 2, applicationCapIsDefault: true });
+    await setApplicationCap({ cap: 4 });
+    expect(await getAdminSettings()).toEqual({ applicationCap: 4, applicationCapIsDefault: false });
+    signInAs((await createRecruiterRow("NAVY")).id);
+    await expect(getAdminSettings()).rejects.toThrow();
   });
 });

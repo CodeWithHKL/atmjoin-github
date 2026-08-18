@@ -3,14 +3,14 @@
 Last updated: 2026-10-25 (session 2)
 
 ## Current phase
-Backend feature-complete and committed. Phase 7 started: the public pages are ported from the owner's reference app and read live intakes. Not yet committed. Login, signup and the three role dashboards are waiting on references.
+Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Only find-your-fit (linked from the menu, no page) is missing.
 
 ## Resume here (next session)
-1. Ask the owner for the reference/template for the first page; do not invent layouts.
-2. Suggested order: design tokens, theme (light/dark/system, no flash), fonts (Rajdhani headings, Barlow body) and one shared message catalogue; then public pages; then applicant screens; recruiter screens; super admin screens. Playwright setup with the first flow.
-3. Decide whether to make a first git commit (the repo was initialised by create-next-app; nothing has been committed).
-4. Open questions that still need the owner: do recruiters need to see an applicant's IC number (audited reveal or masked)? Should super admins be able to open documents (audited reveal)? Confirm the PROPOSED assumptions in `docs/decisions.md`.
-5. Local setup if starting fresh: `.env` needs `DATABASE_URL` and `AUTH_SECRET` (copy `.env.example`); then `npx prisma migrate dev`, `npm run db:seed`.
+1. Owner review of the screens built without references (see the 7b to 7g reports below); collect changes.
+2. Ask the owner for the find-your-fit reference, or agree to design it.
+3. Open questions that still need the owner: do recruiters need to see an applicant's IC number (audited reveal or masked)? Should super admins be able to open documents (audited reveal)? May applicants change date of birth, gender or education after applying? Confirm the PROPOSED assumptions in `docs/decisions.md`.
+4. Consolidate the UI text that still lives in per-section data files into the message catalogue before adding Bahasa Malaysia.
+5. Local setup if starting fresh: `.env` needs `DATABASE_URL` and `AUTH_SECRET` (copy `.env.example`); then `npx prisma migrate dev`, `npm run db:seed`. E2E: `DEMO_PASSWORD` set to the seed password, then `npx playwright test`.
 
 ## Phases
 - [x] 0. Requirements captured (CLAUDE.md, decisions.md)
@@ -20,7 +20,7 @@ Backend feature-complete and committed. Phase 7 started: the public pages are po
 - [x] 4. Remaining four stages
 - [x] 5. Final selection preview/confirm, offer response, waitlist promotion
 - [x] 6. Audit log views, super_admin pages
-- [~] 7. Public pages and design tokens done (see Phase 7a report); login/signup and role screens need references
+- [x] 7. Public pages, login, profile, intake detail, applicant, recruiter and super admin screens (7a to 7g reports); find-your-fit missing
 - [ ] 8. Extras
 
 ## Phase 7a report (public UI)
@@ -107,6 +107,23 @@ Not done / risks:
 - A recruiter cannot correct a finalized stage (no corrections in v1), so a late error at Interview is unfixable, as specified.
 - Playwright runs against the dev server and dev database with 2 workers. Test intakes are marked completed afterwards, and their applicants and applications remain in the dev database.
 - Super admin screens are not built yet.
+
+## Phase 7g report (super admin screens)
+Built (no references; same style, owner approved designing them; please review):
+- `/admin/metrics`: per-branch counts (intakes by status, applications by status, in progress by stage, offers with NO_RESPONSE derived). Counts only.
+- `/admin/recruiters`: create a recruiter (email, temporary password, branch), filter by branch, status and email search, paginate; per recruiter: move to another branch and activate or deactivate (both ask first). Effects are immediate because the session is re-read each request; an e2e test shows an already signed-in recruiter being sent to log in after deactivation.
+- `/admin/audit`: filters (action prefix, entity type, role, date range), paginated read-only table showing field names and remarks, never values.
+- `/admin/settings`: the application cap (1 to 10), showing whether the built-in default is still in use.
+- `/admin/sensitive`: audited reveal of an IC number or Medical result, found by application code (new `revealByCode` action). A reason of at least 10 characters that contains no IC number is required; the value is held only in the page state and is hidden on request. The audit entry holds the reason and target, never the value.
+- Navbar super admin menu: Metrics, Recruiters, Audit log, Settings, Sensitive data, Logout.
+- Tests: 94 unit, 95 integration, 27 Playwright.
+
+Not done / risks:
+- Super admins cannot open documents (decisions.md); no screen for that.
+- The reveal has no rate limit and no second approval, as noted in Phase 6.
+- Recruiter passwords cannot be reset (out of scope); a forgotten temporary password means creating a new account.
+- The audit table shows actor emails to the super admin; whether that is acceptable for the real deployment is a privacy question to confirm.
+- Dev database accumulates deactivated e2e recruiter accounts and completed e2e intakes.
 
 ## Documents report
 Built:
@@ -223,7 +240,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Ask the owner for: find-your-fit, then the super admin screens (applicant and recruiter screens are built without references; review them), then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Ask the owner for: find-your-fit (the only public page still missing). Applicant, recruiter and super admin screens were built without references: please review them, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.

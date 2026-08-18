@@ -1,9 +1,17 @@
 import { z } from "zod";
-import { Branch, IntakeStatus, Role, type ApplicationStatus, type Stage } from "@/generated/prisma/enums";
+import {
+  Branch,
+  IntakeStatus,
+  Role,
+  type ApplicationStatus,
+  type Stage,
+} from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireRole } from "@/lib/auth/authz";
 import { malaysiaToday, toDateOnly } from "@/lib/clock";
+import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
 import { prisma } from "@/lib/db";
+import { APPLICATION_CAP_KEY } from "@/lib/settings";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 
 // ---- Recruiter accounts ---------------------------------------------------
@@ -11,7 +19,12 @@ import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/paginat
 const recruiterFilterSchema = z.object({
   branch: z.enum(Branch).optional().catch(undefined),
   active: z.preprocess(
-    (value) => (value === "true" || value === true ? true : value === "false" || value === false ? false : undefined),
+    (value) =>
+      value === "true" || value === true
+        ? true
+        : value === "false" || value === false
+          ? false
+          : undefined,
     z.boolean().optional(),
   ),
   q: z.string().trim().max(80).optional().catch(undefined),
@@ -93,7 +106,11 @@ export async function getCrossBranchMetrics(): Promise<Record<Branch, BranchMetr
       WHERE a.status = 'SELECTED' AND a."offerResponse" IS NOT NULL GROUP BY i.branch, offer`,
   ]);
 
-  const result: Record<Branch, BranchMetrics> = { ARMY: emptyMetrics(), NAVY: emptyMetrics(), AIR_FORCE: emptyMetrics() };
+  const result: Record<Branch, BranchMetrics> = {
+    ARMY: emptyMetrics(),
+    NAVY: emptyMetrics(),
+    AIR_FORCE: emptyMetrics(),
+  };
   for (const row of intakes) result[row.branch].intakesByStatus[row.status] = row.count;
   for (const row of applications) result[row.branch].applicationsByStatus[row.status] = row.count;
   for (const row of stages) result[row.branch].inProgressByStage[row.stage] = row.count;
@@ -145,7 +162,9 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
           at: {
             // Malaysia calendar days, inclusive at both ends.
             ...(filters.from ? { gte: new Date(`${filters.from}T00:00:00+08:00`) } : {}),
-            ...(filters.to ? { lt: new Date(new Date(`${filters.to}T00:00:00+08:00`).getTime() + 86_400_000) } : {}),
+            ...(filters.to
+              ? { lt: new Date(new Date(`${filters.to}T00:00:00+08:00`).getTime() + 86_400_000) }
+              : {}),
           },
         }
       : {}),
@@ -172,4 +191,24 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
     remark: row.remark,
   }));
   return buildPage(items, total, filters.page);
+}
+
+// ---- Settings -------------------------------------------------------------
+
+export interface AdminSettings {
+  applicationCap: number;
+  /** True while no super admin has set one, so the built-in default applies. */
+  applicationCapIsDefault: boolean;
+}
+
+export async function getAdminSettings(): Promise<AdminSettings> {
+  await requireRole("super_admin");
+  const row = await prisma.systemSetting.findUnique({
+    where: { key: APPLICATION_CAP_KEY },
+    select: { intValue: true },
+  });
+  return {
+    applicationCap: row?.intValue ?? MAX_ACTIVE_APPLICATIONS,
+    applicationCapIsDefault: row === null,
+  };
 }

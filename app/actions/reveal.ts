@@ -3,7 +3,7 @@
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, requireRole } from "@/lib/auth/authz";
 import { prisma } from "@/lib/db";
-import { revealSchema } from "@/lib/validation/admin";
+import { revealByCodeSchema, revealSchema } from "@/lib/validation/admin";
 
 export type RevealError = { ok: false; error: "invalid" | "forbidden" | "not_found" };
 
@@ -87,6 +87,39 @@ export async function revealApplicantMedical(input: unknown): Promise<RevealMedi
         doctorNote: result.doctorNote,
       };
     });
+  } catch (error) {
+    return guard(error);
+  }
+}
+
+export type RevealByCodeResult =
+  | { ok: true; kind: "IC"; icNumber: string }
+  | ({ ok: true; kind: "MEDICAL" } & RevealedMedical)
+  | RevealError;
+
+/**
+ * Same audited reveals, found by the application code a person can read out, so the page needs no ids.
+ * Looking a code up reveals nothing; the audited reveal below it is what returns data.
+ */
+export async function revealByCode(input: unknown): Promise<RevealByCodeResult> {
+  try {
+    await requireRole("super_admin");
+    const parsed = revealByCodeSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "invalid" };
+    const { code, kind, reason } = parsed.data;
+
+    const application = await prisma.application.findUnique({
+      where: { code },
+      select: { id: true },
+    });
+    if (!application) return { ok: false, error: "not_found" };
+
+    if (kind === "IC") {
+      const result = await revealApplicantIc({ applicationId: application.id, reason });
+      return result.ok ? { ok: true, kind: "IC", icNumber: result.icNumber } : result;
+    }
+    const result = await revealApplicantMedical({ applicationId: application.id, reason });
+    return result.ok ? { ...result, kind: "MEDICAL" } : result;
   } catch (error) {
     return guard(error);
   }

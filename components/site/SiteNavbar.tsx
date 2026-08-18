@@ -75,7 +75,7 @@ const MENU: MenuItem[] = [
 const ROLES: Record<Role, string[]> = {
   applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
   recruiter: ["Intakes", "Logout"],
-  super_admin: ["Dashboard", "Recruiter accounts", "Metrics", "Audit log", "Logout"],
+  super_admin: ["Metrics", "Recruiters", "Audit log", "Settings", "Sensitive data", "Logout"],
 };
 
 // Label of the main button when it should differ from the first link (the link keeps its own name in the menu)
@@ -88,7 +88,7 @@ const BUTTON_LABELS: Partial<Record<Role, string>> = {
 const DASHBOARD_HREF: Record<Role, string> = {
   applicant: "/applications",
   recruiter: "/recruiter/intakes",
-  super_admin: "/admin/dashboard",
+  super_admin: "/admin/metrics",
 };
 
 const LINK_HREF: Record<string, string> = {
@@ -97,6 +97,11 @@ const LINK_HREF: Record<string, string> = {
   Notifications: "/notifications",
   Profile: "/profile",
   Intakes: "/recruiter/intakes",
+  Metrics: "/admin/metrics",
+  Recruiters: "/admin/recruiters",
+  "Audit log": "/admin/audit",
+  Settings: "/admin/settings",
+  "Sensitive data": "/admin/sensitive",
 };
 
 const THEME_KEY = "theme";

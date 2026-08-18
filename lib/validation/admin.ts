@@ -29,7 +29,10 @@ export const revealReasonSchema = z
   .trim()
   .min(10, "Give a reason of at least 10 characters")
   .max(300)
-  .refine((value) => !/\d{6}-?\d{2}-?\d{4}/.test(value), "The reason must not contain an IC number");
+  .refine(
+    (value) => !/\d{6}-?\d{2}-?\d{4}/.test(value),
+    "The reason must not contain an IC number",
+  );
 
 export const revealSchema = z.object({ applicationId: idField, reason: revealReasonSchema });
 
@@ -38,4 +41,15 @@ export const announcementSchema = z.object({
   title: z.string().trim().min(3).max(120),
   // Plain text: it is rendered escaped, never as HTML.
   body: z.string().trim().min(1).max(2000),
+});
+
+// Application codes are system generated, e.g. APP-ARMY-2026-0009
+export const revealByCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^APP-[A-Z_]+-\d{4}-\d{4,}$/),
+  kind: z.enum(["IC", "MEDICAL"]),
+  reason: revealReasonSchema,
 });
