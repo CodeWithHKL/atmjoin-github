@@ -55,7 +55,12 @@ export function ApplyPanel({
       </>
     );
   } else {
-    body = <ApplyButton intakeId={intakeId} />;
+    body = (
+      <>
+        {state.withdrew && <p className="mb-4">{text.applyWithdrew}</p>}
+        <ApplyButton intakeId={intakeId} />
+      </>
+    );
   }
 
   return (

@@ -66,7 +66,8 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
           where: { applicantId: profileId },
           select: { intakeId: true, status: true, currentStage: true, offerResponse: true, offerDeadline: true },
         });
-        if (existing.some((application) => application.intakeId === intake.id)) {
+        // A withdrawn application does not block a new one; the intake being open was checked above.
+        if (existing.some((application) => application.intakeId === intake.id && application.status !== "WITHDRAWN")) {
           return { ok: false, error: "already_applied" };
         }
         const facts: ApplicationFacts[] = existing.map((application) => ({

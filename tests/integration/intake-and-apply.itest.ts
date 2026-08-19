@@ -177,9 +177,12 @@ describe("intake detail", () => {
     signInAs(recruiter.id);
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "staff" });
     signInAs(applicant.id);
-    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false });
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: false });
     await applyToIntake(intake.intakeId);
-    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: true });
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: true, withdrew: false });
+    const mine = await prisma.application.findFirstOrThrow({ where: { intakeId: intake.intakeId } });
+    await withdrawApplication(mine.id);
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: true });
   });
 });
 
@@ -243,6 +246,69 @@ describe("applying", () => {
     const results = await Promise.all([a, b, c].map((intake) => applyToIntake(intake.intakeId)));
     expect(results.filter((result) => result.ok)).toHaveLength(2);
     expect(results.find((result) => !result.ok)).toMatchObject({ error: "cap_reached" });
+  });
+
+  it("lets an applicant apply again after withdrawing, while the intake is open", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Reapply drive");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+
+    const first = await applyToIntake(intake.intakeId);
+    if (!first.ok) throw new Error("first apply failed");
+    // A live application still blocks a second one
+    expect(await applyToIntake(intake.intakeId)).toMatchObject({ error: "already_applied" });
+
+    expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
+    const second = await applyToIntake(intake.intakeId);
+    expect(second).toMatchObject({ ok: true });
+    if (!second.ok) return;
+    expect(second.applicationId).not.toBe(first.applicationId);
+    expect(second.code).not.toBe(first.code);
+
+    const all = await prisma.application.findMany({ where: { intakeId: intake.intakeId }, orderBy: { orderNo: "asc" } });
+    expect(all.map((row) => row.status)).toEqual(["WITHDRAWN", "IN_PROGRESS"]);
+    // The new application joins the end of the queue, so it can never jump ahead of anyone on the tie-break
+    expect(all[1].orderNo).toBeGreaterThan(all[0].orderNo);
+
+    // Withdrawing a second time and applying a third time works the same way
+    expect(await withdrawApplication(second.applicationId)).toEqual({ ok: true });
+    expect(await applyToIntake(intake.intakeId)).toMatchObject({ ok: true });
+  });
+
+  it("does not let a withdrawn applicant re-apply once the intake has closed", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Closing drive");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    const first = await applyToIntake(intake.intakeId);
+    if (!first.ok) throw new Error("first apply failed");
+    expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
+
+    // The close date passes (set directly: an applied-to intake's dates are edited through the recruiter screens)
+    await prisma.intake.update({ where: { id: intake.intakeId }, data: { closesOn: new Date("2000-01-01") } });
+    expect(await applyToIntake(intake.intakeId)).toMatchObject({ ok: false, error: "not_open" });
+  });
+
+  it("keeps the database to one live application per applicant and intake", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Index drive");
+    const applicant = await createApplicant("a1");
+    signInAs(applicant.id);
+    const first = await applyToIntake(intake.intakeId);
+    if (!first.ok) throw new Error("first apply failed");
+
+    const duplicate = prisma.application.create({
+      data: { code: "APP-TEST-0001", applicantId: applicant.profile!.id, intakeId: intake.intakeId, educationAtApply: "DEGREE" },
+    });
+    await expect(duplicate).rejects.toThrow();
+    // A withdrawn row alongside a live one is allowed
+    await prisma.application.update({ where: { id: first.applicationId }, data: { status: "WITHDRAWN" } });
+    await expect(
+      prisma.application.create({
+        data: { code: "APP-TEST-0002", applicantId: applicant.profile!.id, intakeId: intake.intakeId, educationAtApply: "DEGREE" },
+      }),
+    ).resolves.toBeTruthy();
   });
 
   it("frees a slot when an application is withdrawn", async () => {

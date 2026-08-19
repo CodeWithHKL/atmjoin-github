@@ -89,7 +89,8 @@ export async function getPublicIntakeDetail(code: string): Promise<IntakeDetail 
 export type ApplyPanelState =
   | { kind: "visitor" }
   | { kind: "staff" }
-  | { kind: "applicant"; hasProfile: boolean; alreadyApplied: boolean };
+  // alreadyApplied: a live (not withdrawn) application exists. withdrew: they withdrew earlier and may apply again while it is open.
+  | { kind: "applicant"; hasProfile: boolean; alreadyApplied: boolean; withdrew: boolean };
 
 /** What the Apply panel should offer the current visitor. Reads the database, so it is never prerendered. */
 export async function getApplyPanelState(intakeId: string): Promise<ApplyPanelState> {
@@ -101,10 +102,15 @@ export async function getApplyPanelState(intakeId: string): Promise<ApplyPanelSt
     where: { userId: user.id },
     select: { id: true },
   });
-  if (!profile) return { kind: "applicant", hasProfile: false, alreadyApplied: false };
-  const existing = await prisma.application.findFirst({
+  if (!profile) return { kind: "applicant", hasProfile: false, alreadyApplied: false, withdrew: false };
+  const existing = await prisma.application.findMany({
     where: { applicantId: profile.id, intakeId },
-    select: { id: true },
+    select: { status: true },
   });
-  return { kind: "applicant", hasProfile: true, alreadyApplied: Boolean(existing) };
+  return {
+    kind: "applicant",
+    hasProfile: true,
+    alreadyApplied: existing.some((application) => application.status !== "WITHDRAWN"),
+    withdrew: existing.some((application) => application.status === "WITHDRAWN"),
+  };
 }

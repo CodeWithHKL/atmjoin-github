@@ -235,7 +235,9 @@ model Application {
   intake    Intake           @relation(fields: [intakeId], references: [id])
   results   StageResult[]
 
-  @@unique([applicantId, intakeId])
+  // One live application per applicant per intake is enforced by a partial unique index (hand-written
+  // migration): a withdrawn application does not count, so an applicant may re-apply while the intake is open.
+  @@index([applicantId, intakeId])
   @@index([intakeId, status, currentStage])
 }
 

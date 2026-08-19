@@ -244,6 +244,8 @@ export const messages = {
     applyVisitor: "Create an account or log in to apply.",
     applyStaff: "Applying is only for applicant accounts.",
     applyDone: "You have applied to this intake.",
+    applyWithdrew:
+      "You withdrew an earlier application. You can apply again while this intake is open.",
     applyNeedsProfile: "Complete your applicant profile before you apply.",
     profileLink: "Complete your profile",
     applySuccess: "Your application was submitted.",

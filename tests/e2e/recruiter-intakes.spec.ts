@@ -1,8 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { DEMO_PASSWORD, logInAs } from "./helpers";
 import { retireIntake } from "./open-intake";
 
 test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruiter tests");
+
+// An open intake of the same branch and track only warns, never blocks, so confirm it when it shows up
+async function saveDraft(page: Page) {
+  await page.getByRole("button", { name: "Save draft" }).click();
+  const saveAnyway = page.getByRole("button", { name: "Save anyway" });
+  const warned = await saveAnyway.waitFor({ state: "visible", timeout: 2500 }).then(
+    () => true,
+    () => false,
+  );
+  if (warned) await saveAnyway.click();
+}
 
 const idFromUrl = (url: string) => url.split("/").pop() ?? "";
 
@@ -42,7 +53,7 @@ test("a recruiter creates a draft, sees the form rules, and deletes the draft", 
   await page.getByLabel("Physical", { exact: true }).fill("30");
   await page.getByLabel("Interview", { exact: true }).fill("20");
 
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await saveDraft(page);
   await expect(page).toHaveURL(/\/recruiter\/intakes\/(?!new)[a-z0-9]+$/);
   await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible();
 
@@ -57,10 +68,7 @@ test("a recruiter publishes an intake and it appears to the public", async ({ pa
   const title = `E2E publish ${Date.now()}`;
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Location").fill("Kuantan");
-  await page.getByRole("button", { name: "Save draft" }).click();
-  // A leftover open officer intake of the same branch would only warn, never block
-  const saveAnyway = page.getByRole("button", { name: "Save anyway" });
-  if (await saveAnyway.isVisible({ timeout: 1500 }).catch(() => false)) await saveAnyway.click();
+  await saveDraft(page);
   await expect(page).toHaveURL(/\/recruiter\/intakes\/(?!new)[a-z0-9]+$/);
   const id = idFromUrl(page.url());
 

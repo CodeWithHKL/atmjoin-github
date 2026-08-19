@@ -160,7 +160,7 @@ Interview scheduling: one date and venue per intake (no sessions or panels in v1
 ## Applying
 Recheck on the server (never trust the UI): the applicant meets eligibility
 (citizenship, age range, minimum education or CGPA), the intake is open, there
-is only one application per applicant per intake, and the applicant has fewer
+is only one live (not withdrawn) application per applicant per intake, and the applicant has fewer
 than 2 active applications. PROPOSED: an application is active if it is
 IN_PROGRESS, WAITLISTED, or SELECTED with a PENDING or ACCEPTED offer. The cap
 is unconfirmed; keep it a config constant. Withdrawing is allowed before the

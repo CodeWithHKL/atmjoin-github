@@ -26,6 +26,16 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     // Withdrawn applications can be found under their own filter
     await page.getByRole("link", { name: "Withdrawn" }).click();
     await expect(page.getByRole("listitem").filter({ hasText: intake.title })).toBeVisible();
+
+    // While the intake is open, a withdrawn applicant may apply again; the old application stays on record
+    await page.goto(`/careers/intakes/${intake.code}`);
+    await expect(page.getByText("You withdrew an earlier application.")).toBeVisible();
+    await page.getByRole("button", { name: "Apply now" }).click();
+    await expect(page.getByText("Your application was submitted.")).toBeVisible();
+    await page.goto("/applications");
+    const cards = page.getByRole("listitem").filter({ hasText: intake.title });
+    await expect(cards).toHaveCount(2);
+    await expect(cards.getByText("Withdrawn", { exact: true })).toBeVisible();
   } finally {
     retireIntake(intake.id);
   }

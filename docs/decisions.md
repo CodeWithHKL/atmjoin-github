@@ -92,3 +92,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Public pages read live PUBLISHED intakes from the database; the status chips are Open, Opening soon and Closed (Closed is the archive filter). Intakes are ordered by close date, soonest first. Days left use the injectable clock. The Closed chip is an addition to the reference design. PROPOSED.
 - An intake's single location string is shown as base (text before the first comma) and area (the rest). PROPOSED.
 - Colours are tokens in `app/globals.css`; the theme is `data-theme` on `<html>`, set by an inline script before paint (default system, saved in localStorage). `lucide-react` added with the owner's approval.
+
+## 2026-10-25 (Re-applying)
+- An applicant who withdrew may apply to the same intake again for as long as it is open (published and within its dates). Once the close date passes they cannot. The earlier application stays on record as WITHDRAWN; the new one gets its own code and a later order number, so it joins the end of the tie-break order. CONFIRMED by the owner.
+- Enforced by a partial unique index on (applicantId, intakeId) where status is not WITHDRAWN (migration `one_live_application_per_intake`); the apply action checks the same rule. The cap of active applications still applies, since a withdrawn application is not active.
