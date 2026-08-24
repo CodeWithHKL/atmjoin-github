@@ -6,6 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Moon, Sun, User } from "lucide-react";
 import { logOut } from "@/app/actions/auth";
+import type { Branch } from "@/generated/prisma/enums";
+import type { CSSProperties } from "react";
 import "./site.css";
 
 type Role = "applicant" | "recruiter" | "super_admin";
@@ -140,7 +142,17 @@ function Lbl({ children }: { children: React.ReactNode }) {
   return <span className="nd-lbl">{children}</span>;
 }
 
-export function SiteNavbar({ role }: { role: Role | null }) {
+// The recruiter's button takes their branch colour, the same colours as the branch cards
+const BRANCH_SLUG: Record<Branch, string> = { ARMY: "army", NAVY: "navy", AIR_FORCE: "air-force" };
+
+export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?: Branch | null }) {
+  const branchInfo =
+    role === "recruiter" && branch
+      ? BRANCHES.find((b) => b.slug === BRANCH_SLUG[branch])
+      : undefined;
+  const buttonStyle = branchInfo
+    ? ({ "--accent": branchInfo.accent, "--on-accent": branchInfo.onAccent } as CSSProperties)
+    : undefined;
   const pathname = usePathname();
   const theme = useSyncExternalStore(subscribeSaved, getSaved, () => "system" as Theme);
   const deviceDark = useSyncExternalStore(subscribeDevice, getDeviceDark, () => false);
@@ -373,6 +385,7 @@ export function SiteNavbar({ role }: { role: Role | null }) {
                   <div className="flex items-center pl-3 pr-2 sm:pl-5 sm:pr-4 xl:pl-8 xl:pr-6">
                     <a
                       className="nd-btn-wipe nd-btn-solid"
+                      style={buttonStyle}
                       href={role ? DASHBOARD_HREF[role] : "#"}
                     >
                       <span>{(role && BUTTON_LABELS[role]) ?? links[0]}</span>

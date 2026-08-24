@@ -86,3 +86,18 @@ test("a recruiter publishes an intake and it appears to the public", async ({ pa
     retireIntake(id);
   }
 });
+
+test("the Recruiter button is filled with the recruiter's branch colour", async ({ page }) => {
+  const expected = [
+    ["recruiter.army@demo.atmjoin.test", "rgb(21, 128, 61)"],
+    ["recruiter.navy@demo.atmjoin.test", "rgb(30, 64, 175)"],
+    ["recruiter.air_force@demo.atmjoin.test", "rgb(56, 189, 248)"],
+  ] as const;
+  for (const [email, colour] of expected) {
+    await page.context().clearCookies();
+    await logInAs(page, email);
+    const button = page.getByRole("link", { name: "Recruiter", exact: true });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveCSS("background-color", colour);
+  }
+});
