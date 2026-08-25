@@ -5,6 +5,7 @@ import { BRANCHES } from "../branches/data";
 import { IntakeCard } from "../careers/IntakeCard";
 import { BRANCH_FROM_SLUG, TRACK_FROM_ID, toIntake } from "../careers/intakes";
 import { malaysiaToday } from "@/lib/clock";
+import { listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 import { TRACKS } from "../careers/tracks";
 
@@ -24,7 +25,8 @@ export async function IntakeCardsContent({ branch, track }: { branch?: string; t
     },
     MAX_CARDS,
   );
-  const shown = items.map((card) => toIntake(card, today));
+  const applied = await listAppliedIntakeIds(items.map((card) => card.id));
+  const shown = items.map((card) => toIntake(card, today, applied.has(card.id)));
   const label = info?.name ?? trackInfo?.name;
   const seeAll = new URLSearchParams();
   if (info) seeAll.set("branch", info.slug);

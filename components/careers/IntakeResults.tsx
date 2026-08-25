@@ -8,6 +8,7 @@ import { BRANCH_FROM_SLUG, TRACK_FROM_ID, toIntake } from "@/components/careers/
 import { BRANCHES } from "@/components/branches/data";
 import { TRACKS } from "@/components/careers/tracks";
 import { malaysiaToday } from "@/lib/clock";
+import { listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 
 type Params = { [key: string]: string | string[] | undefined };
@@ -56,7 +57,8 @@ export async function IntakeResults({ searchParams }: { searchParams: Promise<Pa
   }
   const today = malaysiaToday();
   const { total, page, pageCount: pages } = result;
-  const visible = result.items.map((card) => toIntake(card, today));
+  const applied = await listAppliedIntakeIds(result.items.map((card) => card.id));
+  const visible = result.items.map((card) => toIntake(card, today, applied.has(card.id)));
 
   return (
     <section className="px-6 py-12 sm:px-8 lg:px-12 lg:py-16">

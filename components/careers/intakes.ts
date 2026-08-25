@@ -26,6 +26,8 @@ export interface Intake {
   dates: string;
   timeLabel: string;
   status: Status;
+  // The signed-in applicant has a live application to this intake
+  applied: boolean;
 }
 
 const BRANCH_SLUG = {
@@ -48,7 +50,7 @@ export const formatDate = (value: string): string => {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 };
 
-export function toIntake(card: PublicIntakeCard, today: string): Intake {
+export function toIntake(card: PublicIntakeCard, today: string, applied = false): Intake {
   const branch = BRANCHES.find((b) => b.slug === BRANCH_SLUG[card.branch]);
   if (!branch) throw new Error(`No branch content for ${card.branch}`);
   const track = TRACK_VIEW[card.track];
@@ -69,6 +71,7 @@ export function toIntake(card: PublicIntakeCard, today: string): Intake {
     timeLabel: messages.intakeTiming(intakeTiming(card.opensOn, card.closesOn, today)),
     status:
       card.visibility === "OPEN" ? "open" : card.visibility === "UPCOMING" ? "soon" : "closed",
+    applied,
   };
 }
 

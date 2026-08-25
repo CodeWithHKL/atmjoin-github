@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, ExternalLink, MapPin } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Clock, ExternalLink, MapPin } from "lucide-react";
+import { messages } from "@/lib/messages/en";
 import type { Intake, Status } from "./intakes";
 
 const STATUS: Record<Status, { label: string; dot: string }> = {
@@ -40,9 +41,17 @@ export function IntakeCard({ intake: i }: { intake: Intake }) {
           </span>
         </div>
 
-        <span className="mt-5 inline-block self-start bg-(--accent) px-2.5 py-1 font-(family-name:--font-rajdhani) text-xs font-bold uppercase tracking-widest text-(--on-accent)">
-          {i.track}
-        </span>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="inline-block bg-(--accent) px-2.5 py-1 font-(family-name:--font-rajdhani) text-xs font-bold uppercase tracking-widest text-(--on-accent)">
+            {i.track}
+          </span>
+          {i.applied && (
+            <span className="inline-flex items-center gap-1.5 border border-(--fg) px-2.5 py-1 font-(family-name:--font-rajdhani) text-xs font-bold uppercase tracking-widest">
+              <Check size={14} className="text-(--status-open)" aria-hidden />
+              {messages.intakeDetail.appliedLabel}
+            </span>
+          )}
+        </div>
 
         <h3 className="mt-3 font-(family-name:--font-rajdhani) text-2xl font-bold uppercase leading-tight tracking-tight sm:text-3xl">
           {i.title}

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { prisma } from "@/lib/db";
-import { getApplyPanelState, getPublicIntakeDetail } from "@/lib/queries/intake-detail";
+import { getApplyPanelState, getPublicIntakeDetail, listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { getBranchIntake } from "@/lib/queries/recruiter-intake";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
@@ -165,6 +165,35 @@ describe("intake detail", () => {
     expect(await getPublicIntakeDetail(await codeOf(draft.intakeId))).toBeNull();
     expect(await getPublicIntakeDetail("not a code!")).toBeNull();
     expect(await getPublicIntakeDetail("INT-NOPE-2026-0001")).toBeNull();
+  });
+
+  it("lists the intakes the signed-in applicant has a live application to, and nothing for anyone else", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const a = await publishedIntake(recruiter.id, "Marked A");
+    const b = await publishedIntake(recruiter.id, "Marked B", { track: "SPECIALIST" });
+    const applicant = await createApplicant("a1");
+    const other = await createApplicant("a2");
+    const ids = [a.intakeId, b.intakeId];
+
+    signInAs(applicant.id);
+    expect(await listAppliedIntakeIds(ids)).toEqual(new Set());
+    const applied = await applyToIntake(a.intakeId);
+    if (!applied.ok) throw new Error("apply failed");
+    expect(await listAppliedIntakeIds(ids)).toEqual(new Set([a.intakeId]));
+    expect(await listAppliedIntakeIds([])).toEqual(new Set());
+
+    // Another applicant, staff and visitors never see someone else's applications
+    signInAs(other.id);
+    expect(await listAppliedIntakeIds(ids)).toEqual(new Set());
+    signInAs(recruiter.id);
+    expect(await listAppliedIntakeIds(ids)).toEqual(new Set());
+    signInAs(null);
+    expect(await listAppliedIntakeIds(ids)).toEqual(new Set());
+
+    // A withdrawn application is no longer marked
+    signInAs(applicant.id);
+    await withdrawApplication(applied.applicationId);
+    expect(await listAppliedIntakeIds(ids)).toEqual(new Set());
   });
 
   it("tells the apply panel who is looking and whether they already applied", async () => {

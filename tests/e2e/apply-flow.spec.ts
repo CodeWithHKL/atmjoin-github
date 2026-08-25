@@ -11,6 +11,11 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     await page.getByRole("button", { name: "Apply now" }).click();
     await expect(page.getByText("Your application was submitted.")).toBeVisible();
 
+    // The intake lists mark what this applicant has already applied to
+    await page.goto("/careers/intakes?branch=army&track=enlistment");
+    const listed = page.getByRole("listitem").filter({ hasText: intake.title });
+    await expect(listed.getByText("Applied", { exact: true })).toBeVisible();
+
     await page.goto("/applications");
     const card = page.getByRole("listitem").filter({ hasText: intake.title });
     await expect(card).toContainText("In progress");
@@ -23,6 +28,15 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     await expect(card).toContainText("You withdrew this application.");
     await expect(card.getByRole("button", { name: "Withdraw application" })).toHaveCount(0);
 
+    await page.goto("/careers/intakes?branch=army&track=enlistment");
+    await expect(page.getByRole("listitem").filter({ hasText: intake.title })).toBeVisible();
+    await expect(
+      page
+        .getByRole("listitem")
+        .filter({ hasText: intake.title })
+        .getByText("Applied", { exact: true }),
+    ).toHaveCount(0);
+    await page.goto("/applications");
     // Withdrawn applications can be found under their own filter
     await page.getByRole("link", { name: "Withdrawn" }).click();
     await expect(page.getByRole("listitem").filter({ hasText: intake.title })).toBeVisible();

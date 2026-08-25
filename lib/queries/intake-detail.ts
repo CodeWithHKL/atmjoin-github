@@ -102,7 +102,8 @@ export async function getApplyPanelState(intakeId: string): Promise<ApplyPanelSt
     where: { userId: user.id },
     select: { id: true },
   });
-  if (!profile) return { kind: "applicant", hasProfile: false, alreadyApplied: false, withdrew: false };
+  if (!profile)
+    return { kind: "applicant", hasProfile: false, alreadyApplied: false, withdrew: false };
   const existing = await prisma.application.findMany({
     where: { applicantId: profile.id, intakeId },
     select: { status: true },
@@ -113,4 +114,28 @@ export async function getApplyPanelState(intakeId: string): Promise<ApplyPanelSt
     alreadyApplied: existing.some((application) => application.status !== "WITHDRAWN"),
     withdrew: existing.some((application) => application.status === "WITHDRAWN"),
   };
+}
+
+/**
+ * Which of these intakes the signed-in applicant has a live (not withdrawn) application to. Empty for visitors and
+ * staff, so public lists can call it without checking who is looking.
+ */
+export async function listAppliedIntakeIds(intakeIds: readonly string[]): Promise<Set<string>> {
+  if (intakeIds.length === 0) return new Set();
+  const user = await getCurrentUser();
+  if (!user || user.role !== "applicant") return new Set();
+  const profile = await prisma.applicantProfile.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
+  if (!profile) return new Set();
+  const rows = await prisma.application.findMany({
+    where: {
+      applicantId: profile.id,
+      intakeId: { in: [...intakeIds] },
+      status: { not: "WITHDRAWN" },
+    },
+    select: { intakeId: true },
+  });
+  return new Set(rows.map((row) => row.intakeId));
 }

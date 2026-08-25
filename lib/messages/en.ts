@@ -204,6 +204,7 @@ export const messages = {
   intakeDetail: {
     notFoundTitle: "Intake not found",
     notFoundText: "This intake does not exist or is not open to the public.",
+    appliedLabel: "Applied",
     crumbHome: "Home",
     crumbCareers: "Careers",
     crumbIntakes: "Intakes",
