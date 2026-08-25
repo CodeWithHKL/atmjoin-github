@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, CalendarDays, MapPin, Users } from "lucide-react";
+import { CalendarDays, MapPin, Users } from "lucide-react";
 import { toIntake } from "@/components/careers/intakes";
 import { ApplyPanel } from "@/components/careers/ApplyPanel";
 import { IntakeCriteria } from "@/components/careers/IntakeCriteria";
@@ -28,13 +28,31 @@ export async function IntakeDetailContent({ params }: { params: Promise<{ code: 
     <>
       <section className="bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
         <div className="mx-auto max-w-7xl">
-          <Link
-            href="/careers/intakes"
-            className="nd-sub inline-flex items-center gap-2 text-sm text-(--on-dark)/70 hover:text-(--on-dark)"
-          >
-            <ArrowLeft size={16} aria-hidden />
-            {text.backToIntakes}
-          </Link>
+          <nav aria-label="Breadcrumb" className="text-sm text-(--on-dark)/70">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li>
+                <Link href="/" className="nd-sub hover:text-(--on-dark)">
+                  {text.crumbHome}
+                </Link>
+              </li>
+              <li aria-hidden>/</li>
+              <li>
+                <Link href="/careers" className="nd-sub hover:text-(--on-dark)">
+                  {text.crumbCareers}
+                </Link>
+              </li>
+              <li aria-hidden>/</li>
+              <li>
+                <Link href="/careers/intakes" className="nd-sub hover:text-(--on-dark)">
+                  {text.crumbIntakes}
+                </Link>
+              </li>
+              <li aria-hidden>/</li>
+              <li aria-current="page" className="text-(--on-dark)">
+                {card.title}
+              </li>
+            </ol>
+          </nav>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Image
               src={card.logo.src}

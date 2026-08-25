@@ -204,7 +204,9 @@ export const messages = {
   intakeDetail: {
     notFoundTitle: "Intake not found",
     notFoundText: "This intake does not exist or is not open to the public.",
-    backToIntakes: "All intakes",
+    crumbHome: "Home",
+    crumbCareers: "Careers",
+    crumbIntakes: "Intakes",
     quota: (n: number) => `${n} ${n === 1 ? "place" : "places"}`,
     requirementsTitle: "Requirements",
     requirementsIntro:
