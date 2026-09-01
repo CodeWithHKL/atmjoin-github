@@ -11,7 +11,14 @@ export async function NewIntakeContent() {
   // Today's date seeds the open and close dates, so this is read per request
   await connection();
   return (
-    <RecruiterPage title={text.createTitle} intro={text.createIntro}>
+    <RecruiterPage
+      title={text.createTitle}
+      intro={text.createIntro}
+      breadcrumbs={[
+        { label: messages.recruiter.intakes.title, href: "/recruiter/intakes" },
+        { label: text.createTitle },
+      ]}
+    >
       <IntakeForm
         mode="create"
         initial={toFormValues(defaultIntakeInput(malaysiaToday()))}

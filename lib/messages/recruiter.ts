@@ -11,7 +11,6 @@ export const recruiterMessages = {
     applicants: "Applicants",
     selection: "Selection",
     announcements: "Announcements",
-    back: "All intakes",
   },
   status: { DRAFT: "Draft", PUBLISHED: "Published", COMPLETED: "Completed" },
   track: { OFFICER: "Officer", ENLISTMENT: "Enlistment", SPECIALIST: "Specialist" },

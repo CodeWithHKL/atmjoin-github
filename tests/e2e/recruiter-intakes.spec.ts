@@ -101,3 +101,33 @@ test("the Recruiter button is filled with the recruiter's branch colour", async 
     await expect(button).toHaveCSS("background-color", colour);
   }
 });
+
+test("recruiter pages show a breadcrumb trail that links back up", async ({ page }) => {
+  await logInAs(page, "recruiter.army@demo.atmjoin.test");
+  // Searched for, because test intakes can push the seeded ones off the first page
+  await page.goto("/recruiter/intakes?q=Army+Officer+Cadet");
+  await page.getByRole("link", { name: "Army Officer Cadet Intake 2027" }).click();
+
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  // The intake's own page ends the trail, so its name is the current page and not a link
+  await expect(crumbs.getByRole("link", { name: "Intakes" })).toBeVisible();
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(
+    "Army Officer Cadet Intake 2027",
+  );
+
+  await page.getByRole("link", { name: "Stages", exact: true }).click();
+  await expect(crumbs.getByRole("link", { name: "Army Officer Cadet Intake 2027" })).toBeVisible();
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText("Stages");
+
+  await page.getByRole("link", { name: "Open worklist" }).first().click();
+  await expect(crumbs.getByRole("link", { name: "Stages" })).toBeVisible();
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText("Verification");
+
+  // A parent crumb goes back up one level
+  await crumbs.getByRole("link", { name: "Stages" }).click();
+  await expect(page).toHaveURL(/\/stages$/);
+
+  await page.goto("/recruiter/intakes/new");
+  await expect(crumbs.getByRole("link", { name: "Intakes" })).toBeVisible();
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText("New intake");
+});

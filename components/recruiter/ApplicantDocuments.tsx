@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft } from "lucide-react";
 import { formatDate } from "@/components/careers/intakes";
 import type { DocumentKind } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
@@ -20,7 +18,17 @@ export async function ApplicantDocuments({
   const { id, applicationId } = await params;
 
   return (
-    <IntakeWorkspace intakeId={id} active="applicants">
+    <IntakeWorkspace
+      intakeId={id}
+      active="applicants"
+      trail={async (intake) => {
+        const summary = await getApplicantSummary(intake.id, applicationId);
+        return [
+          { label: text.title, href: `/recruiter/intakes/${id}/applicants` },
+          { label: summary?.applicantName ?? text.title },
+        ];
+      }}
+    >
       {async (intake) => {
         const summary = await getApplicantSummary(intake.id, applicationId);
         const documents = await listApplicationDocuments(applicationId);
@@ -30,14 +38,7 @@ export async function ApplicantDocuments({
           documents.documents.filter((document) => document.kind === kind);
         return (
           <div>
-            <Link
-              href={`/recruiter/intakes/${intake.id}/applicants`}
-              className="nd-sub inline-flex items-center gap-2 text-sm font-semibold text-(--muted)"
-            >
-              <ArrowLeft size={16} aria-hidden />
-              {text.back}
-            </Link>
-            <h2 className="mt-3 font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
+            <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
               {summary.applicantName}
             </h2>
             <p className="text-sm text-(--muted)">

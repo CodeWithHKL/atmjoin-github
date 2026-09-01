@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft } from "lucide-react";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { ResultOutcome, Stage } from "@/generated/prisma/enums";
@@ -45,7 +44,14 @@ export async function StageWorklist({
   };
 
   return (
-    <IntakeWorkspace intakeId={id} active="stages">
+    <IntakeWorkspace
+      intakeId={id}
+      active="stages"
+      trail={[
+        { label: text.title, href: `/recruiter/intakes/${id}/stages` },
+        { label: messages.stage[stage] },
+      ]}
+    >
       {async (intake) => {
         const result = await listStageWorklist(intake.id, stage, {
           outcome: outcome || undefined,
@@ -59,14 +65,7 @@ export async function StageWorklist({
 
         return (
           <div>
-            <Link
-              href={`/recruiter/intakes/${intake.id}/stages`}
-              className="nd-sub inline-flex items-center gap-2 text-sm font-semibold text-(--muted)"
-            >
-              <ArrowLeft size={16} aria-hidden />
-              {text.backToStages}
-            </Link>
-            <h2 className="mt-3 font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
+            <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
               {text.worklistTitle(messages.stage[stage])}
             </h2>
             <div className="mt-4">

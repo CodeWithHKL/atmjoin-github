@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import { Breadcrumbs, type Crumb } from "@/components/portal/Breadcrumbs";
 import { messages } from "@/lib/messages/en";
 import { getBranchIntake, type BranchIntakeDetail } from "@/lib/queries/recruiter-intake";
 import { RecruiterGuard } from "./RecruiterGuard";
@@ -18,19 +18,25 @@ const TABS: { id: WorkspaceTab; label: string; path: string }[] = [
   { id: "announcements", label: text.nav.announcements, path: "/announcements" },
 ];
 
+// Crumbs after the intake title: given as a list, or worked out from the intake when they need more of its data
+type Trail = Crumb[] | ((intake: BranchIntakeDetail) => Crumb[] | Promise<Crumb[]>);
+
 // One intake of the recruiter's branch, with its tabs. A missing or other-branch intake reads as not found.
+// Without a trail, the breadcrumb ends at the active tab.
 export async function IntakeWorkspace({
   intakeId,
   active,
+  trail,
   children,
 }: {
   intakeId: string;
   active: WorkspaceTab;
+  trail?: Trail;
   children: (intake: BranchIntakeDetail) => ReactNode | Promise<ReactNode>;
 }) {
   return (
     <RecruiterGuard>
-      <WorkspaceBody intakeId={intakeId} active={active}>
+      <WorkspaceBody intakeId={intakeId} active={active} trail={trail}>
         {children}
       </WorkspaceBody>
     </RecruiterGuard>
@@ -40,24 +46,33 @@ export async function IntakeWorkspace({
 async function WorkspaceBody({
   intakeId,
   active,
+  trail,
   children,
 }: {
   intakeId: string;
   active: WorkspaceTab;
+  trail?: Trail;
   children: (intake: BranchIntakeDetail) => ReactNode | Promise<ReactNode>;
 }) {
   const intake = await getBranchIntake(intakeId);
   if (!intake) notFound();
 
+  const base = `/recruiter/intakes/${intake.id}`;
+  const tab = TABS.find((candidate) => candidate.id === active);
+  const rest: Crumb[] =
+    typeof trail === "function"
+      ? await trail(intake)
+      : (trail ?? (active === "overview" || !tab ? [] : [{ label: tab.label }]));
+  const crumbs: Crumb[] = [
+    { label: text.intakes.title, href: "/recruiter/intakes" },
+    // The intake's own page is a link only when the trail goes deeper
+    { label: intake.input.title, href: rest.length > 0 ? base : undefined },
+    ...rest,
+  ];
+
   return (
     <div>
-      <Link
-        href="/recruiter/intakes"
-        className="nd-sub inline-flex items-center gap-2 text-sm font-semibold text-(--muted)"
-      >
-        <ArrowLeft size={16} aria-hidden />
-        {text.nav.back}
-      </Link>
+      <Breadcrumbs crumbs={crumbs} />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl">
           {intake.input.title}
@@ -76,7 +91,7 @@ async function WorkspaceBody({
             <li key={tab.id}>
               <Link
                 href={`/recruiter/intakes/${intake.id}${tab.path}`}
-                aria-current={tab.id === active ? "page" : undefined}
+                aria-current={tab.id === active ? "true" : undefined}
                 className={`inline-block border-b-4 py-3 text-sm font-bold uppercase tracking-wider ${
                   tab.id === active
                     ? "border-(--accent)"

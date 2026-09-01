@@ -35,7 +35,6 @@ export const recruiterStageMessages = {
     flaggedBlocker: (n: number) =>
       `${n} ${n === 1 ? "result is" : "results are"} flagged and need a decision.`,
     worklistTitle: (stage: string) => `${stage} results`,
-    backToStages: "All stages",
     filterOutcome: "Outcome",
     all: "All",
     outcome: { PENDING: "Pending", PASSED: "Passed", FAILED: "Failed", FLAGGED: "Flagged" },
@@ -96,7 +95,6 @@ export const recruiterStageMessages = {
     missing: "Not uploaded",
     noDocuments: "No documents uploaded.",
     view: "View",
-    back: "All applicants",
     kind: {
       IC_COPY: "Identity card (MyKad) copy",
       ACADEMIC_CERTIFICATE: "Academic certificate",
