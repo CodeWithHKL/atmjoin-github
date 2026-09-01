@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { deleteDocument, uploadDocument } from "@/app/actions/document";
+import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
+import { questionOptions } from "@/components/feedback/ask";
+import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import type { DocumentKind } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 
@@ -21,8 +24,9 @@ export function UploadForm({
   disabled: boolean;
 }) {
   const router = useRouter();
+  const { notify } = useFeedback();
   const formRef = useRef<HTMLFormElement>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
   const submit = (formData: FormData) =>
@@ -31,11 +35,12 @@ export function UploadForm({
       const result = await uploadDocument(formData);
       if (result.ok) {
         formRef.current?.reset();
-        setMessage(text.done);
+        setMessage(null);
+        notify({ tone: "success", title: text.uploadDone(text.kind[kind]) });
         router.refresh();
         return;
       }
-      setMessage(text.errors[result.error as ErrorKey]);
+      setMessage({ ok: false, text: text.errors[result.error as ErrorKey] });
     });
 
   const inputId = `file-${kind}`;
@@ -62,45 +67,44 @@ export function UploadForm({
           <span>{pending ? text.uploading : hasExisting ? text.replace : text.upload}</span>
         </button>
       </div>
-      <p role="status" className="mt-2 min-h-5 text-sm font-semibold">
-        {message}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </form>
   );
 }
 
 export function RemoveButton({ documentId, disabled }: { documentId: string; disabled: boolean }) {
   const router = useRouter();
-  const [message, setMessage] = useState<string | null>(null);
+  const { confirm, notify } = useFeedback();
   const [pending, startTransition] = useTransition();
 
-  const remove = () => {
-    if (!window.confirm(text.confirmRemove)) return;
+  const remove = async () => {
+    const confirmed = await confirm(
+      questionOptions(text.confirmRemove, {
+        confirmLabel: text.remove,
+        tone: "danger",
+        icon: "trash",
+      }),
+    );
+    if (!confirmed) return;
     startTransition(async () => {
       const result = await deleteDocument(documentId);
       if (result.ok) {
+        notify({ tone: "success", title: text.removed });
         router.refresh();
         return;
       }
-      setMessage(text.errors[result.error as ErrorKey]);
+      notify({ tone: "error", title: text.errors[result.error as ErrorKey] });
     });
   };
 
   return (
-    <span>
-      <button
-        type="button"
-        onClick={remove}
-        disabled={disabled || pending}
-        className="nd-sub text-sm font-semibold disabled:opacity-50"
-      >
-        {text.remove}
-      </button>
-      {message && (
-        <span role="status" className="ml-3 text-sm font-semibold text-(--danger)">
-          {message}
-        </span>
-      )}
-    </span>
+    <button
+      type="button"
+      onClick={remove}
+      disabled={disabled || pending}
+      className="nd-sub text-sm font-semibold disabled:opacity-50"
+    >
+      {text.remove}
+    </button>
   );
 }

@@ -4,16 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { finalizeStage, setStageSchedule } from "@/app/actions/stage";
 import { TextField } from "@/components/auth/TextField";
+import { questionOptions } from "@/components/feedback/ask";
+import { useFeedback } from "@/components/feedback/FeedbackProvider";
+import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
 import type { Stage } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { describeBlocker } from "./blockers";
 
 const text = messages.recruiter.stages;
-
-interface Feedback {
-  ok: boolean;
-  text: string;
-}
 
 export function FinalizeButton({
   intakeId,
@@ -25,15 +23,23 @@ export function FinalizeButton({
   disabled: boolean;
 }) {
   const router = useRouter();
-  const [message, setMessage] = useState<Feedback | null>(null);
+  const { confirm, notify } = useFeedback();
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const finalize = () => {
-    if (!window.confirm(text.confirmFinalize(messages.stage[stage]))) return;
+  const finalize = async () => {
+    const confirmed = await confirm(
+      questionOptions(text.confirmFinalize(messages.stage[stage]), {
+        confirmLabel: text.finalize,
+        tone: "danger",
+      }),
+    );
+    if (!confirmed) return;
     startTransition(async () => {
       const result = await finalizeStage({ intakeId, stage });
       if (result.ok) {
-        setMessage({ ok: true, text: text.finalizeDone(result.advanced, result.rejected) });
+        setMessage(null);
+        notify({ tone: "success", title: text.finalizeDone(result.advanced, result.rejected) });
         router.refresh();
         return;
       }
@@ -57,12 +63,7 @@ export function FinalizeButton({
       >
         <span>{pending ? text.finalizing : text.finalize}</span>
       </button>
-      <p
-        role="status"
-        className={`mt-2 min-h-5 text-sm font-semibold ${message?.ok === false ? "text-(--danger)" : ""}`}
-      >
-        {message?.text}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </div>
   );
 }
@@ -82,7 +83,7 @@ export function ScheduleForm({
   const [date, setDate] = useState(initial.date ?? "");
   const [time, setTime] = useState(initial.time ?? "");
   const [venue, setVenue] = useState(initial.venue ?? "");
-  const [message, setMessage] = useState<Feedback | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
   const save = () =>
@@ -145,12 +146,7 @@ export function ScheduleForm({
       >
         <span>{text.saveSchedule}</span>
       </button>
-      <p
-        role="status"
-        className={`min-h-5 text-sm font-semibold ${message?.ok === false ? "text-(--danger)" : ""}`}
-      >
-        {message?.text}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </form>
   );
 }

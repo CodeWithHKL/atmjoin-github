@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { postAnnouncement } from "@/app/actions/announcement";
 import { TextField, fieldClass } from "@/components/auth/TextField";
+import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { messages } from "@/lib/messages/en";
 
 const text = messages.recruiter.announcements;
@@ -67,12 +68,7 @@ export function AnnouncementForm({ intakeId, disabled }: { intakeId: string; dis
       >
         <span>{pending ? text.posting : text.post}</span>
       </button>
-      <p
-        role="status"
-        className={`min-h-5 text-sm font-semibold ${message?.ok === false ? "text-(--danger)" : ""}`}
-      >
-        {message?.text}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </form>
   );
 }

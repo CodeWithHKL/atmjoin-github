@@ -4,16 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { enterStageResult, flagStageResult } from "@/app/actions/stage";
 import { TextField, fieldClass } from "@/components/auth/TextField";
+import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
 import type { Stage } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import type { StageResultDetail } from "@/lib/queries/stages";
 
 const text = messages.recruiter.stages;
-
-interface Feedback {
-  ok: boolean;
-  text: string;
-}
 
 const num = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
 const str = (value: number | null | undefined) =>
@@ -45,7 +41,7 @@ export function ResultForm({
   const [pushUps, setPushUps] = useState(str(detail?.pushUps));
   const [sitUps, setSitUps] = useState(str(detail?.sitUps));
   const [remark, setRemark] = useState("");
-  const [message, setMessage] = useState<Feedback | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
   const payload = () => {
@@ -233,12 +229,7 @@ export function ResultForm({
           <span>{text.flag}</span>
         </button>
       </div>
-      <p
-        role="status"
-        className={`min-h-5 text-sm font-semibold ${message?.ok === false ? "text-(--danger)" : ""}`}
-      >
-        {message?.text}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </form>
   );
 }

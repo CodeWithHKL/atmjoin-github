@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { setApplicationCap } from "@/app/actions/admin";
 import { TextField } from "@/components/auth/TextField";
+import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { messages } from "@/lib/messages/en";
 import { APPLICATION_CAP_RANGE } from "@/lib/settings";
 
@@ -54,12 +55,7 @@ export function CapForm({ initial }: { initial: number }) {
       >
         <span>{pending ? text.saving : text.save}</span>
       </button>
-      <p
-        role="status"
-        className={`min-h-5 w-full text-sm font-semibold ${message?.ok === false ? "text-(--danger)" : ""}`}
-      >
-        {message?.text}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </form>
   );
 }

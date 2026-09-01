@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO_PASSWORD, logInAs, signUpWithProfile } from "./helpers";
+import { DEMO_PASSWORD, logInAs, signUpWithProfile, confirmDialog } from "./helpers";
 import { closeIntake, createOpenIntake, retireIntake } from "./open-intake";
 
 test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruitment journey");
@@ -25,8 +25,8 @@ async function enterAndFinalize(
     .getByRole("listitem")
     .filter({ hasText: new RegExp(`\\d\\. ${stageLabel}`) });
   await expect(card.getByText("Ready to finalize.")).toBeVisible();
-  recruiter.once("dialog", (dialog) => dialog.accept());
   await card.getByRole("button", { name: "Finalize stage" }).click();
+  await confirmDialog(recruiter, "Finalize stage");
   await expect(card.getByText("Finalized", { exact: true })).toBeVisible();
 }
 
@@ -81,8 +81,8 @@ test("an applicant is taken from application to an accepted offer by a recruiter
     await expect(
       recruiter.getByText("The ranking and the point formulas are proposals"),
     ).toBeVisible();
-    recruiter.once("dialog", (dialog) => dialog.accept());
     await recruiter.getByRole("button", { name: "Confirm final selection" }).click();
+    await confirmDialog(recruiter, "Confirm final selection");
     await expect(recruiter.getByText("Done. 1 selected, 0 waitlisted, 0 rejected.")).toBeVisible();
 
     await recruiter.reload();
@@ -91,8 +91,8 @@ test("an applicant is taken from application to an accepted offer by a recruiter
     // The applicant answers the offer
     await applicant.goto("/applications");
     await expect(applicant.getByText("you are selected")).toBeVisible();
-    applicant.once("dialog", (dialog) => dialog.accept());
     await applicant.getByRole("button", { name: "Accept offer" }).click();
+    await confirmDialog(applicant, "Accept offer");
     await expect(applicant.getByText("Offer accepted.")).toBeVisible();
   } finally {
     await applicantContext.close();

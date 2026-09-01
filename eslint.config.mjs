@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The owner's reference snippets (alerts/) are copied from, never built or linted
+    "alerts/**",
   ]),
 ]);
 

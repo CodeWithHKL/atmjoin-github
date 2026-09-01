@@ -3,6 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { completeIntake, deleteDraftIntake, publishIntake } from "@/app/actions/intake";
+import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
+import { questionOptions } from "@/components/feedback/ask";
+import type { ConfirmOptions } from "@/components/feedback/ConfirmDialog";
+import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import type { IntakeStatus } from "@/generated/prisma/enums";
 import { canCompleteIntake, canDeleteIntake } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
@@ -23,22 +27,28 @@ export function LifecycleActions({
   interviewFinalized: boolean;
 }) {
   const router = useRouter();
-  const [message, setMessage] = useState<string | null>(null);
+  const { confirm, notify } = useFeedback();
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const run = (
-    question: string,
+  const run = async (
+    question: ConfirmOptions,
     action: () => Promise<{ ok: boolean; error?: string }>,
-    after: () => void,
+    done: { title: string; after: () => void },
   ) => {
-    if (!window.confirm(question)) return;
+    if (!(await confirm(question))) return;
     startTransition(async () => {
       const result = await action();
       if (result.ok) {
-        after();
+        setMessage(null);
+        notify({ tone: "success", title: done.title });
+        done.after();
         return;
       }
-      setMessage(errors[(result.error ?? "invalid") as keyof typeof errors] ?? errors.invalid);
+      setMessage({
+        ok: false,
+        text: errors[(result.error ?? "invalid") as keyof typeof errors] ?? errors.invalid,
+      });
     });
   };
 
@@ -58,9 +68,9 @@ export function LifecycleActions({
               disabled={pending}
               onClick={() =>
                 run(
-                  text.confirmPublish,
+                  questionOptions(text.confirmPublish, { confirmLabel: text.publish }),
                   () => publishIntake(intakeId),
-                  () => router.refresh(),
+                  { title: text.published, after: () => router.refresh() },
                 )
               }
               className="nd-btn-wipe nd-btn-solid font-(family-name:--font-rajdhani) disabled:opacity-60 sm:px-8"
@@ -73,9 +83,13 @@ export function LifecycleActions({
                 disabled={pending}
                 onClick={() =>
                   run(
-                    text.confirmDelete,
+                    questionOptions(text.confirmDelete, {
+                      confirmLabel: text.delete,
+                      tone: "danger",
+                      icon: "trash",
+                    }),
                     () => deleteDraftIntake(intakeId),
-                    () => router.push("/recruiter/intakes"),
+                    { title: text.deleted, after: () => router.push("/recruiter/intakes") },
                   )
                 }
                 className="nd-btn-wipe font-(family-name:--font-rajdhani) disabled:opacity-60 sm:px-8"
@@ -94,9 +108,9 @@ export function LifecycleActions({
             disabled={pending || !canComplete}
             onClick={() =>
               run(
-                text.confirmComplete,
+                questionOptions(text.confirmComplete, { confirmLabel: text.complete }),
                 () => completeIntake(intakeId),
-                () => router.refresh(),
+                { title: text.completed, after: () => router.refresh() },
               )
             }
             className="nd-btn-wipe mt-3 font-(family-name:--font-rajdhani) disabled:opacity-50 sm:px-8"
@@ -105,9 +119,7 @@ export function LifecycleActions({
           </button>
         </div>
       )}
-      <p role="status" className="min-h-5 text-sm font-semibold text-(--danger)">
-        {message}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </div>
   );
 }

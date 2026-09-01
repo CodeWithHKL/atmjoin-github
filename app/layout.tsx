@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Rajdhani } from "next/font/google";
 import "./globals.css";
+import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 
 const barlow = Barlow({
   variable: "--font-barlow",
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <FeedbackProvider>{children}</FeedbackProvider>
+      </body>
     </html>
   );
 }

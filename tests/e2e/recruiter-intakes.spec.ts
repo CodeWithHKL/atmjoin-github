@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO_PASSWORD, logInAs } from "./helpers";
+import { DEMO_PASSWORD, logInAs, confirmDialog } from "./helpers";
 import { retireIntake } from "./open-intake";
 
 test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruiter tests");
@@ -57,8 +57,8 @@ test("a recruiter creates a draft, sees the form rules, and deletes the draft", 
   await expect(page).toHaveURL(/\/recruiter\/intakes\/(?!new)[a-z0-9]+$/);
   await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible();
 
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete draft" }).click();
+  await confirmDialog(page, "Delete draft");
   await expect(page).toHaveURL(/\/recruiter\/intakes$/);
 });
 
@@ -73,8 +73,8 @@ test("a recruiter publishes an intake and it appears to the public", async ({ pa
   const id = idFromUrl(page.url());
 
   try {
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await confirmDialog(page, "Publish");
     await expect(page.getByText("Published", { exact: true }).first()).toBeVisible();
 
     // A new page does not inherit the configured base URL

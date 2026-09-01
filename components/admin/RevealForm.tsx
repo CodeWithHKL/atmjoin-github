@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { revealByCode, type RevealByCodeResult } from "@/app/actions/reveal";
 import { TextField, fieldClass } from "@/components/auth/TextField";
+import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { messages } from "@/lib/messages/en";
 
 const text = messages.admin.reveal;
@@ -82,9 +83,10 @@ export function RevealForm() {
           maxLength={300}
           required
         />
-        <p role="alert" className="min-h-5 text-sm font-semibold text-(--danger)">
-          {error}
-        </p>
+        <ActionFeedback
+          message={error ? { ok: false, text: error } : null}
+          onClose={() => setError(null)}
+        />
         <button
           type="submit"
           disabled={pending}

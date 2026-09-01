@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUpWithProfile } from "./helpers";
+import { signUpWithProfile, confirmDialog } from "./helpers";
 import { createOpenIntake, retireIntake } from "./open-intake";
 
 test("an applicant applies, follows the application, and withdraws", async ({ page }) => {
@@ -30,8 +30,8 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     await expect(card).toContainText("In review");
     await expect(card).toContainText("TBA");
 
-    page.once("dialog", (dialog) => dialog.accept());
     await card.getByRole("button", { name: "Withdraw application" }).click();
+    await confirmDialog(page, "Withdraw application");
     await expect(card).toContainText("You withdrew this application.");
     await expect(card.getByText("Withdrawn", { exact: true })).toHaveCSS(
       "background-color",

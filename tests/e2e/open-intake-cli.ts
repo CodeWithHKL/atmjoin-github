@@ -13,7 +13,8 @@ export async function createOpenIntake(): Promise<{ id: string; code: string; ti
     where: { email: "recruiter.army@demo.atmjoin.test" },
   });
   const today = malaysiaToday();
-  const title = `E2E Enlistment ${Date.now()}`;
+  // Two tests can start in the same millisecond, so the title also carries a random part
+  const title = `E2E Enlistment ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   return prisma.$transaction(async (tx) => {
     const code = await nextCode(tx, "INT-ARMY", Number(today.slice(0, 4)));
     const intake = await tx.intake.create({

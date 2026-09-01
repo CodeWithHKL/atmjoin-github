@@ -9,6 +9,8 @@ import {
   type OverlappingIntake,
 } from "@/app/actions/intake";
 import { TextField, fieldClass } from "@/components/auth/TextField";
+import { ActionFeedback } from "@/components/feedback/ActionFeedback";
+import { Alert } from "@/components/feedback/Alert";
 import type { EducationLevel, Track } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { defaultMaxAge, trackEducationRule } from "@/lib/track-rules";
@@ -448,7 +450,7 @@ export function IntakeForm({
       </Section>
 
       {overlaps.length > 0 && (
-        <div role="alert" className="border border-(--accent) bg-(--sub) p-5">
+        <Alert tone="warning" variant="fill">
           <p className="font-semibold">{text.overlapTitle}</p>
           <ul className="mt-2 list-disc pl-5">
             {overlaps.map((overlap) => (
@@ -465,12 +467,10 @@ export function IntakeForm({
           >
             <span>{text.overlapConfirm}</span>
           </button>
-        </div>
+        </Alert>
       )}
 
-      <div role="status" className="min-h-6 text-sm font-semibold">
-        {message && <p className={message.ok ? "" : "text-(--danger)"}>{message.text}</p>}
-      </div>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
 
       <button
         type="submit"

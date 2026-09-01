@@ -31,6 +31,14 @@
   --state-waitlisted: #f59e0b;
   --state-rejected: #dc2626;
   --state-withdrawn: #6b7280;
+  /* Alerts and toasts: the base colour is for icons and bars, the text colour is darker (lighter in dark mode) so
+     the message passes contrast on its tinted background */
+  --alert-error: #dc2626;
+  --alert-error-text: #b91c1c;
+  --alert-success: #2563eb;
+  --alert-success-text: #1d4ed8;
+  --alert-warning: #f59e0b;
+  --alert-warning-text: #b45309;
   --branch-army: #15803d;
   --branch-navy: #1e40af;
   --branch-air: #38bdf8;
@@ -43,6 +51,9 @@
   --line: #333;
   --muted: #9a9a9a;
   --sub: rgba(255, 255, 255, 0.06);
+  --alert-error-text: #fca5a5;
+  --alert-success-text: #93c5fd;
+  --alert-warning-text: #fcd34d;
   color-scheme: dark;
 }
 
@@ -53,6 +64,9 @@
     --line: #333;
     --muted: #9a9a9a;
     --sub: rgba(255, 255, 255, 0.06);
+    --alert-error-text: #fca5a5;
+    --alert-success-text: #93c5fd;
+    --alert-warning-text: #fcd34d;
     color-scheme: dark;
   }
 }
@@ -72,4 +86,16 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-barlow), sans-serif;
+}
+
+/* The confirmation dialog is a native <dialog>, so focus stays inside it and Escape closes it */
+dialog.feedback-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+dialog.feedback-dialog::backdrop {
+  background: var(--scrim);
 }

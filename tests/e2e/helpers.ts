@@ -35,3 +35,11 @@ export async function logInAs(page: Page, email: string): Promise<void> {
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("/");
 }
+
+// The app asks before anything irreversible, in a modal. Answers it by pressing its confirm button.
+export async function confirmDialog(page: Page, confirmLabel: string): Promise<void> {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: confirmLabel, exact: true }).click();
+  await expect(dialog).toBeHidden();
+}

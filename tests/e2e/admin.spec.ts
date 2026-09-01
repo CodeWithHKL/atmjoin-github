@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_PASSWORD, logInAs, signUpWithProfile } from "./helpers";
+import { DEMO_PASSWORD, logInAs, signUpWithProfile, confirmDialog } from "./helpers";
 import { createOpenIntake, retireIntake } from "./open-intake";
 
 test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the super admin tests");
@@ -54,9 +54,9 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   // Search for the new account and deactivate it
   await page.goto(`/admin/recruiters?q=${encodeURIComponent(email)}`);
   const row = page.getByRole("listitem").filter({ hasText: email });
-  page.once("dialog", (dialog) => dialog.accept());
   await row.getByRole("button", { name: "Deactivate" }).click();
-  await expect(row.getByText("Saved.")).toBeVisible();
+  await confirmDialog(page, "Deactivate");
+  await expect(page.getByText("Saved.")).toBeVisible();
 
   // Takes effect on the very next request, even for the already signed-in session
   await working.goto("/recruiter/intakes");

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { logIn } from "@/app/actions/auth";
+import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { messages } from "@/lib/messages/en";
 import { TextField } from "./TextField";
 
@@ -37,9 +38,10 @@ export function LoginForm() {
         autoComplete="current-password"
         required
       />
-      <p role="alert" className="min-h-5 text-sm font-semibold text-(--danger)">
-        {error}
-      </p>
+      <ActionFeedback
+        message={error ? { ok: false, text: error } : null}
+        onClose={() => setError(null)}
+      />
       <button
         type="submit"
         disabled={pending}

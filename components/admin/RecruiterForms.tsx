@@ -4,16 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createRecruiter, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
 import { TextField, fieldClass } from "@/components/auth/TextField";
+import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
+import { questionOptions } from "@/components/feedback/ask";
+import type { ConfirmOptions } from "@/components/feedback/ConfirmDialog";
+import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { Branch } from "@/generated/prisma/enums";
 import { PASSWORD_MIN_LENGTH } from "@/lib/config";
 import { messages } from "@/lib/messages/en";
 
 const text = messages.admin.recruiters;
-
-interface Feedback {
-  ok: boolean;
-  text: string;
-}
 
 const BRANCHES = Object.values(Branch);
 
@@ -22,7 +21,7 @@ export function CreateRecruiterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [branch, setBranch] = useState<Branch>("ARMY");
-  const [message, setMessage] = useState<Feedback | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
   const submit = () =>
@@ -93,12 +92,7 @@ export function CreateRecruiterForm() {
           <span>{pending ? text.creating : text.create}</span>
         </button>
       </div>
-      <p
-        role="status"
-        className={`min-h-5 text-sm font-semibold sm:col-span-2 ${message?.ok === false ? "text-(--danger)" : ""}`}
-      >
-        {message?.text}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </form>
   );
 }
@@ -113,16 +107,21 @@ export function RecruiterRowActions({
   active: boolean;
 }) {
   const router = useRouter();
+  const { confirm, notify } = useFeedback();
   const [target, setTarget] = useState<Branch>(branch);
-  const [message, setMessage] = useState<Feedback | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const run = (question: string | null, action: () => Promise<{ ok: boolean; error?: string }>) => {
-    if (question && !window.confirm(question)) return;
+  const run = async (
+    question: ConfirmOptions | null,
+    action: () => Promise<{ ok: boolean; error?: string }>,
+  ) => {
+    if (question && !(await confirm(question))) return;
     startTransition(async () => {
       const result = await action();
       if (result.ok) {
-        setMessage({ ok: true, text: text.saved });
+        setMessage(null);
+        notify({ tone: "success", title: text.saved });
         router.refresh();
         return;
       }
@@ -155,7 +154,10 @@ export function RecruiterRowActions({
           type="button"
           disabled={pending || target === branch}
           onClick={() =>
-            run(text.confirmMove, () => setRecruiterBranch({ userId, branch: target }))
+            run(
+              questionOptions(text.confirmMove, { confirmLabel: text.move, tone: "danger" }),
+              () => setRecruiterBranch({ userId, branch: target }),
+            )
           }
           className="nd-btn-wipe px-3 py-1.5 text-xs disabled:opacity-50"
         >
@@ -165,8 +167,14 @@ export function RecruiterRowActions({
           type="button"
           disabled={pending}
           onClick={() =>
-            run(active ? text.confirmDeactivate : null, () =>
-              setRecruiterActive({ userId, active: !active }),
+            run(
+              active
+                ? questionOptions(text.confirmDeactivate, {
+                    confirmLabel: text.deactivate,
+                    tone: "danger",
+                  })
+                : null,
+              () => setRecruiterActive({ userId, active: !active }),
             )
           }
           className="nd-sub text-sm font-semibold disabled:opacity-50"
@@ -174,12 +182,7 @@ export function RecruiterRowActions({
           {active ? text.deactivate : text.activate}
         </button>
       </div>
-      <p
-        role="status"
-        className={`mt-1 min-h-5 text-sm font-semibold ${message?.ok === false ? "text-(--danger)" : ""}`}
-      >
-        {message?.text}
-      </p>
+      <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </div>
   );
 }

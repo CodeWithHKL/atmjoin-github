@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { applyToIntake, type ApplyResult } from "@/app/actions/application";
+import { Alert } from "@/components/feedback/Alert";
 import { messages } from "@/lib/messages/en";
 
 const text = messages.intakeDetail;
@@ -35,7 +36,7 @@ export function ApplyButton({ intakeId }: { intakeId: string }) {
       setOutcome(describe(await applyToIntake(intakeId)));
     });
 
-  if (outcome?.ok) return <p className="font-semibold">{outcome.lines[0]}</p>;
+  if (outcome?.ok) return <Alert tone="success">{outcome.lines[0]}</Alert>;
 
   return (
     <div>
@@ -47,11 +48,17 @@ export function ApplyButton({ intakeId }: { intakeId: string }) {
       >
         <span>{pending ? text.applying : text.applyButton}</span>
       </button>
-      <div role="alert" className="mt-3 space-y-1 text-sm font-semibold text-(--danger)">
-        {outcome?.lines.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </div>
+      {outcome && (
+        <div className="mt-3">
+          <Alert tone="error" onClose={() => setOutcome(null)}>
+            <div className="space-y-1">
+              {outcome.lines.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          </Alert>
+        </div>
+      )}
     </div>
   );
 }

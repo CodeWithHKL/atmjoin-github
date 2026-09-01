@@ -244,3 +244,7 @@ Ask the owner for: find-your-fit (the only public page still missing). Applicant
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.
+
+## Feedback components
+Built: `components/feedback/` (`Alert`, `Toast`, `ConfirmDialog`, `FeedbackProvider` with `useFeedback().confirm` and `.notify`, `ActionFeedback`, tokens in `app/globals.css`). All 15 forms and action buttons that showed a status line or used the browser's confirm now use them. Browser tests answer the modal through `confirmDialog` in `tests/e2e/helpers.ts`; 30 Playwright tests pass.
+Notes: the dev server can serve stale CSS after `next build` runs against the same folder; restart `next dev` if styles look missing. Field-level validation messages under inputs are unchanged (plain red text). Toasts are announced politely and are not a substitute for the inline error, which stays until closed.

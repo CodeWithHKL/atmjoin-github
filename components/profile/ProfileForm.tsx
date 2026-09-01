@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveApplicantProfile } from "@/app/actions/profile";
 import { TextField, fieldClass } from "@/components/auth/TextField";
+import { Alert } from "@/components/feedback/Alert";
 import { messages } from "@/lib/messages/en";
 import type { MyProfile } from "@/lib/queries/profile";
 
@@ -199,21 +200,19 @@ export function ProfileForm({ profile }: { profile: MyProfile | null }) {
         )}
       </div>
 
-      <div role="status" className="min-h-6 text-sm font-semibold">
-        {message && (
-          <p className={message.ok ? "" : "text-(--danger)"}>
-            {message.text}{" "}
-            {message.ok && (
-              <>
-                {text.nextApply}{" "}
-                <Link href="/careers/intakes" className="nd-sub">
-                  {text.browseIntakes}
-                </Link>
-              </>
-            )}
-          </p>
-        )}
-      </div>
+      {message && (
+        <Alert tone={message.ok ? "success" : "error"} onClose={() => setMessage(null)}>
+          {message.text}{" "}
+          {message.ok && (
+            <>
+              {text.nextApply}{" "}
+              <Link href="/careers/intakes" className="nd-sub font-semibold">
+                {text.browseIntakes}
+              </Link>
+            </>
+          )}
+        </Alert>
+      )}
 
       <button
         type="submit"

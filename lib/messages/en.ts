@@ -10,6 +10,12 @@ export const messages = {
   recruiter: recruiterMessages,
   admin: adminMessages,
   notApplicant: "This page is for applicant accounts.",
+  feedback: {
+    close: "Close",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    areYouSure: "Please check before you continue.",
+  },
   auth: {
     loginTitle: "Log in",
     loginIntro: "Use the email and password you signed up with.",
@@ -108,7 +114,9 @@ export const messages = {
     replace: "Replace",
     uploading: "Uploading...",
     remove: "Remove",
-    confirmRemove: "Remove this document?",
+    confirmRemove: "Remove this document? You will need to upload it again if it is required.",
+    uploadDone: (kind: string) => `${kind} uploaded.`,
+    removed: "Document removed.",
     chooseFile: "Choose a file",
     noOther: "No other documents.",
     locked:

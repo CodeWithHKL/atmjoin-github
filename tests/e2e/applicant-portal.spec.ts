@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUpWithProfile, TINY_PNG } from "./helpers";
+import { signUpWithProfile, TINY_PNG, confirmDialog } from "./helpers";
 
 test("a new applicant sees an empty applications page with a way to browse intakes", async ({
   page,
@@ -24,8 +24,8 @@ test("an applicant can upload, view and remove a document", async ({ page }) => 
   await expect(photo.getByText("Uploaded: photo.png")).toBeVisible();
   await expect(page.getByText("Not uploaded")).toHaveCount(2);
 
-  page.once("dialog", (dialog) => dialog.accept());
   await photo.getByRole("button", { name: "Remove" }).click();
+  await confirmDialog(page, "Remove");
   await expect(page.getByText("Not uploaded")).toHaveCount(3);
 });
 
@@ -39,7 +39,7 @@ test("a file that is not a PDF or image is refused", async ({ page }) => {
     buffer: Buffer.from("not really a pdf"),
   });
   await certificate.getByRole("button", { name: "Upload" }).click();
-  await expect(certificate.getByRole("status")).toContainText(
+  await expect(certificate.getByRole("alert")).toContainText(
     "Only PDF, JPEG and PNG files are accepted.",
   );
 });
@@ -58,4 +58,57 @@ test("the portal pages send a visitor to log in", async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
   }
+});
+
+test("a confirmation can be cancelled with its button or Escape, and a success shows as a toast", async ({
+  page,
+}) => {
+  await signUpWithProfile(page);
+  await page.goto("/documents");
+  const photo = page.getByRole("listitem").filter({ hasText: "Passport-size photograph" });
+  await photo
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: TINY_PNG });
+  await photo.getByRole("button", { name: "Upload" }).click();
+  await expect(photo.getByText("Uploaded: photo.png")).toBeVisible();
+  await expect(page.getByText("Passport-size photograph uploaded.")).toBeVisible();
+
+  const dialog = page.getByRole("dialog");
+  // Cancel keeps the document
+  await photo.getByRole("button", { name: "Remove" }).click();
+  await expect(dialog.getByRole("heading", { name: "Remove this document?" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(photo.getByText("Uploaded: photo.png")).toBeVisible();
+
+  // So does Escape
+  await photo.getByRole("button", { name: "Remove" }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(photo.getByText("Uploaded: photo.png")).toBeVisible();
+
+  await photo.getByRole("button", { name: "Remove" }).click();
+  await confirmDialog(page, "Remove");
+  await expect(page.getByText("Document removed.")).toBeVisible();
+  await expect(page.getByText("Not uploaded")).toHaveCount(3);
+});
+
+test("a failed action shows an error alert that can be closed", async ({ page }) => {
+  await signUpWithProfile(page);
+  await page.goto("/documents");
+  const certificate = page.getByRole("listitem").filter({ hasText: "Academic certificate" });
+  await certificate
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "fake.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("not really a pdf"),
+    });
+  await certificate.getByRole("button", { name: "Upload" }).click();
+  const alert = certificate.getByRole("alert");
+  await expect(alert).toContainText("Only PDF, JPEG and PNG files are accepted.");
+  await alert.getByRole("button", { name: "Close" }).click();
+  await expect(alert).toHaveCount(0);
 });
