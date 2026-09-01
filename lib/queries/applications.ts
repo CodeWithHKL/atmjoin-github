@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ApplicationStatus } from "@/generated/prisma/enums";
+import { ApplicationStatus, type Branch, type Track } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { effectiveOffer } from "@/lib/application-rules";
 import { requireApplicant, requireRecruiter } from "@/lib/auth/authz";
@@ -20,7 +20,8 @@ export interface MyApplicationRow {
   rejectedAtStage: string | null;
   intakeTitle: string;
   intakeCode: string;
-  branch: string;
+  branch: Branch;
+  track: Track;
   offer: string | null;
   offerDeadline: string | null;
 }
@@ -50,7 +51,7 @@ export async function listMyApplications(rawFilters: unknown): Promise<Page<MyAp
         rejectedAtStage: true,
         offerResponse: true,
         offerDeadline: true,
-        intake: { select: { title: true, code: true, branch: true } },
+        intake: { select: { title: true, code: true, branch: true, track: true } },
       },
     }),
     prisma.application.count({ where }),
@@ -66,6 +67,7 @@ export async function listMyApplications(rawFilters: unknown): Promise<Page<MyAp
       rejectedAtStage: row.rejectedAtStage,
       intakeTitle: row.intake.title,
       intakeCode: row.intake.code,
+      track: row.intake.track,
       branch: row.intake.branch,
       offer: effectiveOffer({ offerResponse: row.offerResponse, offerDeadline }, today),
       offerDeadline,

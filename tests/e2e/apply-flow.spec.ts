@@ -19,6 +19,13 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     await page.goto("/applications");
     const card = page.getByRole("listitem").filter({ hasText: intake.title });
     await expect(card).toContainText("In progress");
+    // Each status has its own colour, and the card carries the branch identity and the track label
+    await expect(card.getByText("In progress", { exact: true })).toHaveCSS(
+      "background-color",
+      "rgb(29, 78, 216)",
+    );
+    await expect(card.getByText("Army (TDM)")).toBeVisible();
+    await expect(card.getByText("Enlistment", { exact: true })).toBeVisible();
     await expect(card.getByText("Verification", { exact: true })).toBeVisible();
     await expect(card).toContainText("In review");
     await expect(card).toContainText("TBA");
@@ -26,6 +33,10 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     page.once("dialog", (dialog) => dialog.accept());
     await card.getByRole("button", { name: "Withdraw application" }).click();
     await expect(card).toContainText("You withdrew this application.");
+    await expect(card.getByText("Withdrawn", { exact: true })).toHaveCSS(
+      "background-color",
+      "rgb(107, 114, 128)",
+    );
     await expect(card.getByRole("button", { name: "Withdraw application" })).toHaveCount(0);
 
     await page.goto("/careers/intakes?branch=army&track=enlistment");

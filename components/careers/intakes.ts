@@ -50,6 +50,13 @@ export const formatDate = (value: string): string => {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 };
 
+// The branch's own content (name, emblem, colour) for a branch stored as an enum value
+export function branchContent(branch: Branch): (typeof BRANCHES)[number] {
+  const found = BRANCHES.find((b) => b.slug === BRANCH_SLUG[branch]);
+  if (!found) throw new Error(`No branch content for ${branch}`);
+  return found;
+}
+
 export function toIntake(card: PublicIntakeCard, today: string, applied = false): Intake {
   const branch = BRANCHES.find((b) => b.slug === BRANCH_SLUG[card.branch]);
   if (!branch) throw new Error(`No branch content for ${card.branch}`);
