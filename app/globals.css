@@ -31,6 +31,10 @@
   --state-waitlisted: #f59e0b;
   --state-rejected: #dc2626;
   --state-withdrawn: #6b7280;
+  /* Intake lifecycle: draft, published, completed (white text on each) */
+  --intake-draft: #6b7280;
+  --intake-published: #15803d;
+  --intake-completed: #1d4ed8;
   /* Alerts and toasts: the base colour is for icons and bars, the text colour is darker (lighter in dark mode) so
      the message passes contrast on its tinted background */
   --alert-error: #dc2626;

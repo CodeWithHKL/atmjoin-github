@@ -131,3 +131,35 @@ test("recruiter pages show a breadcrumb trail that links back up", async ({ page
   await expect(crumbs.getByRole("link", { name: "Intakes" })).toBeVisible();
   await expect(crumbs.locator('[aria-current="page"]')).toHaveText("New intake");
 });
+
+test("intake status labels and the selected status filter carry the status colour", async ({
+  page,
+}) => {
+  await logInAs(page, "recruiter.army@demo.atmjoin.test");
+  await page.goto("/recruiter/intakes?q=Army+Officer+Cadet");
+  const row = page.getByRole("listitem").filter({ hasText: "Army Officer Cadet Intake 2027" });
+  await expect(row.getByText("Published", { exact: true })).toHaveCSS(
+    "background-color",
+    "rgb(21, 128, 61)",
+  );
+
+  const colours = {
+    PUBLISHED: "rgb(21, 128, 61)",
+    DRAFT: "rgb(107, 114, 128)",
+    COMPLETED: "rgb(29, 78, 216)",
+  } as const;
+  const names = { PUBLISHED: "Published", DRAFT: "Draft", COMPLETED: "Completed" } as const;
+  for (const [status, colour] of Object.entries(colours)) {
+    await page.goto(`/recruiter/intakes?status=${status}`);
+    const chip = page.getByRole("link", { name: names[status as keyof typeof names], exact: true });
+    await expect(chip).toHaveAttribute("aria-current", "true");
+    await expect(chip).toHaveCSS("background-color", colour);
+  }
+
+  // "All" has no colour of its own, so it keeps the plain filled style
+  await page.goto("/recruiter/intakes");
+  await expect(page.getByRole("link", { name: "All", exact: true }).first()).toHaveCSS(
+    "background-color",
+    "rgb(0, 0, 0)",
+  );
+});

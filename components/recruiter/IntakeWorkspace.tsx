@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/portal/Breadcrumbs";
 import { messages } from "@/lib/messages/en";
 import { getBranchIntake, type BranchIntakeDetail } from "@/lib/queries/recruiter-intake";
+import { IntakeStatusBadge } from "./IntakeStatusBadge";
 import { RecruiterGuard } from "./RecruiterGuard";
 
 const text = messages.recruiter;
@@ -77,9 +78,7 @@ async function WorkspaceBody({
         <h1 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl">
           {intake.input.title}
         </h1>
-        <span className="border border-(--line) px-2.5 py-1 text-xs font-bold uppercase tracking-wider">
-          {text.status[intake.status]}
-        </span>
+        <IntakeStatusBadge status={intake.status} />
       </div>
       <p className="mt-1 text-sm text-(--muted)">
         {intake.code} · {text.track[intake.input.track]}

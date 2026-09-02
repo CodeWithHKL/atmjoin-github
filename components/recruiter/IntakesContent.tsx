@@ -7,6 +7,7 @@ import { PageNav } from "@/components/portal/PageNav";
 import { IntakeStatus, Track } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { listBranchIntakes } from "@/lib/queries/intakes";
+import { INTAKE_STATUS_COLOUR, IntakeStatusBadge } from "./IntakeStatusBadge";
 import { RecruiterPage } from "./RecruiterPage";
 
 const text = messages.recruiter;
@@ -18,7 +19,11 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 
 const STATUS_OPTIONS = [
   { id: "", label: list.all },
-  ...Object.values(IntakeStatus).map((status) => ({ id: status, label: text.status[status] })),
+  ...Object.values(IntakeStatus).map((status) => ({
+    id: status,
+    label: text.status[status],
+    colour: INTAKE_STATUS_COLOUR[status],
+  })),
 ];
 const TRACK_OPTIONS = [
   { id: "", label: list.all },
@@ -144,9 +149,7 @@ async function IntakeList({ filters, page }: { filters: Filters; page: string | 
                   </p>
                 </div>
                 <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider">
-                  <span className="border border-(--line) px-2.5 py-1">
-                    {text.status[intake.status]}
-                  </span>
+                  <IntakeStatusBadge status={intake.status} />
                   {timing && <span className="border border-(--line) px-2.5 py-1">{timing}</span>}
                 </div>
               </li>
