@@ -163,3 +163,14 @@ test("intake status labels and the selected status filter carry the status colou
     "rgb(0, 0, 0)",
   );
 });
+
+test("the intake list says how many of the matches it is showing", async ({ page }) => {
+  await logInAs(page, "recruiter.army@demo.atmjoin.test");
+  await page.goto("/recruiter/intakes");
+  await expect(page.getByText(/^Showing (all \d+|1 to \d+ of \d+) intakes$/)).toBeVisible();
+
+  // Filtering to a status nobody has shows no count and the empty message
+  await page.goto("/recruiter/intakes?q=zzz-no-such-intake");
+  await expect(page.getByText("No intakes match.")).toBeVisible();
+  await expect(page.getByText(/^Showing /)).toHaveCount(0);
+});

@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { formatDate } from "@/components/careers/intakes";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
+import { ResultCount } from "@/components/portal/ResultCount";
 import { IntakeStatus, Track } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { listBranchIntakes } from "@/lib/queries/intakes";
@@ -117,10 +118,11 @@ async function IntakeList({ filters, page }: { filters: Filters; page: string | 
         </form>
       </div>
 
+      <ResultCount page={result} noun={list.noun} />
       {result.items.length === 0 ? (
         <p className="mt-8 text-(--muted)">{list.empty}</p>
       ) : (
-        <ul className="mt-8 divide-y divide-(--line) border-y border-(--line)">
+        <ul className="mt-3 divide-y divide-(--line) border-y border-(--line)">
           {result.items.map((intake) => {
             const timing =
               intake.status !== "PUBLISHED"

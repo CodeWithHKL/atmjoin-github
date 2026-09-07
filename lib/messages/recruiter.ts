@@ -25,6 +25,7 @@ export const recruiterMessages = {
     trackLabel: "Track",
     all: "All",
     empty: "No intakes match.",
+    noun: "intakes",
     applications: (n: number) => `${n} ${n === 1 ? "application" : "applications"}`,
     places: (n: number) => `${n} ${n === 1 ? "place" : "places"}`,
     open: "Open",

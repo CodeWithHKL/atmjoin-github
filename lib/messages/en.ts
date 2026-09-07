@@ -10,6 +10,12 @@ export const messages = {
   recruiter: recruiterMessages,
   admin: adminMessages,
   notApplicant: "This page is for applicant accounts.",
+  pagination: {
+    showing: (from: number, to: number, total: number, noun: string) =>
+      total <= to - from + 1
+        ? `Showing all ${total} ${noun}`
+        : `Showing ${from} to ${to} of ${total} ${noun}`,
+  },
   feedback: {
     close: "Close",
     cancel: "Cancel",
