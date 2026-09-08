@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth/authz";
 import { messages } from "@/lib/messages/en";
 import { getMyProfile } from "@/lib/queries/profile";
@@ -8,6 +9,7 @@ const text = messages.profile;
 
 // Own data, so it is read per request and only for a signed-in applicant
 export async function ProfileContent() {
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
