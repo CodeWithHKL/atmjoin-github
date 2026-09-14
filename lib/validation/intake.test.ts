@@ -5,8 +5,8 @@ const valid = {
   title: "Army Officer Cadet Intake 2027",
   track: "OFFICER",
   quota: 20,
-  opensOn: "2027-01-05",
-  closesOn: "2027-03-31",
+  opensAt: "2027-01-05T00:00",
+  closesAt: "2027-03-31T23:59",
   location: "Kuala Lumpur",
   weights: { academic: 30, aptitude: 25, physical: 20, interview: 25 },
   ageMin: 18,
@@ -46,7 +46,11 @@ describe("intakeInputSchema", () => {
     expect(intakeInputSchema.safeParse(enlistment).success).toBe(true);
     expect(failingPaths({ ...enlistment, minCgpa: 2.5 })).toContain("minCgpa");
   });
-  it("rejects inverted dates", () => {
-    expect(failingPaths({ ...valid, closesOn: "2026-12-31" })).toContain("closesOn");
+  it("rejects close times that are not after the open time", () => {
+    expect(failingPaths({ ...valid, closesAt: "2026-12-31T23:59" })).toContain("closesAt");
+    expect(failingPaths({ ...valid, closesAt: valid.opensAt })).toContain("closesAt");
+  });
+  it("rejects a date without a time", () => {
+    expect(failingPaths({ ...valid, opensAt: "2027-01-05" })).toContain("opensAt");
   });
 });

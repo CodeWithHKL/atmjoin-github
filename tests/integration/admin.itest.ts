@@ -169,7 +169,7 @@ describe("audited reveal", () => {
 
     // Take the applicant to the Medical stage and enter values.
     signInAs(recruiter.id);
-    await updateIntake(intakeId, intakeInput({ title: "Admin drive", closesOn: addDays(malaysiaToday(), -1) }));
+    await updateIntake(intakeId, intakeInput({ title: "Admin drive", closesAt: `${addDays(malaysiaToday(), -1)}T23:59` }));
     await enterStageResult({ applicationId, stage: "VERIFICATION", outcome: "PASSED" });
     await finalizeStage({ intakeId, stage: "VERIFICATION" });
     await enterStageResult({ applicationId, stage: "APTITUDE", score: 90 });

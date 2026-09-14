@@ -40,7 +40,7 @@ async function cohortAtAptitude(genders: ("MALE" | "FEMALE")[]) {
   }
 
   signInAs(recruiter.id);
-  const closed = await updateIntake(created.intakeId, intakeInput({ closesOn: yesterday() }));
+  const closed = await updateIntake(created.intakeId, intakeInput({ closesAt: `${yesterday()}T23:59` }));
   if (!closed.ok) throw new Error("close failed");
   for (const person of people) {
     await enterStageResult({ applicationId: person.applicationId, stage: "VERIFICATION", outcome: "PASSED" });

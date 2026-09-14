@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { BRANCHES } from "../branches/data";
 import { IntakeCard } from "../careers/IntakeCard";
 import { BRANCH_FROM_SLUG, TRACK_FROM_ID, toIntake } from "../careers/intakes";
-import { malaysiaToday } from "@/lib/clock";
+import { malaysiaNow } from "@/lib/clock";
 import { listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 import { TRACKS } from "../careers/tracks";
@@ -17,7 +17,7 @@ export async function IntakeCardsContent({ branch, track }: { branch?: string; t
   await connection();
   const info = BRANCHES.find((b) => b.slug === branch);
   const trackInfo = TRACKS.find((t) => t.id === track);
-  const today = malaysiaToday();
+  const now = malaysiaNow();
   const { items } = await listPublicIntakes(
     {
       branch: info && BRANCH_FROM_SLUG[info.slug],
@@ -26,7 +26,7 @@ export async function IntakeCardsContent({ branch, track }: { branch?: string; t
     MAX_CARDS,
   );
   const applied = await listAppliedIntakeIds(items.map((card) => card.id));
-  const shown = items.map((card) => toIntake(card, today, applied.has(card.id)));
+  const shown = items.map((card) => toIntake(card, now, applied.has(card.id)));
   const label = info?.name ?? trackInfo?.name;
   const seeAll = new URLSearchParams();
   if (info) seeAll.set("branch", info.slug);

@@ -3,7 +3,7 @@ import { ResultOutcome, Stage, type DocumentKind } from "@/generated/prisma/enum
 import type { Prisma } from "@/generated/prisma/client";
 import { effectiveOffer } from "@/lib/application-rules";
 import { requireApplicant, requireRecruiter } from "@/lib/auth/authz";
-import { dateOnlyToString, malaysiaToday } from "@/lib/clock";
+import { dateOnlyToString, malaysiaNow, malaysiaToday, toMalaysiaDateTime } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { missingDocumentKinds } from "@/lib/documents";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
@@ -34,11 +34,11 @@ export async function getIntakeStageOverview(intakeId: string): Promise<StageOve
   const recruiter = await requireRecruiter();
   const intake = await prisma.intake.findFirst({
     where: { id: intakeId, branch: recruiter.branch },
-    select: { closesOn: true, stages: true },
+    select: { closesAt: true, stages: true },
   });
   if (!intake) return null;
 
-  const today = malaysiaToday();
+  const now = malaysiaNow();
   const finalizedByStage = new Map(intake.stages.map((row) => [row.stage, row.finalizedAt !== null]));
 
   return Promise.all(
@@ -61,8 +61,8 @@ export async function getIntakeStageOverview(intakeId: string): Promise<StageOve
           stage,
           stageFinalized: finalizedByStage.get(stage) ?? false,
           previousStageFinalized: previous ? (finalizedByStage.get(previous) ?? false) : null,
-          closesOn: dateOnlyToString(intake.closesOn),
-          today,
+          closesAt: toMalaysiaDateTime(intake.closesAt),
+          now,
           applicants: facts,
         }),
       };

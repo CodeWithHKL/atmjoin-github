@@ -8,8 +8,8 @@ export interface FormValues {
   title: string;
   track: Track;
   quota: string;
-  opensOn: string;
-  closesOn: string;
+  opensAt: string;
+  closesAt: string;
   location: string;
   weightAcademic: string;
   weightAptitude: string;
@@ -38,8 +38,8 @@ export function toFormValues(input: IntakeInput): FormValues {
     title: input.title,
     track: input.track,
     quota: str(input.quota),
-    opensOn: input.opensOn,
-    closesOn: input.closesOn,
+    opensAt: input.opensAt,
+    closesAt: input.closesAt,
     location: input.location,
     weightAcademic: str(input.weights.academic),
     weightAptitude: str(input.weights.aptitude),
@@ -68,8 +68,8 @@ export function defaultIntakeInput(today: string): IntakeInput {
     title: "",
     track: "OFFICER",
     quota: 50,
-    opensOn: today,
-    closesOn: addDays(today, 30),
+    opensAt: `${today}T00:00`,
+    closesAt: `${addDays(today, 30)}T23:59`,
     location: "",
     weights: { academic: 30, aptitude: 25, physical: 20, interview: 25 },
     ageMin: 18,

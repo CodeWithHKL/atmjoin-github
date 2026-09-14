@@ -29,7 +29,7 @@ export const recruiterStageMessages = {
       ALREADY_FINALIZED: "This stage is already finalized.",
       PREVIOUS_STAGE_NOT_FINALIZED: "The previous stage is not finalized yet.",
       INTAKE_STILL_OPEN:
-        "Verification can only be finalized after the close date, so late applicants cannot arrive at a locked stage.",
+        "Verification can only be finalized after the close time, so late applicants cannot arrive at a locked stage.",
     },
     pendingBlocker: (n: number) => `${n} ${n === 1 ? "result is" : "results are"} still pending.`,
     flaggedBlocker: (n: number) =>

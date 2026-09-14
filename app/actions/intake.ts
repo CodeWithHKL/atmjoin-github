@@ -3,7 +3,7 @@
 import type { Branch, Stage, Track } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, assertBranchScope, requireRecruiter } from "@/lib/auth/authz";
-import { dateOnlyToString, toDateOnly } from "@/lib/clock";
+import { fromMalaysiaDateTime, toMalaysiaDateTime } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
 import { prisma } from "@/lib/db";
 import {
@@ -35,11 +35,11 @@ export type IntakeActionError =
 
 export type IntakeActionResult<T extends object = object> = ({ ok: true } & T) | IntakeActionError;
 
-/** Published, not-completed intakes of the same branch and track whose dates overlap. */
+/** Published, not-completed intakes of the same branch and track whose open and close times overlap. */
 async function findOverlaps(
   branch: Branch,
   track: Track,
-  dates: { opensOn: string; closesOn: string },
+  times: { opensAt: string; closesAt: string },
   excludeId?: string,
 ): Promise<OverlappingIntake[]> {
   const candidates = await prisma.intake.findMany({
@@ -49,13 +49,13 @@ async function findOverlaps(
       status: "PUBLISHED",
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
-    select: { code: true, title: true, opensOn: true, closesOn: true },
+    select: { code: true, title: true, opensAt: true, closesAt: true },
   });
   return candidates
     .filter((candidate) =>
-      dateRangesOverlap(dates, {
-        opensOn: dateOnlyToString(candidate.opensOn),
-        closesOn: dateOnlyToString(candidate.closesOn),
+      dateRangesOverlap(times, {
+        opensAt: toMalaysiaDateTime(candidate.opensAt),
+        closesAt: toMalaysiaDateTime(candidate.closesAt),
       }),
     )
     .map(({ code, title }) => ({ code, title }));
@@ -66,8 +66,8 @@ function intakeColumns(input: IntakeInput) {
     title: input.title,
     track: input.track,
     quota: input.quota,
-    opensOn: toDateOnly(input.opensOn),
-    closesOn: toDateOnly(input.closesOn),
+    opensAt: fromMalaysiaDateTime(input.opensAt),
+    closesAt: fromMalaysiaDateTime(input.closesAt, "end"),
     location: input.location,
     weightAcademic: input.weights.academic,
     weightAptitude: input.weights.aptitude,
@@ -106,7 +106,7 @@ export async function createIntake(
 
     try {
       const created = await prisma.$transaction(async (tx) => {
-        const code = await nextCode(tx, `INT-${recruiter.branch}`, Number(data.opensOn.slice(0, 4)));
+        const code = await nextCode(tx, `INT-${recruiter.branch}`, Number(data.opensAt.slice(0, 4)));
         const intake = await tx.intake.create({
           data: {
             ...intakeColumns(data),
@@ -174,8 +174,8 @@ export async function updateIntake(
         status: stored.status,
         applicationCount: stored._count.applications,
         verificationFinalized: stored.stages.some((stage) => stage.finalizedAt !== null),
-        opensOn: before.opensOn,
-        closesOn: before.closesOn,
+        opensAt: before.opensAt,
+        closesAt: before.closesAt,
       },
       changed,
       next,

@@ -1,5 +1,5 @@
 import type { Gender } from "@/generated/prisma/enums";
-import { dateOnlyToString } from "@/lib/clock";
+import { toMalaysiaDateTime } from "@/lib/clock";
 import type { IntakeInput } from "@/lib/validation/intake";
 
 interface DecimalLike {
@@ -10,8 +10,8 @@ export interface StoredIntake {
   title: string;
   track: IntakeInput["track"];
   quota: number;
-  opensOn: Date;
-  closesOn: Date;
+  opensAt: Date;
+  closesAt: Date;
   location: string;
   weightAcademic: number;
   weightAptitude: number;
@@ -39,8 +39,8 @@ export function storedIntakeToInput(row: StoredIntake): IntakeInput {
     title: row.title,
     track: row.track,
     quota: row.quota,
-    opensOn: dateOnlyToString(row.opensOn),
-    closesOn: dateOnlyToString(row.closesOn),
+    opensAt: toMalaysiaDateTime(row.opensAt),
+    closesAt: toMalaysiaDateTime(row.closesAt),
     location: row.location,
     weights: {
       academic: row.weightAcademic,

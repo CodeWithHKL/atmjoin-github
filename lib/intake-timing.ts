@@ -1,4 +1,4 @@
-import { toDateOnly } from "@/lib/clock";
+import { malaysiaDateOf, toDateOnly } from "@/lib/clock";
 
 export type IntakeTiming =
   | { kind: "opens_in"; days: number }
@@ -12,10 +12,14 @@ function daysBetween(from: string, to: string): number {
   return Math.round((toDateOnly(to).getTime() - toDateOnly(from).getTime()) / MS_PER_DAY);
 }
 
-/** Days left, derived from date-only values. Dates are YYYY-MM-DD in Malaysia time; the close date is inclusive. */
-export function intakeTiming(opensOn: string, closesOn: string, today: string): IntakeTiming {
-  if (today < opensOn) return { kind: "opens_in", days: daysBetween(today, opensOn) };
-  if (today > closesOn) return { kind: "closed" };
-  const days = daysBetween(today, closesOn);
+/**
+ * Days left, counted in Malaysia calendar days. Times are YYYY-MM-DDTHH:mm; "closed" is
+ * decided by the exact close time, so an intake closing at 10:00 reads "closes today" until then.
+ */
+export function intakeTiming(opensAt: string, closesAt: string, now: string): IntakeTiming {
+  const today = malaysiaDateOf(now);
+  if (now < opensAt) return { kind: "opens_in", days: daysBetween(today, malaysiaDateOf(opensAt)) };
+  if (now > closesAt) return { kind: "closed" };
+  const days = daysBetween(today, malaysiaDateOf(closesAt));
   return days === 0 ? { kind: "closes_today" } : { kind: "closes_in", days };
 }

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Branch, IntakeStatus, Track } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireRecruiter } from "@/lib/auth/authz";
-import { dateOnlyToString, malaysiaToday, systemClock, toDateOnly, type Clock } from "@/lib/clock";
+import { malaysiaNow, systemClock, toMalaysiaDateTime, type Clock } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { intakeVisibility, type IntakeVisibility } from "@/lib/intake-rules";
 import { PAGE_SIZE, buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
@@ -34,8 +34,9 @@ export interface PublicIntakeCard {
   track: Track;
   title: string;
   quota: number;
-  opensOn: string;
-  closesOn: string;
+  /** Malaysia wall-clock YYYY-MM-DDTHH:mm. */
+  opensAt: string;
+  closesAt: string;
   location: string;
   visibility: IntakeVisibility;
 }
@@ -47,16 +48,16 @@ export async function listPublicIntakes(
   clock: Clock = systemClock,
 ): Promise<Page<PublicIntakeCard>> {
   const filters = publicIntakeFilterSchema.parse(rawFilters ?? {});
-  const today = malaysiaToday(clock);
-  const todayDate = toDateOnly(today);
+  const now = malaysiaNow(clock);
+  const nowInstant = clock();
   const archive = filters.archive || filters.status === "closed";
   const timing: Prisma.IntakeWhereInput = archive
-    ? { closesOn: { lt: todayDate } }
+    ? { closesAt: { lt: nowInstant } }
     : filters.status === "open"
-      ? { opensOn: { lte: todayDate }, closesOn: { gte: todayDate } }
+      ? { opensAt: { lte: nowInstant }, closesAt: { gte: nowInstant } }
       : filters.status === "soon"
-        ? { opensOn: { gt: todayDate } }
-        : { closesOn: { gte: todayDate } };
+        ? { opensAt: { gt: nowInstant } }
+        : { closesAt: { gte: nowInstant } };
 
   const where: Prisma.IntakeWhereInput = {
     status: "PUBLISHED",
@@ -71,7 +72,7 @@ export async function listPublicIntakes(
     prisma.intake.findMany({
       where,
       // Closing soonest first; the archive shows the most recently closed first.
-      orderBy: [{ closesOn: archive ? "desc" : "asc" }, { id: "asc" }],
+      orderBy: [{ closesAt: archive ? "desc" : "asc" }, { id: "asc" }],
       ...pageWindow(filters.page, pageSize),
       select: {
         id: true,
@@ -80,8 +81,8 @@ export async function listPublicIntakes(
         track: true,
         title: true,
         quota: true,
-        opensOn: true,
-        closesOn: true,
+        opensAt: true,
+        closesAt: true,
         location: true,
       },
     }),
@@ -89,9 +90,9 @@ export async function listPublicIntakes(
   ]);
 
   const items = rows.map((row) => {
-    const opensOn = dateOnlyToString(row.opensOn);
-    const closesOn = dateOnlyToString(row.closesOn);
-    return { ...row, opensOn, closesOn, visibility: intakeVisibility(opensOn, closesOn, today) };
+    const opensAt = toMalaysiaDateTime(row.opensAt);
+    const closesAt = toMalaysiaDateTime(row.closesAt);
+    return { ...row, opensAt, closesAt, visibility: intakeVisibility(opensAt, closesAt, now) };
   });
   return buildPage(items, total, filters.page, pageSize);
 }
@@ -105,7 +106,7 @@ export interface BranchIntakeRow extends PublicIntakeCard {
 export async function listBranchIntakes(rawFilters: unknown): Promise<Page<BranchIntakeRow>> {
   const recruiter = await requireRecruiter();
   const filters = branchIntakeFilterSchema.parse(rawFilters ?? {});
-  const today = malaysiaToday();
+  const now = malaysiaNow();
 
   const where: Prisma.IntakeWhereInput = {
     branch: recruiter.branch,
@@ -126,8 +127,8 @@ export async function listBranchIntakes(rawFilters: unknown): Promise<Page<Branc
         track: true,
         title: true,
         quota: true,
-        opensOn: true,
-        closesOn: true,
+        opensAt: true,
+        closesAt: true,
         location: true,
         status: true,
         _count: { select: { applications: true } },
@@ -137,13 +138,13 @@ export async function listBranchIntakes(rawFilters: unknown): Promise<Page<Branc
   ]);
 
   const items = rows.map(({ _count, ...row }) => {
-    const opensOn = dateOnlyToString(row.opensOn);
-    const closesOn = dateOnlyToString(row.closesOn);
+    const opensAt = toMalaysiaDateTime(row.opensAt);
+    const closesAt = toMalaysiaDateTime(row.closesAt);
     return {
       ...row,
-      opensOn,
-      closesOn,
-      visibility: intakeVisibility(opensOn, closesOn, today),
+      opensAt,
+      closesAt,
+      visibility: intakeVisibility(opensAt, closesAt, now),
       applicationCount: _count.applications,
     };
   });

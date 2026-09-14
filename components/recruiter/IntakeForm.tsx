@@ -31,8 +31,8 @@ function toInput(values: FormValues): unknown {
     title: values.title,
     track: values.track,
     quota: num(values.quota),
-    opensOn: values.opensOn,
-    closesOn: values.closesOn,
+    opensAt: values.opensAt,
+    closesAt: values.closesAt,
     location: values.location,
     weights: {
       academic: num(values.weightAcademic),
@@ -256,21 +256,21 @@ export function IntakeForm({
 
       <Section title={text.sectionDates}>
         <TextField
-          id="opensOn"
-          type="date"
-          label={text.opensOn}
-          value={values.opensOn}
-          onChange={(event) => set("opensOn", event.target.value)}
+          id="opensAt"
+          type="datetime-local"
+          label={text.opensAt}
+          value={values.opensAt}
+          onChange={(event) => set("opensAt", event.target.value)}
           disabled={openDateLocked}
-          error={error("opensOn")}
+          error={error("opensAt")}
         />
         <TextField
-          id="closesOn"
-          type="date"
-          label={text.closesOn}
-          value={values.closesOn}
-          onChange={(event) => set("closesOn", event.target.value)}
-          error={error("closesOn")}
+          id="closesAt"
+          type="datetime-local"
+          label={text.closesAt}
+          value={values.closesAt}
+          onChange={(event) => set("closesAt", event.target.value)}
+          error={error("closesAt")}
         />
       </Section>
 

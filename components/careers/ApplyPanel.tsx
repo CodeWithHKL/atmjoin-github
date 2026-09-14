@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatDate } from "@/components/careers/intakes";
+import { formatDateTime } from "@/components/careers/intakes";
 import type { IntakeVisibility } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
 import type { ApplyPanelState } from "@/lib/queries/intake-detail";
@@ -14,19 +14,19 @@ const linkClass = "nd-btn-wipe inline-flex items-center font-(family-name:--font
 export function ApplyPanel({
   intakeId,
   visibility,
-  opensOn,
+  opensAt,
   state,
 }: {
   intakeId: string;
   visibility: IntakeVisibility;
-  opensOn: string;
+  opensAt: string;
   state: ApplyPanelState;
 }) {
   let body: ReactNode;
   if (visibility === "CLOSED") {
     body = <p>{text.applyClosed}</p>;
   } else if (visibility === "UPCOMING") {
-    body = <p>{text.applyUpcoming(formatDate(opensOn))}</p>;
+    body = <p>{text.applyUpcoming(formatDateTime(opensAt))}</p>;
   } else if (state.kind === "visitor") {
     body = (
       <>

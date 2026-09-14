@@ -2,10 +2,11 @@ import { z } from "zod";
 import { EducationLevel, Track } from "@/generated/prisma/enums";
 import { trackEducationRule } from "@/lib/track-rules";
 
-const dateString = z
+// Malaysia wall-clock time, the format of <input type="datetime-local">.
+const dateTimeString = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)), "Invalid date");
+  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+  .refine((value) => !Number.isNaN(Date.parse(`${value}:00Z`)), "Invalid date and time");
 
 const benchmarkSchema = z.object({
   // Must be positive: the run fraction divides by the applicant's time.
@@ -19,8 +20,8 @@ export const intakeInputSchema = z
     title: z.string().trim().min(3).max(120),
     track: z.enum(Track),
     quota: z.number().int().min(1).max(100_000),
-    opensOn: dateString,
-    closesOn: dateString,
+    opensAt: dateTimeString,
+    closesAt: dateTimeString,
     location: z.string().trim().min(2).max(120),
     weights: z.object({
       academic: z.number().int().min(0).max(100),
@@ -41,7 +42,7 @@ export const intakeInputSchema = z
   .superRefine((value, ctx) => {
     const fail = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
 
-    if (value.closesOn < value.opensOn) fail(["closesOn"], "Close date is before open date");
+    if (value.closesAt <= value.opensAt) fail(["closesAt"], "Close time must be after open time");
     const { academic, aptitude, physical, interview } = value.weights;
     if (academic + aptitude + physical + interview !== 100) fail(["weights"], "Weights must sum to 100");
     if (value.ageMin > value.ageMax) fail(["ageMax"], "Maximum age is below minimum age");

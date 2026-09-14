@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Branch, type Track } from "../generated/prisma/client";
 import { BCRYPT_ROUNDS } from "../lib/config";
+import { fromMalaysiaDateTime } from "../lib/clock";
 import { nextCode } from "../lib/codes";
 
 // Fake data only. Every demo account shares this password.
@@ -95,8 +96,8 @@ async function main(): Promise<void> {
           track: seed.track,
           title: seed.title,
           quota: seed.quota,
-          opensOn: new Date("2027-01-05"),
-          closesOn: new Date("2027-03-31"),
+          opensAt: fromMalaysiaDateTime("2027-01-05T00:00"),
+          closesAt: fromMalaysiaDateTime("2027-03-31T23:59", "end"),
           location: seed.location,
           status: "PUBLISHED",
           createdById: recruiters[seed.branch],

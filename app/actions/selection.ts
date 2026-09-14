@@ -4,7 +4,7 @@ import { z } from "zod";
 import { checkOfferResponse, freePlaces, type ApplicationFacts } from "@/lib/application-rules";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, assertBranchScope, requireApplicant, requireRecruiter } from "@/lib/auth/authz";
-import { addDays, dateOnlyToString, malaysiaToday, toDateOnly } from "@/lib/clock";
+import { addDays, dateOnlyToString, malaysiaNow, malaysiaToday, toDateOnly } from "@/lib/clock";
 import { OFFER_WINDOW_DAYS } from "@/lib/config";
 import { prisma } from "@/lib/db";
 import type { FinalizeBlocker } from "@/lib/pipeline";
@@ -70,7 +70,7 @@ export async function finalizeInterview(
         if (current.status !== "PUBLISHED") return { ok: false, error: "intake_not_published" };
 
         const today = malaysiaToday();
-        const evaluation = await evaluateFinalSelection(tx, intakeId, today);
+        const evaluation = await evaluateFinalSelection(tx, intakeId, malaysiaNow());
         if (!("decisions" in evaluation)) return { ok: false, error: "blocked", blockers: evaluation.blockers };
         if (evaluation.fingerprint !== fingerprint) return { ok: false, error: "preview_changed" };
 

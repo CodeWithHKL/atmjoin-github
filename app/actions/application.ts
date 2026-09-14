@@ -4,7 +4,7 @@ import { z } from "zod";
 import { canApplyUnderCap, canWithdraw, type ApplicationFacts } from "@/lib/application-rules";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, requireApplicant } from "@/lib/auth/authz";
-import { dateOnlyToString, malaysiaToday } from "@/lib/clock";
+import { dateOnlyToString, malaysiaNow, malaysiaToday, toMalaysiaDateTime } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
 import { getApplicationCap } from "@/lib/settings";
 import { prisma } from "@/lib/db";
@@ -38,9 +38,9 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
         const intake = await tx.intake.findUnique({ where: { id: parsedId.data } });
         if (!intake || intake.status === "DRAFT") return { ok: false, error: "not_found" };
 
-        const opensOn = dateOnlyToString(intake.opensOn);
-        const closesOn = dateOnlyToString(intake.closesOn);
-        if (!isIntakeOpen({ status: intake.status, opensOn, closesOn }, today)) {
+        const opensAt = toMalaysiaDateTime(intake.opensAt);
+        const closesAt = toMalaysiaDateTime(intake.closesAt);
+        if (!isIntakeOpen({ status: intake.status, opensAt, closesAt }, malaysiaNow())) {
           return { ok: false, error: "not_open" };
         }
 

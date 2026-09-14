@@ -1,6 +1,6 @@
 import type { EducationLevel, Gender, Stage } from "@/generated/prisma/enums";
 import { getCurrentUser } from "@/lib/auth/authz";
-import { dateOnlyToString, malaysiaToday } from "@/lib/clock";
+import { dateOnlyToString, malaysiaNow, toMalaysiaDateTime } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { intakeVisibility } from "@/lib/intake-rules";
 import type { PublicIntakeCard } from "@/lib/queries/intakes";
@@ -40,9 +40,9 @@ export async function getPublicIntakeDetail(code: string): Promise<IntakeDetail 
   });
   if (!row) return null;
 
-  const today = malaysiaToday();
-  const opensOn = dateOnlyToString(row.opensOn);
-  const closesOn = dateOnlyToString(row.closesOn);
+  const now = malaysiaNow();
+  const opensAt = toMalaysiaDateTime(row.opensAt);
+  const closesAt = toMalaysiaDateTime(row.closesAt);
   return {
     id: row.id,
     code: row.code,
@@ -50,10 +50,10 @@ export async function getPublicIntakeDetail(code: string): Promise<IntakeDetail 
     track: row.track,
     title: row.title,
     quota: row.quota,
-    opensOn,
-    closesOn,
+    opensAt,
+    closesAt,
     location: row.location,
-    visibility: intakeVisibility(opensOn, closesOn, today),
+    visibility: intakeVisibility(opensAt, closesAt, now),
     ageMin: row.ageMin,
     ageMax: row.ageMax,
     minEducation: row.minEducation,

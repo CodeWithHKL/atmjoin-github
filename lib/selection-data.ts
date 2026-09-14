@@ -1,5 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { dateOnlyToString } from "@/lib/clock";
+import { toMalaysiaDateTime } from "@/lib/clock";
 import { waitlistDepth } from "@/lib/config";
 import { checkFinalizeGate, type FinalizeBlocker } from "@/lib/pipeline";
 import {
@@ -21,13 +21,13 @@ export type SelectionEvaluation =
  * The preview and the confirming transaction both call this, so what the recruiter saw
  * is exactly what gets recomputed and compared.
  */
-export async function evaluateFinalSelection(client: Client, intakeId: string, today: string): Promise<SelectionEvaluation> {
+export async function evaluateFinalSelection(client: Client, intakeId: string, now: string): Promise<SelectionEvaluation> {
   const intake = await client.intake.findUniqueOrThrow({
     where: { id: intakeId },
     select: {
       track: true,
       quota: true,
-      closesOn: true,
+      closesAt: true,
       weightAcademic: true,
       weightAptitude: true,
       weightPhysical: true,
@@ -43,8 +43,8 @@ export async function evaluateFinalSelection(client: Client, intakeId: string, t
     stage: "INTERVIEW",
     stageFinalized: finalized("INTERVIEW"),
     previousStageFinalized: finalized("PHYSICAL"),
-    closesOn: dateOnlyToString(intake.closesOn),
-    today,
+    closesAt: toMalaysiaDateTime(intake.closesAt),
+    now,
     applicants: facts,
   });
   if (blockers.length > 0) return { blockers };

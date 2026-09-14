@@ -50,6 +50,9 @@ export const formatDate = (value: string): string => {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 };
 
+// "2026-10-10T09:30" -> "10 Oct 2026, 09:30" (24-hour, Malaysia time)
+export const formatDateTime = (value: string): string => `${formatDate(value.slice(0, 10))}, ${value.slice(11, 16)}`;
+
 // The branch's own content (name, emblem, colour) for a branch stored as an enum value
 export function branchContent(branch: Branch): (typeof BRANCHES)[number] {
   const found = BRANCHES.find((b) => b.slug === BRANCH_SLUG[branch]);
@@ -57,7 +60,7 @@ export function branchContent(branch: Branch): (typeof BRANCHES)[number] {
   return found;
 }
 
-export function toIntake(card: PublicIntakeCard, today: string, applied = false): Intake {
+export function toIntake(card: PublicIntakeCard, now: string, applied = false): Intake {
   const branch = BRANCHES.find((b) => b.slug === BRANCH_SLUG[card.branch]);
   if (!branch) throw new Error(`No branch content for ${card.branch}`);
   const track = TRACK_VIEW[card.track];
@@ -74,8 +77,8 @@ export function toIntake(card: PublicIntakeCard, today: string, applied = false)
     trackId: track.id,
     base,
     area: area.join(", "),
-    dates: `${formatDate(card.opensOn)} – ${formatDate(card.closesOn)}`,
-    timeLabel: messages.intakeTiming(intakeTiming(card.opensOn, card.closesOn, today)),
+    dates: `${formatDateTime(card.opensAt)} – ${formatDateTime(card.closesAt)}`,
+    timeLabel: messages.intakeTiming(intakeTiming(card.opensAt, card.closesAt, now)),
     status:
       card.visibility === "OPEN" ? "open" : card.visibility === "UPCOMING" ? "soon" : "closed",
     applied,

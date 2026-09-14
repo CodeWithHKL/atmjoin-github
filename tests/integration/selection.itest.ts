@@ -43,7 +43,7 @@ async function cohortAtInterview(count: number, quota: number, title = "Selectio
 
   signInAs(recruiter.id);
   const yesterday = addDays(malaysiaToday(), -1);
-  const closed = await updateIntake(created.intakeId, intakeInput({ title, quota, closesOn: yesterday }), {
+  const closed = await updateIntake(created.intakeId, intakeInput({ title, quota, closesAt: `${yesterday}T23:59` }), {
     acknowledgeOverlap: true,
   });
   if (!closed.ok) throw new Error("close failed");

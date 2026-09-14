@@ -44,7 +44,7 @@ location, criteria). Multiple intakes of the same branch and track may exist,
 including overlapping ones.
 
 Intake lifecycle: DRAFT -> PUBLISHED -> COMPLETED.
-- "Open" means PUBLISHED and today is within the open and close dates (inclusive).
+- "Open" means PUBLISHED and now is within the open and close date-times (inclusive).
 - Applicants see only PUBLISHED intakes that are open or opening soon; closed
   ones sit behind an archive filter.
 - COMPLETED is set by a recruiter, only after final selection has run. It stops
@@ -105,7 +105,7 @@ Interview scheduling: one date and venue per intake (no sessions or panels in v1
 - A recruiter FINALIZES a stage for the whole intake. Finalize is allowed only if:
   (1) the stage is not already finalized, (2) the previous stage is finalized,
   (3) every IN_PROGRESS applicant at that stage has a result that is not PENDING
-  and not FLAGGED, (4) for Verification only: the intake's close date has
+  and not FLAGGED, (4) for Verification only: the intake's close time has
   passed, so late applicants cannot arrive at a locked stage.
   Rejected and withdrawn applicants are excluded from these checks.
 - On finalize, in ONE transaction: PASSED applicants move to the next stage;
@@ -192,8 +192,8 @@ interview stage.
   any page. Build the backend and data layer first.
 
 ## Dates and time
-Malaysia time (Asia/Kuala_Lumpur). Intake open and close dates and offer
-deadlines are date-only. Totals, counts, days left and relative times are
+Malaysia time (Asia/Kuala_Lumpur). Intake open and close are date-times
+(minute precision; the close minute is inclusive). Offer deadlines are date-only. Totals, counts, days left and relative times are
 derived in lib/ with an injectable clock so output is testable.
 
 ## Out of scope (do not build; flag anything that drifts toward it)

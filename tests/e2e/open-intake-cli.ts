@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { prisma } from "@/lib/db";
-import { addDays, malaysiaToday, toDateOnly } from "@/lib/clock";
+import { addDays, fromMalaysiaDateTime, malaysiaToday } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
 
 const STAGES = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"] as const;
@@ -24,8 +24,8 @@ export async function createOpenIntake(): Promise<{ id: string; code: string; ti
         track: "ENLISTMENT",
         title,
         quota: 5,
-        opensOn: toDateOnly(addDays(today, -1)),
-        closesOn: toDateOnly(addDays(today, 30)),
+        opensAt: fromMalaysiaDateTime(`${addDays(today, -1)}T00:00`),
+        closesAt: fromMalaysiaDateTime(`${addDays(today, 30)}T23:59`, "end"),
         location: "Port Dickson, Negeri Sembilan",
         status: "PUBLISHED",
         createdById: recruiter.id,
@@ -58,12 +58,15 @@ export async function retireIntake(id: string): Promise<void> {
   await prisma.intake.update({ where: { id }, data: { status: "COMPLETED" } });
 }
 
-// Moves both dates into the past, so the Verification stage can be finalized after applicants have applied
+// Moves both times into the past, so the Verification stage can be finalized after applicants have applied
 export async function closeIntake(id: string): Promise<void> {
   const today = malaysiaToday();
   await prisma.intake.update({
     where: { id },
-    data: { opensOn: toDateOnly(addDays(today, -10)), closesOn: toDateOnly(addDays(today, -1)) },
+    data: {
+      opensAt: fromMalaysiaDateTime(`${addDays(today, -10)}T00:00`),
+      closesAt: fromMalaysiaDateTime(`${addDays(today, -1)}T23:59`, "end"),
+    },
   });
 }
 

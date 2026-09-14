@@ -3,7 +3,7 @@
 import type { Stage, StageResult } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, assertBranchScope, requireRecruiter, type RecruiterUser } from "@/lib/auth/authz";
-import { dateOnlyToString, malaysiaToday, toDateOnly } from "@/lib/clock";
+import { dateOnlyToString, malaysiaNow, malaysiaToday, toDateOnly, toMalaysiaDateTime } from "@/lib/clock";
 import { nextCodes } from "@/lib/codes";
 import { prisma } from "@/lib/db";
 import {
@@ -213,7 +213,7 @@ export async function finalizeStage(input: unknown): Promise<StageActionResult<{
 
         const intake = await tx.intake.findUniqueOrThrow({
           where: { id: intakeId },
-          select: { status: true, closesOn: true, branch: true },
+          select: { status: true, closesAt: true, branch: true },
         });
         if (intake.status !== "PUBLISHED") return { ok: false, error: "intake_not_published" };
 
@@ -233,8 +233,8 @@ export async function finalizeStage(input: unknown): Promise<StageActionResult<{
           stage,
           stageFinalized: stageRow.finalizedAt !== null,
           previousStageFinalized: previousRow ? previousRow.finalizedAt !== null : null,
-          closesOn: dateOnlyToString(intake.closesOn),
-          today: malaysiaToday(),
+          closesAt: toMalaysiaDateTime(intake.closesAt),
+          now: malaysiaNow(),
           applicants: facts,
         });
         if (blockers.length > 0) return { ok: false, error: "blocked", blockers };

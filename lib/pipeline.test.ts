@@ -22,8 +22,8 @@ const gateInput = (overrides: Partial<FinalizeGateInput> = {}): FinalizeGateInpu
   stage: "VERIFICATION",
   stageFinalized: false,
   previousStageFinalized: null,
-  closesOn: "2027-03-31",
-  today: "2027-04-01",
+  closesAt: "2027-03-31T17:00",
+  now: "2027-03-31T17:01",
   applicants: [applicant("a"), applicant("b", { outcome: "FAILED" })],
   ...overrides,
 });
@@ -42,15 +42,15 @@ describe("checkFinalizeGate", () => {
     expect(checkFinalizeGate(gateInput())).toEqual([]);
   });
 
-  it("blocks Verification until the day after the close date", () => {
-    expect(checkFinalizeGate(gateInput({ today: "2027-03-31" }))).toEqual([{ code: "INTAKE_STILL_OPEN" }]);
+  it("blocks Verification until the close time has passed", () => {
+    expect(checkFinalizeGate(gateInput({ now: "2027-03-31T17:00" }))).toEqual([{ code: "INTAKE_STILL_OPEN" }]);
   });
 
   it("does not apply the close-date rule to later stages", () => {
     const input = gateInput({
       stage: "APTITUDE",
       previousStageFinalized: true,
-      today: "2027-03-01",
+      now: "2027-03-01T09:00",
       applicants: [applicant("a", { currentStage: "APTITUDE" })],
     });
     expect(checkFinalizeGate(input)).toEqual([]);
@@ -87,7 +87,7 @@ describe("checkFinalizeGate", () => {
 
   it("reports every blocker at once", () => {
     const blockers = checkFinalizeGate(
-      gateInput({ stageFinalized: true, today: "2027-03-01", applicants: [applicant("a", { outcome: "PENDING" })] }),
+      gateInput({ stageFinalized: true, now: "2027-03-01T09:00", applicants: [applicant("a", { outcome: "PENDING" })] }),
     );
     expect(blockers.map((blocker) => blocker.code)).toEqual(["ALREADY_FINALIZED", "INTAKE_STILL_OPEN", "PENDING_RESULTS"]);
   });

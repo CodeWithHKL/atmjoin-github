@@ -46,9 +46,9 @@ export interface FinalizeGateInput {
   stageFinalized: boolean;
   /** Null for the first stage. */
   previousStageFinalized: boolean | null;
-  /** YYYY-MM-DD, inclusive: the intake is still open on this day. */
-  closesOn: string;
-  today: string;
+  /** Malaysia YYYY-MM-DDTHH:mm, inclusive: the intake still accepts applications at this minute. */
+  closesAt: string;
+  now: string;
   applicants: readonly StageApplicantFacts[];
 }
 
@@ -57,7 +57,7 @@ export function checkFinalizeGate(input: FinalizeGateInput): FinalizeBlocker[] {
 
   if (input.stageFinalized) blockers.push({ code: "ALREADY_FINALIZED" });
   if (input.previousStageFinalized === false) blockers.push({ code: "PREVIOUS_STAGE_NOT_FINALIZED" });
-  if (input.stage === "VERIFICATION" && input.today <= input.closesOn) blockers.push({ code: "INTAKE_STILL_OPEN" });
+  if (input.stage === "VERIFICATION" && input.now <= input.closesAt) blockers.push({ code: "INTAKE_STILL_OPEN" });
 
   const atStage = applicantsAtStage(input.applicants, input.stage);
   const pending = atStage.filter((applicant) => applicant.outcome === "PENDING").length;

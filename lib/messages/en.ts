@@ -257,7 +257,7 @@ export const messages = {
     applyButton: "Apply now",
     applying: "Applying...",
     applyClosed: "This intake is closed. You can no longer apply.",
-    applyUpcoming: (date: string) => `Applications open on ${date}.`,
+    applyUpcoming: (dateTime: string) => `Applications open on ${dateTime} (Malaysia time).`,
     applyVisitor: "Create an account or log in to apply.",
     applyStaff: "Applying is only for applicant accounts.",
     applyDone: "You have applied to this intake.",

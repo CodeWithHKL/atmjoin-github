@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Plus } from "lucide-react";
-import { formatDate } from "@/components/careers/intakes";
+import { formatDateTime } from "@/components/careers/intakes";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { ResultCount } from "@/components/portal/ResultCount";
@@ -145,8 +145,8 @@ async function IntakeList({ filters, page }: { filters: Filters; page: string | 
                     {intake.title}
                   </Link>
                   <p className="mt-1 text-sm text-(--muted)">
-                    {intake.code} · {text.track[intake.track]} · {formatDate(intake.opensOn)} to{" "}
-                    {formatDate(intake.closesOn)} · {list.places(intake.quota)} ·{" "}
+                    {intake.code} · {text.track[intake.track]} · {formatDateTime(intake.opensAt)} to{" "}
+                    {formatDateTime(intake.closesAt)} · {list.places(intake.quota)} ·{" "}
                     {list.applications(intake.applicationCount)}
                   </p>
                 </div>

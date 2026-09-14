@@ -10,25 +10,28 @@ import {
 } from "@/lib/intake-rules";
 
 describe("intakeVisibility", () => {
-  it("treats both boundary days as open", () => {
-    expect(intakeVisibility("2027-01-05", "2027-03-31", "2027-01-05")).toBe("OPEN");
-    expect(intakeVisibility("2027-01-05", "2027-03-31", "2027-03-31")).toBe("OPEN");
-    expect(intakeVisibility("2027-01-05", "2027-03-31", "2027-01-04")).toBe("UPCOMING");
-    expect(intakeVisibility("2027-01-05", "2027-03-31", "2027-04-01")).toBe("CLOSED");
+  it("treats both boundary minutes as open", () => {
+    const opens = "2027-01-05T09:00";
+    const closes = "2027-03-31T17:00";
+    expect(intakeVisibility(opens, closes, "2027-01-05T09:00")).toBe("OPEN");
+    expect(intakeVisibility(opens, closes, "2027-03-31T17:00")).toBe("OPEN");
+    expect(intakeVisibility(opens, closes, "2027-01-05T08:59")).toBe("UPCOMING");
+    expect(intakeVisibility(opens, closes, "2027-03-31T17:01")).toBe("CLOSED");
   });
   it("is open only when published", () => {
-    const dates = { opensOn: "2027-01-05", closesOn: "2027-03-31" };
-    expect(isIntakeOpen({ status: "DRAFT", ...dates }, "2027-02-01")).toBe(false);
-    expect(isIntakeOpen({ status: "PUBLISHED", ...dates }, "2027-02-01")).toBe(true);
-    expect(isIntakeOpen({ status: "COMPLETED", ...dates }, "2027-02-01")).toBe(false);
+    const times = { opensAt: "2027-01-05T00:00", closesAt: "2027-03-31T23:59" };
+    const now = "2027-02-01T10:00";
+    expect(isIntakeOpen({ status: "DRAFT", ...times }, now)).toBe(false);
+    expect(isIntakeOpen({ status: "PUBLISHED", ...times }, now)).toBe(true);
+    expect(isIntakeOpen({ status: "COMPLETED", ...times }, now)).toBe(false);
   });
 });
 
 describe("dateRangesOverlap", () => {
   it("includes touching ranges", () => {
-    const a = { opensOn: "2027-01-01", closesOn: "2027-01-31" };
-    expect(dateRangesOverlap(a, { opensOn: "2027-01-31", closesOn: "2027-02-28" })).toBe(true);
-    expect(dateRangesOverlap(a, { opensOn: "2027-02-01", closesOn: "2027-02-28" })).toBe(false);
+    const a = { opensAt: "2027-01-01T00:00", closesAt: "2027-01-31T12:00" };
+    expect(dateRangesOverlap(a, { opensAt: "2027-01-31T12:00", closesAt: "2027-02-28T23:59" })).toBe(true);
+    expect(dateRangesOverlap(a, { opensAt: "2027-01-31T12:01", closesAt: "2027-02-28T23:59" })).toBe(false);
   });
 });
 
@@ -37,17 +40,20 @@ describe("checkIntakeEdit", () => {
     status: "PUBLISHED",
     applicationCount: 0,
     verificationFinalized: false,
-    opensOn: "2027-01-05",
-    closesOn: "2027-03-31",
+    opensAt: "2027-01-05T00:00",
+    closesAt: "2027-03-31T23:59",
   };
-  const dates = { opensOn: "2027-01-05", closesOn: "2027-03-31" };
+  const dates = { opensAt: "2027-01-05T00:00", closesAt: "2027-03-31T23:59" };
 
   it("allows everything before any application exists", () => {
-    expect(checkIntakeEdit(state, ["track", "weights", "opensOn"], dates)).toBeNull();
+    expect(checkIntakeEdit(state, ["track", "weights", "opensAt"], dates)).toBeNull();
   });
-  it("rejects edits to completed intakes and inverted dates", () => {
+  it("rejects edits to completed intakes and inverted or equal times", () => {
     expect(checkIntakeEdit({ ...state, status: "COMPLETED" }, ["title"], dates)).toBe("COMPLETED");
-    expect(checkIntakeEdit(state, ["closesOn"], { opensOn: "2027-02-01", closesOn: "2027-01-01" })).toBe(
+    expect(checkIntakeEdit(state, ["closesAt"], { opensAt: "2027-02-01T00:00", closesAt: "2027-01-01T00:00" })).toBe(
+      "CLOSE_BEFORE_OPEN",
+    );
+    expect(checkIntakeEdit(state, ["closesAt"], { opensAt: "2027-02-01T09:00", closesAt: "2027-02-01T09:00" })).toBe(
       "CLOSE_BEFORE_OPEN",
     );
   });
@@ -56,16 +62,20 @@ describe("checkIntakeEdit", () => {
     expect(checkIntakeEdit(withApplications, ["track"], dates)).toBe("CRITERIA_LOCKED");
     expect(checkIntakeEdit(withApplications, ["benchmarks"], dates)).toBe("CRITERIA_LOCKED");
     expect(checkIntakeEdit(withApplications, ["title", "quota", "location"], dates)).toBeNull();
-    expect(checkIntakeEdit(withApplications, ["opensOn"], dates)).toBe("OPEN_DATE_LOCKED");
+    expect(checkIntakeEdit(withApplications, ["opensAt"], dates)).toBe("OPEN_DATE_LOCKED");
   });
-  it("lets the close date move, but not later once Verification is finalized", () => {
+  it("lets the close time move, but not later once Verification is finalized", () => {
     const withApplications = { ...state, applicationCount: 3 };
-    const later = { opensOn: "2027-01-05", closesOn: "2027-04-30" };
-    const earlier = { opensOn: "2027-01-05", closesOn: "2027-03-01" };
-    expect(checkIntakeEdit(withApplications, ["closesOn"], later)).toBeNull();
+    const later = { opensAt: "2027-01-05T00:00", closesAt: "2027-04-30T23:59" };
+    const earlier = { opensAt: "2027-01-05T00:00", closesAt: "2027-03-01T23:59" };
+    expect(checkIntakeEdit(withApplications, ["closesAt"], later)).toBeNull();
     const finalized = { ...withApplications, verificationFinalized: true };
-    expect(checkIntakeEdit(finalized, ["closesOn"], later)).toBe("CLOSE_EXTENSION_LOCKED");
-    expect(checkIntakeEdit(finalized, ["closesOn"], earlier)).toBeNull();
+    expect(checkIntakeEdit(finalized, ["closesAt"], later)).toBe("CLOSE_EXTENSION_LOCKED");
+    expect(checkIntakeEdit(finalized, ["closesAt"], earlier)).toBeNull();
+    // Even a few hours later counts as an extension.
+    const stateAt17 = { ...finalized, closesAt: "2027-03-31T17:00" };
+    const hoursLater = { opensAt: "2027-01-05T00:00", closesAt: "2027-03-31T23:59" };
+    expect(checkIntakeEdit(stateAt17, ["closesAt"], hoursLater)).toBe("CLOSE_EXTENSION_LOCKED");
   });
 });
 

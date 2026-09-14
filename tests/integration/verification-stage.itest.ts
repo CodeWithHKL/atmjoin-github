@@ -44,7 +44,7 @@ async function openCohort(count: number, branch: "ARMY" | "NAVY" = "ARMY"): Prom
 }
 
 async function closeIntake(intakeId: string): Promise<void> {
-  const result = await updateIntake(intakeId, intakeInput({ closesOn: yesterday() }));
+  const result = await updateIntake(intakeId, intakeInput({ closesAt: `${yesterday()}T23:59` }));
   if (!result.ok) throw new Error(`close failed: ${JSON.stringify(result)}`);
 }
 
@@ -141,7 +141,7 @@ describe("Verification stage end to end", () => {
       await setStageSchedule({ intakeId, stage: "VERIFICATION", scheduledOn: "2027-05-01", scheduledTime: null, venue: null }),
     ).toEqual({ ok: false, error: "stage_finalized" });
     // The close date can no longer be extended, and criteria stay frozen.
-    expect(await updateIntake(intakeId, intakeInput({ closesOn: "2099-12-31" }))).toEqual({
+    expect(await updateIntake(intakeId, intakeInput({ closesAt: "2099-12-31T23:59" }))).toEqual({
       ok: false,
       error: "edit_blocked",
       reason: "CLOSE_EXTENSION_LOCKED",

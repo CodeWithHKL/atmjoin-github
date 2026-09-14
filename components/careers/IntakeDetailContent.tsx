@@ -8,7 +8,7 @@ import { ApplyPanel } from "@/components/careers/ApplyPanel";
 import { IntakeCriteria } from "@/components/careers/IntakeCriteria";
 import { IntakeSchedule } from "@/components/careers/IntakeSchedule";
 import { FindYourFit } from "@/components/site/FindYourFit";
-import { malaysiaToday } from "@/lib/clock";
+import { malaysiaNow } from "@/lib/clock";
 import { messages } from "@/lib/messages/en";
 import { getApplyPanelState, getPublicIntakeDetail } from "@/lib/queries/intake-detail";
 
@@ -21,7 +21,7 @@ export async function IntakeDetailContent({ params }: { params: Promise<{ code: 
   const detail = await getPublicIntakeDetail(code);
   if (!detail) notFound();
 
-  const card = toIntake(detail, malaysiaToday());
+  const card = toIntake(detail, malaysiaNow());
   const applyState = await getApplyPanelState(detail.id);
 
   return (
@@ -97,7 +97,7 @@ export async function IntakeDetailContent({ params }: { params: Promise<{ code: 
             <ApplyPanel
               intakeId={detail.id}
               visibility={detail.visibility}
-              opensOn={detail.opensOn}
+              opensAt={detail.opensAt}
               state={applyState}
             />
           </aside>

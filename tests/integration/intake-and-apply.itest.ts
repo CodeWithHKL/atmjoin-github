@@ -99,7 +99,7 @@ describe("intake lifecycle", () => {
       reason: "CRITERIA_LOCKED",
     });
     expect(
-      await updateIntake(created.intakeId, intakeInput({ title: "Frozen drive", closesOn: "2099-06-30", quota: 50 })),
+      await updateIntake(created.intakeId, intakeInput({ title: "Frozen drive", closesAt: "2099-06-30T23:59", quota: 50 })),
     ).toEqual({ ok: true });
     expect(await deleteDraftIntake(created.intakeId)).toEqual({ ok: false, error: "wrong_status" });
   });
@@ -120,7 +120,7 @@ describe("public listing", () => {
   it("shows only published intakes, with closed ones behind the archive filter", async () => {
     const recruiter = await createRecruiter("ARMY");
     await publishedIntake(recruiter.id, "Open drive");
-    await publishedIntake(recruiter.id, "Closed drive", { opensOn: "2000-01-01", closesOn: "2000-02-01", track: "SPECIALIST" });
+    await publishedIntake(recruiter.id, "Closed drive", { opensAt: "2000-01-01T00:00", closesAt: "2000-02-01T23:59", track: "SPECIALIST" });
     signInAs(recruiter.id);
     await createIntake(intakeInput({ title: "Hidden draft", track: "ENLISTMENT", minEducation: "SPM", minCgpa: null }));
 
@@ -132,9 +132,9 @@ describe("public listing", () => {
 
   it("filters by status, orders by closing date and pages with a custom size", async () => {
     const recruiter = await createRecruiter("ARMY");
-    await publishedIntake(recruiter.id, "Closes late", { closesOn: "2099-12-31" });
-    await publishedIntake(recruiter.id, "Closes early", { closesOn: "2099-06-30", track: "SPECIALIST" });
-    await publishedIntake(recruiter.id, "Opens later", { opensOn: "2098-01-01", closesOn: "2098-02-01", track: "ENLISTMENT", minEducation: "SPM", minCgpa: null });
+    await publishedIntake(recruiter.id, "Closes late", { closesAt: "2099-12-31T23:59" });
+    await publishedIntake(recruiter.id, "Closes early", { closesAt: "2099-06-30T23:59", track: "SPECIALIST" });
+    await publishedIntake(recruiter.id, "Opens later", { opensAt: "2098-01-01T00:00", closesAt: "2098-02-01T23:59", track: "ENLISTMENT", minEducation: "SPM", minCgpa: null });
 
     const titles = async (filters: object) => (await listPublicIntakes(filters)).items.map((item) => item.title);
     expect(await titles({})).toEqual(["Opens later", "Closes early", "Closes late"]);
@@ -314,8 +314,8 @@ describe("applying", () => {
     if (!first.ok) throw new Error("first apply failed");
     expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
 
-    // The close date passes (set directly: an applied-to intake's dates are edited through the recruiter screens)
-    await prisma.intake.update({ where: { id: intake.intakeId }, data: { closesOn: new Date("2000-01-01") } });
+    // The close time passes (set directly: an applied-to intake's dates are edited through the recruiter screens)
+    await prisma.intake.update({ where: { id: intake.intakeId }, data: { closesAt: new Date("2000-01-01T00:00:00Z") } });
     expect(await applyToIntake(intake.intakeId)).toMatchObject({ ok: false, error: "not_open" });
   });
 
@@ -368,10 +368,10 @@ describe("applying", () => {
 
   it("refuses closed, upcoming and draft intakes", async () => {
     const recruiter = await createRecruiter("ARMY");
-    const closed = await publishedIntake(recruiter.id, "Closed", { opensOn: "2000-01-01", closesOn: "2000-02-01" });
+    const closed = await publishedIntake(recruiter.id, "Closed", { opensAt: "2000-01-01T00:00", closesAt: "2000-02-01T23:59" });
     const upcoming = await publishedIntake(recruiter.id, "Upcoming", {
-      opensOn: "2098-01-01",
-      closesOn: "2098-02-01",
+      opensAt: "2098-01-01T00:00",
+      closesAt: "2098-02-01T23:59",
       track: "SPECIALIST",
     });
     signInAs(recruiter.id);

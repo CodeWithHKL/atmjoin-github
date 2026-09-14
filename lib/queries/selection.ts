@@ -3,7 +3,7 @@ import { ApplicationStatus } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { effectiveOffer, freePlaces, type ApplicationFacts } from "@/lib/application-rules";
 import { requireRecruiter } from "@/lib/auth/authz";
-import { dateOnlyToString, malaysiaToday } from "@/lib/clock";
+import { dateOnlyToString, malaysiaNow, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 import type { FinalizeBlocker } from "@/lib/pipeline";
@@ -42,7 +42,7 @@ export async function previewFinalSelection(intakeId: string, rawFilters: unknow
   const intake = await prisma.intake.findFirst({ where: { id: intakeId, branch: recruiter.branch }, select: { id: true } });
   if (!intake) return null;
 
-  const evaluation = await evaluateFinalSelection(prisma, intake.id, malaysiaToday());
+  const evaluation = await evaluateFinalSelection(prisma, intake.id, malaysiaNow());
   if (!("decisions" in evaluation)) return { ok: false, blockers: evaluation.blockers };
 
   const counts: Record<SelectionDecision, number> = { SELECTED: 0, WAITLISTED: 0, REJECTED: 0 };

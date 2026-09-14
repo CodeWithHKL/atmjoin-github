@@ -7,7 +7,7 @@ import type { IntakeQuery } from "@/components/careers/IntakeFilters";
 import { BRANCH_FROM_SLUG, TRACK_FROM_ID, toIntake } from "@/components/careers/intakes";
 import { BRANCHES } from "@/components/branches/data";
 import { TRACKS } from "@/components/careers/tracks";
-import { malaysiaToday } from "@/lib/clock";
+import { malaysiaNow } from "@/lib/clock";
 import { listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 
@@ -55,10 +55,10 @@ export async function IntakeResults({ searchParams }: { searchParams: Promise<Pa
   if (result.page > result.pageCount) {
     result = await listPublicIntakes({ ...filters, page: result.pageCount }, PAGE_SIZE);
   }
-  const today = malaysiaToday();
+  const now = malaysiaNow();
   const { total, page, pageCount: pages } = result;
   const applied = await listAppliedIntakeIds(result.items.map((card) => card.id));
-  const visible = result.items.map((card) => toIntake(card, today, applied.has(card.id)));
+  const visible = result.items.map((card) => toIntake(card, now, applied.has(card.id)));
 
   return (
     <section className="px-6 py-12 sm:px-8 lg:px-12 lg:py-16">

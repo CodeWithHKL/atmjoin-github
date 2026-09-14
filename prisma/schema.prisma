@@ -144,9 +144,9 @@ model Intake {
   track       Track
   title       String
   quota       Int
-  // Date-only, Malaysia calendar dates, inclusive.
-  opensOn     DateTime     @db.Date
-  closesOn    DateTime     @db.Date
+  // Instants. Entered and shown as Malaysia wall-clock time; closesAt is the end of its minute.
+  opensAt     DateTime     @db.Timestamptz
+  closesAt    DateTime     @db.Timestamptz
   location    String
   status      IntakeStatus @default(DRAFT)
   completedAt DateTime?

@@ -168,7 +168,7 @@ describe("deleting and the verification lock", () => {
     const current = await prisma.document.findFirstOrThrow({ where: { kind: "IC_COPY" } });
 
     signInAs(recruiter.id);
-    await updateIntake(intakeId, intakeInput({ closesOn: addDays(malaysiaToday(), -1) }));
+    await updateIntake(intakeId, intakeInput({ closesAt: `${addDays(malaysiaToday(), -1)}T23:59` }));
     await enterStageResult({ applicationId, stage: "VERIFICATION", outcome: "PASSED" });
     expect(await finalizeStage({ intakeId, stage: "VERIFICATION" })).toMatchObject({ ok: true });
 
