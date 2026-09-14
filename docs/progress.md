@@ -1,11 +1,16 @@
 # Progress
 
-Last updated: 2026-10-25 (session 2)
+Last updated: 2026-10-26 (end of session 2)
 
 ## Current phase
 Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Only find-your-fit (linked from the menu, no page) is missing.
 
+## Small changes after the 7g report (all committed)
+Re-applying after a withdrawal while the intake is open (partial unique index); recruiter navbar button in the branch colour; breadcrumbs on the intake detail page and the recruiter pages; "Applied" label on intake cards; coloured application statuses and branch colour plus track label on application cards; coloured intake statuses and a filled selected status filter on /recruiter/intakes; "Showing 1 to 20 of 45" count on the recruiter intake list (`ResultCount`, not yet on other lists); alert, toast and confirmation components from the owner's `alerts/` folder (see the Feedback components section); `await connection()` in components that read the session, which cleared Next's crypto prerender warning.
+
 ## Resume here (next session)
+0. Dev loop: `npm run dev` (or `npx next dev -p 3000`); do not run `next build` while it is running, or restart it afterwards (it serves stale CSS otherwise). E2E against a running server: `E2E_PORT=3000 DEMO_PASSWORD=Demo-Passw0rd! npx playwright test` (33 tests). The dev database holds leftover `E2E ...` intakes and accounts from the tests; the owner declined a cleanup and a separate test database for now. The seeded intakes were moved to open today for the owner's trials (the seed file still says 5 January 2027).
+
 1. Owner review of the screens built without references (see the 7b to 7g reports below); collect changes.
 2. Ask the owner for the find-your-fit reference, or agree to design it.
 3. Open questions that still need the owner: do recruiters need to see an applicant's IC number (audited reveal or masked)? Should super admins be able to open documents (audited reveal)? May applicants change date of birth, gender or education after applying? Confirm the PROPOSED assumptions in `docs/decisions.md`.
