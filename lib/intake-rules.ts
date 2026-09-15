@@ -77,6 +77,40 @@ export function checkIntakeEdit(
   return null;
 }
 
+export type LockReason = "COMPLETED" | "APPLICATIONS";
+
+export interface IntakeFieldLocks {
+  /** Why track, criteria, weights and benchmarks are frozen, or null when they can change. */
+  criteria: LockReason | null;
+  /** Why the open time is frozen, or null. */
+  opensAt: LockReason | null;
+  /** Every other field is frozen too (completed intake). */
+  all: boolean;
+  /** The close time still moves, but only earlier. */
+  closeCanOnlyShorten: boolean;
+}
+
+/** What the edit form should show as locked. Mirrors checkIntakeEdit, which stays the server's authority. */
+export function intakeFieldLocks(
+  state: Pick<IntakeEditState, "status" | "applicationCount" | "verificationFinalized">,
+): IntakeFieldLocks {
+  const completed = state.status === "COMPLETED";
+  const reason: LockReason | null = completed ? "COMPLETED" : state.applicationCount > 0 ? "APPLICATIONS" : null;
+  return {
+    criteria: reason,
+    opensAt: reason,
+    all: completed,
+    closeCanOnlyShorten: !completed && state.applicationCount > 0 && state.verificationFinalized,
+  };
+}
+
+export const NO_FIELD_LOCKS: IntakeFieldLocks = {
+  criteria: null,
+  opensAt: null,
+  all: false,
+  closeCanOnlyShorten: false,
+};
+
 /** Only an intake with no applications may be deleted, and only while still a draft. */
 export function canDeleteIntake(state: { status: IntakeStatus; applicationCount: number }): boolean {
   return state.status === "DRAFT" && state.applicationCount === 0;

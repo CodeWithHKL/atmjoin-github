@@ -4,6 +4,7 @@ import {
   canDeleteIntake,
   checkIntakeEdit,
   dateRangesOverlap,
+  intakeFieldLocks,
   intakeVisibility,
   isIntakeOpen,
   type IntakeEditState,
@@ -89,5 +90,37 @@ describe("lifecycle guards", () => {
     expect(canCompleteIntake({ status: "PUBLISHED", interviewFinalized: false })).toBe(false);
     expect(canCompleteIntake({ status: "PUBLISHED", interviewFinalized: true })).toBe(true);
     expect(canCompleteIntake({ status: "DRAFT", interviewFinalized: true })).toBe(false);
+  });
+});
+
+describe("intakeFieldLocks", () => {
+  const base = { status: "PUBLISHED", applicationCount: 0, verificationFinalized: false } as const;
+
+  it("locks nothing before any application exists", () => {
+    expect(intakeFieldLocks(base)).toEqual({
+      criteria: null,
+      opensAt: null,
+      all: false,
+      closeCanOnlyShorten: false,
+    });
+  });
+  it("locks criteria and the open time once applications exist", () => {
+    expect(intakeFieldLocks({ ...base, applicationCount: 2 })).toEqual({
+      criteria: "APPLICATIONS",
+      opensAt: "APPLICATIONS",
+      all: false,
+      closeCanOnlyShorten: false,
+    });
+  });
+  it("lets the close time only shorten after Verification is finalized", () => {
+    const locks = intakeFieldLocks({ ...base, applicationCount: 2, verificationFinalized: true });
+    expect(locks.closeCanOnlyShorten).toBe(true);
+  });
+  it("locks everything on a completed intake", () => {
+    const locks = intakeFieldLocks({ status: "COMPLETED", applicationCount: 2, verificationFinalized: true });
+    expect(locks).toEqual({ criteria: "COMPLETED", opensAt: "COMPLETED", all: true, closeCanOnlyShorten: false });
+  });
+  it("does not lock criteria on a draft with no applications", () => {
+    expect(intakeFieldLocks({ ...base, status: "DRAFT" }).criteria).toBeNull();
   });
 });

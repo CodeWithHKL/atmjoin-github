@@ -1,21 +1,23 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 export const fieldClass =
-  "mt-1.5 w-full border border-(--line) bg-(--bg) px-3 py-3 text-base text-(--fg) placeholder:text-(--muted) aria-[invalid=true]:border-(--danger)";
+  "mt-1.5 w-full border border-(--line) bg-(--bg) px-3 py-3 text-base text-(--fg) placeholder:text-(--muted) aria-[invalid=true]:border-(--danger) disabled:cursor-not-allowed disabled:text-(--muted)";
 
 export function TextField({
   label,
+  labelAddon,
   hint,
   error,
   id,
   ...input
-}: { label: string; hint?: string; error?: string } & ComponentProps<"input">) {
+}: { label: string; labelAddon?: ReactNode; hint?: string; error?: string } & ComponentProps<"input">) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-semibold">
         {label}
+        {labelAddon}
       </label>
       <input
         id={id}

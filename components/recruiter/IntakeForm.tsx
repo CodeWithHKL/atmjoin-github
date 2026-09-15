@@ -11,7 +11,9 @@ import {
 import { TextField, fieldClass } from "@/components/auth/TextField";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { Alert } from "@/components/feedback/Alert";
+import { LockedBadge } from "./LockedBadge";
 import type { EducationLevel, Track } from "@/generated/prisma/enums";
+import type { IntakeFieldLocks, LockReason } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
 import { defaultMaxAge, trackEducationRule } from "@/lib/track-rules";
 import { intakeInputSchema } from "@/lib/validation/intake";
@@ -79,16 +81,19 @@ function fieldFor(path: readonly PropertyKey[]): keyof FormValues | "weights" | 
 function Section({
   title,
   intro,
+  lockBadge,
   children,
 }: {
   title: string;
   intro?: string;
+  lockBadge?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <fieldset className="border-t border-(--line) pt-6">
       <legend className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
         {title}
+        {lockBadge}
       </legend>
       {intro && <p className="mt-1 max-w-2xl text-sm text-(--muted)">{intro}</p>}
       <div className="mt-4 grid gap-5 sm:grid-cols-2">{children}</div>
@@ -100,14 +105,12 @@ export function IntakeForm({
   mode,
   intakeId,
   initial,
-  criteriaLocked,
-  openDateLocked,
+  locks,
 }: {
   mode: "create" | "edit";
   intakeId?: string;
   initial: FormValues;
-  criteriaLocked: boolean;
-  openDateLocked: boolean;
+  locks: IntakeFieldLocks;
 }) {
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(initial);
@@ -120,6 +123,13 @@ export function IntakeForm({
     setValues((current) => ({ ...current, [key]: value }));
 
   const rule = trackEducationRule(values.track);
+
+  const criteriaLocked = locks.criteria !== null;
+  const lockBadge = (reason: LockReason | null) =>
+    reason ? <LockedBadge reason={text.lockReason[reason]} /> : null;
+  const criteriaBadge = lockBadge(locks.criteria);
+  // Fields that are normally editable are only locked when the whole intake is completed
+  const completedBadge = lockBadge(locks.all ? "COMPLETED" : null);
 
   const changeTrack = (next: Track) => {
     const nextRule = trackEducationRule(next);
@@ -210,6 +220,7 @@ export function IntakeForm({
           <TextField
             id="title"
             label={text.title}
+            labelAddon={completedBadge}
             hint={text.titleHint}
             value={values.title}
             onChange={(event) => set("title", event.target.value)}
@@ -219,6 +230,7 @@ export function IntakeForm({
         <div>
           <label htmlFor="track" className="block text-sm font-semibold">
             {text.track}
+            {criteriaBadge}
           </label>
           <select
             id="track"
@@ -239,6 +251,7 @@ export function IntakeForm({
           type="number"
           min="1"
           label={text.quota}
+          labelAddon={completedBadge}
           value={values.quota}
           onChange={(event) => set("quota", event.target.value)}
           error={error("quota")}
@@ -247,6 +260,7 @@ export function IntakeForm({
           <TextField
             id="location"
             label={text.location}
+            labelAddon={completedBadge}
             value={values.location}
             onChange={(event) => set("location", event.target.value)}
             error={error("location")}
@@ -259,22 +273,25 @@ export function IntakeForm({
           id="opensAt"
           type="datetime-local"
           label={text.opensAt}
+          labelAddon={lockBadge(locks.opensAt)}
           value={values.opensAt}
           onChange={(event) => set("opensAt", event.target.value)}
-          disabled={openDateLocked}
+          disabled={locks.opensAt !== null}
           error={error("opensAt")}
         />
         <TextField
           id="closesAt"
           type="datetime-local"
           label={text.closesAt}
+          labelAddon={completedBadge}
+          hint={locks.closeCanOnlyShorten ? text.closeShortenOnly : undefined}
           value={values.closesAt}
           onChange={(event) => set("closesAt", event.target.value)}
           error={error("closesAt")}
         />
       </Section>
 
-      <Section title={text.sectionCriteria} intro={text.sectionCriteriaIntro}>
+      <Section title={text.sectionCriteria} intro={text.sectionCriteriaIntro} lockBadge={criteriaBadge}>
         <TextField
           id="ageMin"
           type="number"
@@ -282,6 +299,7 @@ export function IntakeForm({
           value={values.ageMin}
           onChange={(event) => set("ageMin", event.target.value)}
           disabled={criteriaLocked}
+          labelAddon={criteriaBadge}
           error={error("ageMin")}
         />
         <TextField
@@ -292,11 +310,13 @@ export function IntakeForm({
           value={values.ageMax}
           onChange={(event) => set("ageMax", event.target.value)}
           disabled={criteriaLocked}
+          labelAddon={criteriaBadge}
           error={error("ageMax")}
         />
         <div>
           <label htmlFor="minEducation" className="block text-sm font-semibold">
             {text.minEducation}
+            {criteriaBadge}
           </label>
           <select
             id="minEducation"
@@ -326,6 +346,7 @@ export function IntakeForm({
             value={values.minCgpa}
             onChange={(event) => set("minCgpa", event.target.value)}
             disabled={criteriaLocked}
+            labelAddon={criteriaBadge}
             error={error("minCgpa")}
           />
         ) : (
@@ -341,6 +362,7 @@ export function IntakeForm({
           value={values.aptitudePassScore}
           onChange={(event) => set("aptitudePassScore", event.target.value)}
           disabled={criteriaLocked}
+          labelAddon={criteriaBadge}
           error={error("aptitudePassScore")}
         />
         <TextField
@@ -350,6 +372,7 @@ export function IntakeForm({
           value={values.minHeightCm}
           onChange={(event) => set("minHeightCm", event.target.value)}
           disabled={criteriaLocked}
+          labelAddon={criteriaBadge}
           error={error("minHeightCm")}
         />
         <TextField
@@ -360,6 +383,7 @@ export function IntakeForm({
           value={values.bmiMin}
           onChange={(event) => set("bmiMin", event.target.value)}
           disabled={criteriaLocked}
+          labelAddon={criteriaBadge}
           error={error("bmiMin")}
         />
         <TextField
@@ -370,11 +394,12 @@ export function IntakeForm({
           value={values.bmiMax}
           onChange={(event) => set("bmiMax", event.target.value)}
           disabled={criteriaLocked}
+          labelAddon={criteriaBadge}
           error={error("bmiMax")}
         />
       </Section>
 
-      <Section title={text.sectionScoring} intro={text.sectionScoringIntro}>
+      <Section title={text.sectionScoring} intro={text.sectionScoringIntro} lockBadge={criteriaBadge}>
         {(
           [
             ["weightAcademic", text.weightAcademic],
@@ -393,6 +418,7 @@ export function IntakeForm({
             value={values[key]}
             onChange={(event) => set(key, event.target.value)}
             disabled={criteriaLocked}
+            labelAddon={criteriaBadge}
           />
         ))}
         <p
@@ -404,7 +430,7 @@ export function IntakeForm({
         </p>
       </Section>
 
-      <Section title={text.sectionBenchmarks} intro={text.sectionBenchmarksIntro}>
+      <Section title={text.sectionBenchmarks} intro={text.sectionBenchmarksIntro} lockBadge={criteriaBadge}>
         {(
           [
             ["male", text.male],
@@ -423,6 +449,7 @@ export function IntakeForm({
               value={values[`${prefix}Run`]}
               onChange={(event) => set(`${prefix}Run`, event.target.value)}
               disabled={criteriaLocked}
+              labelAddon={criteriaBadge}
               error={error(`${prefix}Run`)}
             />
             <TextField
@@ -433,6 +460,7 @@ export function IntakeForm({
               value={values[`${prefix}PushUps`]}
               onChange={(event) => set(`${prefix}PushUps`, event.target.value)}
               disabled={criteriaLocked}
+              labelAddon={criteriaBadge}
               error={error(`${prefix}PushUps`)}
             />
             <TextField
@@ -443,6 +471,7 @@ export function IntakeForm({
               value={values[`${prefix}SitUps`]}
               onChange={(event) => set(`${prefix}SitUps`, event.target.value)}
               disabled={criteriaLocked}
+              labelAddon={criteriaBadge}
               error={error(`${prefix}SitUps`)}
             />
           </div>

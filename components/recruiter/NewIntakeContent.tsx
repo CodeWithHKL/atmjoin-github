@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { malaysiaToday } from "@/lib/clock";
+import { NO_FIELD_LOCKS } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
 import { IntakeForm } from "./IntakeForm";
 import { defaultIntakeInput, toFormValues } from "./intake-form-values";
@@ -22,8 +23,7 @@ export async function NewIntakeContent() {
       <IntakeForm
         mode="create"
         initial={toFormValues(defaultIntakeInput(malaysiaToday()))}
-        criteriaLocked={false}
-        openDateLocked={false}
+        locks={NO_FIELD_LOCKS}
       />
     </RecruiterPage>
   );

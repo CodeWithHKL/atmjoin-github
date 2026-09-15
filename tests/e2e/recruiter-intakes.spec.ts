@@ -174,3 +174,29 @@ test("the intake list says how many of the matches it is showing", async ({ page
   await expect(page.getByText("No intakes match.")).toBeVisible();
   await expect(page.getByText(/^Showing /)).toHaveCount(0);
 });
+
+test("locked intake fields show a lock, and a draft shows none", async ({ page }) => {
+  await logInAs(page, "recruiter.army@demo.atmjoin.test");
+  await page.goto("/recruiter/intakes/new");
+  await page.getByLabel("Title").fill(`E2E locks ${Date.now()}`);
+  await page.getByLabel("Location").fill("Ipoh");
+  await saveDraft(page);
+  await expect(page).toHaveURL(/\/recruiter\/intakes\/(?!new)[a-z0-9]+$/);
+  const id = idFromUrl(page.url());
+
+  try {
+    // Nothing is locked before the first application
+    const locks = page.locator('[title^="Locked because"]');
+    await expect(locks).toHaveCount(0);
+
+    // A completed intake locks every field, with the reason on each lock
+    await retireIntake(id);
+    await page.reload();
+    await expect(page.getByLabel("Title")).toBeDisabled();
+    await expect(page.getByLabel("Opens at")).toBeDisabled();
+    await expect(locks.first()).toHaveAttribute("title", "Locked because the intake is completed.");
+    expect(await locks.count()).toBeGreaterThan(10);
+  } finally {
+    await retireIntake(id);
+  }
+});

@@ -1,3 +1,4 @@
+import { intakeFieldLocks } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
 import type { BranchIntakeDetail } from "@/lib/queries/recruiter-intake";
 import { IntakeForm } from "./IntakeForm";
@@ -9,6 +10,7 @@ const text = messages.recruiter.overview;
 export function IntakeOverview({ intake }: { intake: BranchIntakeDetail }) {
   const completed = intake.status === "COMPLETED";
   const locked = intake.applicationCount > 0;
+  const locks = intakeFieldLocks(intake);
   return (
     <div className="space-y-8">
       <p className="text-sm text-(--muted)">
@@ -28,8 +30,7 @@ export function IntakeOverview({ intake }: { intake: BranchIntakeDetail }) {
           mode="edit"
           intakeId={intake.id}
           initial={toFormValues(intake.input)}
-          criteriaLocked={locked}
-          openDateLocked={locked}
+          locks={locks}
         />
       </fieldset>
     </div>

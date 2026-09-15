@@ -48,6 +48,12 @@ export const recruiterMessages = {
     sectionBenchmarksIntro: "Run time is the longest allowed time for 2.4 km, in seconds.",
     title: "Title",
     titleHint: "A distinct title is required.",
+    locked: "Locked",
+    lockReason: {
+      APPLICATIONS: "Locked because applications exist.",
+      COMPLETED: "Locked because the intake is completed.",
+    },
+    closeShortenOnly: "Can be shortened but not extended, because Verification is finalized.",
     track: "Track",
     quota: "Quota (places)",
     location: "Location",
