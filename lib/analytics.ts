@@ -125,3 +125,26 @@ export function dailySeries(rows: readonly { day: string; count: number }[], end
   }
   return points.slice(-MAX_DAYS);
 }
+
+export type MergedDailyRow<K extends string> = { day: string } & Record<K, number>;
+
+/**
+ * Lines for several groups (branches) on one shared set of days. Each group's running total starts
+ * at 0 before its first application and carries on flat after its last, so the lines stay comparable.
+ */
+export function mergeDailySeries<K extends string>(series: Record<K, readonly DailyPoint[]>): MergedDailyRow<K>[] {
+  const keys = Object.keys(series) as K[];
+  const days = keys.flatMap((key) => series[key].map((point) => point.day));
+  if (days.length === 0) return [];
+  const first = days.reduce((a, b) => (a < b ? a : b));
+  const last = days.reduce((a, b) => (a > b ? a : b));
+  const cumulative = new Map(keys.map((key) => [key, new Map(series[key].map((point) => [point.day, point.cumulative]))]));
+
+  const carried = Object.fromEntries(keys.map((key) => [key, 0])) as Record<K, number>;
+  const rows: MergedDailyRow<K>[] = [];
+  for (let day = first; day <= last && rows.length < 10_000; day = addDays(day, 1)) {
+    for (const key of keys) carried[key] = cumulative.get(key)?.get(day) ?? carried[key];
+    rows.push({ day, ...carried });
+  }
+  return rows.slice(-MAX_DAYS);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFunnel, buildRejections, dailySeries, summarizeApplications } from "@/lib/analytics";
+import { buildFunnel, buildRejections, dailySeries, mergeDailySeries, summarizeApplications } from "@/lib/analytics";
 
 describe("summarizeApplications", () => {
   it("counts statuses and derives no-response from the deadline", () => {
@@ -92,5 +92,22 @@ describe("dailySeries", () => {
     expect(dailySeries([], "2027-01-09")).toEqual([]);
     const series = dailySeries([{ day: "2027-01-31", count: 1 }], "2027-02-02");
     expect(series.map((point) => point.day)).toEqual(["2027-01-31", "2027-02-01", "2027-02-02"]);
+  });
+});
+
+describe("mergeDailySeries", () => {
+  it("aligns groups on shared days, starting at 0 and carrying totals forward", () => {
+    const rows = mergeDailySeries({
+      ARMY: dailySeries([{ day: "2027-01-05", count: 2 }], "2027-01-07"),
+      NAVY: dailySeries([{ day: "2027-01-06", count: 1 }], "2027-01-07"),
+    });
+    expect(rows).toEqual([
+      { day: "2027-01-05", ARMY: 2, NAVY: 0 },
+      { day: "2027-01-06", ARMY: 2, NAVY: 1 },
+      { day: "2027-01-07", ARMY: 2, NAVY: 1 },
+    ]);
+  });
+  it("is empty when no group has applications", () => {
+    expect(mergeDailySeries({ ARMY: [], NAVY: [] })).toEqual([]);
   });
 });

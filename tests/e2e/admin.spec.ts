@@ -15,6 +15,35 @@ test("metrics show counts for all three branches and no personal data", async ({
   await expect(page.getByText("@demo.atmjoin.test")).toHaveCount(0);
 });
 
+test("the branch filter compares all, some, or one branch with charts", async ({ page }) => {
+  await logInAs(page, ADMIN);
+  await page.goto("/admin/metrics");
+
+  // Every branch by default: comparison charts and the filter at "All branches"
+  await expect(page.getByRole("link", { name: "All branches" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("heading", { name: "Applications by status" })).toBeVisible();
+  await expect(page.locator("svg.recharts-surface").first()).toBeVisible();
+  await expect(page.getByText("Comparing Army (TDM), Navy (TLDM), Air Force (TUDM)")).toBeVisible();
+
+  // From "all", a branch focuses the view on it: its own funnel, and only its numbers (Army is the branch with applicants)
+  await page.getByRole("link", { name: "Army (TDM)" }).first().click();
+  await expect(page).toHaveURL(/branches=ARMY$/);
+  await expect(page.getByText("Showing Army (TDM)")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Applicants by stage" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Navy (TLDM)" })).toHaveCount(0);
+
+  // Adding a branch turns it back into a comparison of just those two
+  await page.getByRole("link", { name: "Air Force (TUDM)" }).first().click();
+  await expect(page).toHaveURL(/branches=ARMY,AIR_FORCE$/);
+  await expect(page.getByText("Comparing Army (TDM), Air Force (TUDM)")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Navy (TLDM)" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Applications by status" })).toBeVisible();
+
+  // A stale or junk filter still shows every branch
+  await page.goto("/admin/metrics?branches=MOON");
+  await expect(page.getByRole("heading", { name: "Army (TDM)" })).toBeVisible();
+});
+
 test("a recruiter is told the admin pages are not for them", async ({ page }) => {
   await logInAs(page, "recruiter.army@demo.atmjoin.test");
   await page.goto("/admin/recruiters");

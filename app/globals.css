@@ -51,6 +51,10 @@
   --viz-label-on-warning: #0b0b0b;
   --viz-grid: #e1e0d9;
   --viz-axis: #c3c2b7;
+  /* One fixed colour per branch in comparison charts. Validated categorical slots (brand colours fail the lightness gate); never reused for statuses. */
+  --viz-army: #1baf7a;
+  --viz-navy: #2a78d6;
+  --viz-air: #eb6834;
   /* Alerts and toasts: the base colour is for icons and bars, the text colour is darker (lighter in dark mode) so
      the message passes contrast on its tinted background */
   --alert-error: #dc2626;
@@ -78,6 +82,9 @@
   --viz-series: #3987e5;
   --viz-grid: #2c2c2a;
   --viz-axis: #383835;
+  --viz-army: #199e70;
+  --viz-navy: #3987e5;
+  --viz-air: #d95926;
   color-scheme: dark;
 }
 
@@ -95,6 +102,9 @@
     --viz-series: #3987e5;
     --viz-grid: #2c2c2a;
     --viz-axis: #383835;
+    --viz-army: #199e70;
+    --viz-navy: #3987e5;
+    --viz-air: #d95926;
     color-scheme: dark;
   }
 }
