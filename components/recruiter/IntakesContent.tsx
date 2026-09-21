@@ -5,9 +5,9 @@ import { formatDateTime } from "@/components/careers/intakes";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { ResultCount } from "@/components/portal/ResultCount";
-import { IntakeStatus, Track } from "@/generated/prisma/enums";
+import { IntakeStatus, Stage, Track } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
-import { listBranchIntakes } from "@/lib/queries/intakes";
+import { INTAKE_STAGE_FILTERS, listBranchIntakes } from "@/lib/queries/intakes";
 import { INTAKE_STATUS_COLOUR, IntakeStatusBadge } from "./IntakeStatusBadge";
 import { RecruiterPage } from "./RecruiterPage";
 
@@ -31,8 +31,18 @@ const TRACK_OPTIONS = [
   ...Object.values(Track).map((track) => ({ id: track, label: text.track[track] })),
 ];
 
+const STAGE_OPTIONS = [
+  { id: "", label: list.all },
+  ...Object.values(Stage).map((stage) => ({ id: stage, label: messages.stage[stage] })),
+  { id: "FINISHED", label: list.stageFinished },
+];
+
+const stageName = (stage: (typeof INTAKE_STAGE_FILTERS)[number]) =>
+  stage === "FINISHED" ? list.stageFinished : messages.stage[stage];
+
 interface Filters {
   status: string;
+  stage: string;
   track: string;
   q: string;
 }
@@ -40,6 +50,7 @@ interface Filters {
 const hrefFor = (filters: Filters, page: number) => {
   const params = new URLSearchParams();
   if (filters.status) params.set("status", filters.status);
+  if (filters.stage) params.set("stage", filters.stage);
   if (filters.track) params.set("track", filters.track);
   if (filters.q) params.set("q", filters.q);
   if (page > 1) params.set("page", String(page));
@@ -52,6 +63,7 @@ export async function IntakesContent({ searchParams }: { searchParams: Promise<P
   const params = await searchParams;
   const filters: Filters = {
     status: Object.values(IntakeStatus).find((value) => value === first(params.status)) ?? "",
+    stage: INTAKE_STAGE_FILTERS.find((value) => value === first(params.stage)) ?? "",
     track: Object.values(Track).find((value) => value === first(params.track)) ?? "",
     q: (first(params.q) ?? "").slice(0, 80),
   };
@@ -78,6 +90,7 @@ export async function IntakesContent({ searchParams }: { searchParams: Promise<P
 async function IntakeList({ filters, page }: { filters: Filters; page: string | undefined }) {
   const result = await listBranchIntakes({
     status: filters.status || undefined,
+    stage: filters.stage || undefined,
     track: filters.track || undefined,
     q: filters.q || undefined,
     page,
@@ -93,6 +106,12 @@ async function IntakeList({ filters, page }: { filters: Filters; page: string | 
           hrefFor={(id) => hrefFor({ ...filters, status: id }, 1)}
         />
         <FilterChips
+          label={list.stageLabel}
+          options={STAGE_OPTIONS}
+          activeId={filters.stage}
+          hrefFor={(id) => hrefFor({ ...filters, stage: id }, 1)}
+        />
+        <FilterChips
           label={list.trackLabel}
           options={TRACK_OPTIONS}
           activeId={filters.track}
@@ -100,6 +119,7 @@ async function IntakeList({ filters, page }: { filters: Filters; page: string | 
         />
         <form action="/recruiter/intakes" className="flex flex-wrap gap-3">
           {filters.status && <input type="hidden" name="status" value={filters.status} />}
+          {filters.stage && <input type="hidden" name="stage" value={filters.stage} />}
           {filters.track && <input type="hidden" name="track" value={filters.track} />}
           <label htmlFor="q" className="sr-only">
             {list.search}
@@ -153,6 +173,11 @@ async function IntakeList({ filters, page }: { filters: Filters; page: string | 
                 <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider">
                   <IntakeStatusBadge status={intake.status} />
                   {timing && <span className="border border-(--line) px-2.5 py-1">{timing}</span>}
+                  {intake.currentStage && (
+                    <span className="border border-(--line) px-2.5 py-1">
+                      {list.atStage(stageName(intake.currentStage))}
+                    </span>
+                  )}
                 </div>
               </li>
             );

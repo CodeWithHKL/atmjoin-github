@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { Stage } from "@/generated/prisma/enums";
 import {
+  STAGE_ORDER,
   applicantStageStatus,
   checkFinalizeGate,
   checkResultTransition,
+  currentIntakeStage,
   nextStage,
   planFinalize,
   previousStage,
@@ -135,5 +138,21 @@ describe("applicantStageStatus", () => {
   it("shows later stages as upcoming and flags as in review", () => {
     expect(applicantStageStatus({ stageFinalized: false, outcome: null })).toBe("UPCOMING");
     expect(applicantStageStatus({ stageFinalized: true, outcome: "FLAGGED" })).toBe("IN_REVIEW");
+  });
+});
+
+describe("currentIntakeStage", () => {
+  const rows = (finalized: Stage[]) =>
+    STAGE_ORDER.map((stage) => ({ stage, finalizedAt: finalized.includes(stage) ? new Date("2027-01-01") : null }));
+
+  it("is Verification until it is finalized", () => {
+    expect(currentIntakeStage(rows([]))).toBe("VERIFICATION");
+  });
+  it("is the first stage that is not finalized", () => {
+    expect(currentIntakeStage(rows(["VERIFICATION"]))).toBe("APTITUDE");
+    expect(currentIntakeStage(rows(["VERIFICATION", "APTITUDE", "MEDICAL"]))).toBe("PHYSICAL");
+  });
+  it("is FINISHED once all five are finalized", () => {
+    expect(currentIntakeStage(rows([...STAGE_ORDER]))).toBe("FINISHED");
   });
 });

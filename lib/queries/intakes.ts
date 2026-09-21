@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { Branch, IntakeStatus, Track } from "@/generated/prisma/enums";
+import { Branch, IntakeStatus, Stage, Track } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireRecruiter } from "@/lib/auth/authz";
 import { malaysiaNow, systemClock, toMalaysiaDateTime, type Clock } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { intakeVisibility, type IntakeVisibility } from "@/lib/intake-rules";
 import { PAGE_SIZE, buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
+import { currentIntakeStage, previousStage, type IntakeCurrentStage } from "@/lib/pipeline";
 
 const searchSchema = z.string().trim().max(80).optional().catch(undefined);
 
@@ -20,8 +21,11 @@ export const publicIntakeFilterSchema = z.object({
   page: pageParamSchema,
 });
 
+export const INTAKE_STAGE_FILTERS = [...Object.values(Stage), "FINISHED"] as const;
+
 export const branchIntakeFilterSchema = z.object({
   status: z.enum(IntakeStatus).optional().catch(undefined),
+  stage: z.enum(INTAKE_STAGE_FILTERS).optional().catch(undefined),
   track: z.enum(Track).optional().catch(undefined),
   q: searchSchema,
   page: pageParamSchema,
@@ -100,6 +104,22 @@ export async function listPublicIntakes(
 export interface BranchIntakeRow extends PublicIntakeCard {
   status: IntakeStatus;
   applicationCount: number;
+  /** Null for drafts: they are not running yet. */
+  currentStage: IntakeCurrentStage | null;
+}
+
+/** Matches intakes whose first unfinalized stage is this one. Stages finalize in order, so the previous one being finalized is enough. */
+function currentStageWhere(stage: IntakeCurrentStage): Prisma.IntakeWhereInput {
+  if (stage === "FINISHED") return { stages: { some: { stage: "INTERVIEW", finalizedAt: { not: null } } } };
+  const previous = previousStage(stage);
+  return {
+    // A draft has nothing finalized, so it would otherwise count as sitting at Verification.
+    status: { not: "DRAFT" },
+    AND: [
+      { stages: { some: { stage, finalizedAt: null } } },
+      ...(previous ? [{ stages: { some: { stage: previous, finalizedAt: { not: null } } } }] : []),
+    ],
+  };
 }
 
 /** Every intake of the signed-in recruiter's own branch, any status. */
@@ -113,6 +133,7 @@ export async function listBranchIntakes(rawFilters: unknown): Promise<Page<Branc
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.track ? { track: filters.track } : {}),
     ...(filters.q ? { title: { contains: filters.q, mode: "insensitive" } } : {}),
+    ...(filters.stage ? { AND: [currentStageWhere(filters.stage)] } : {}),
   };
 
   const [rows, total] = await Promise.all([
@@ -131,13 +152,14 @@ export async function listBranchIntakes(rawFilters: unknown): Promise<Page<Branc
         closesAt: true,
         location: true,
         status: true,
+        stages: { select: { stage: true, finalizedAt: true } },
         _count: { select: { applications: true } },
       },
     }),
     prisma.intake.count({ where }),
   ]);
 
-  const items = rows.map(({ _count, ...row }) => {
+  const items = rows.map(({ _count, stages, ...row }) => {
     const opensAt = toMalaysiaDateTime(row.opensAt);
     const closesAt = toMalaysiaDateTime(row.closesAt);
     return {
@@ -146,6 +168,7 @@ export async function listBranchIntakes(rawFilters: unknown): Promise<Page<Branc
       closesAt,
       visibility: intakeVisibility(opensAt, closesAt, now),
       applicationCount: _count.applications,
+      currentStage: row.status === "DRAFT" ? null : currentIntakeStage(stages),
     };
   });
   return buildPage(items, total, filters.page);

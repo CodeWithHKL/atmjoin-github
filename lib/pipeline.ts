@@ -21,6 +21,17 @@ export function nextStage(stage: Stage): Stage | null {
   return index < STAGE_ORDER.length - 1 ? STAGE_ORDER[index + 1] : null;
 }
 
+/**
+ * Stages finalize strictly in order, so an intake's current stage is the first one that is
+ * not finalized. FINISHED once all five are (final selection has run).
+ */
+export type IntakeCurrentStage = Stage | "FINISHED";
+
+export function currentIntakeStage(stages: readonly { stage: Stage; finalizedAt: Date | null }[]): IntakeCurrentStage {
+  const finalized = new Set(stages.filter((row) => row.finalizedAt !== null).map((row) => row.stage));
+  return STAGE_ORDER.find((stage) => !finalized.has(stage)) ?? "FINISHED";
+}
+
 export interface StageApplicantFacts {
   id: string;
   status: ApplicationStatus;

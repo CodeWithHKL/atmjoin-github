@@ -200,3 +200,18 @@ test("locked intake fields show a lock, and a draft shows none", async ({ page }
     await retireIntake(id);
   }
 });
+
+test("the Stage filter narrows the intake list and the row names its stage", async ({ page }) => {
+  await logInAs(page, "recruiter.army@demo.atmjoin.test");
+  await page.goto("/recruiter/intakes?q=Army+Officer+Cadet");
+  const row = page.getByRole("listitem").filter({ hasText: "Army Officer Cadet Intake 2027" });
+  await expect(row).toContainText("Stage: Verification");
+
+  await page.getByRole("link", { name: "Aptitude", exact: true }).click();
+  await expect(page).toHaveURL(/stage=APTITUDE/);
+  await expect(row).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Verification", exact: true }).click();
+  await expect(page).toHaveURL(/stage=VERIFICATION/);
+  await expect(row).toBeVisible();
+});
