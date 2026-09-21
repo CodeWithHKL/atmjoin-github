@@ -12,14 +12,17 @@ import {
   applicantStageStatus,
   checkFinalizeGate,
   previousStage,
+  stageProgressState,
   type ApplicantStageStatus,
   type FinalizeBlocker,
+  type StageProgressState,
 } from "@/lib/pipeline";
 import { loadStageFacts } from "@/lib/stage-data";
 
 export interface StageOverview {
   stage: Stage;
   finalized: boolean;
+  state: StageProgressState;
   scheduledOn: string | null;
   scheduledTime: string | null;
   venue: string | null;
@@ -34,7 +37,7 @@ export async function getIntakeStageOverview(intakeId: string): Promise<StageOve
   const recruiter = await requireRecruiter();
   const intake = await prisma.intake.findFirst({
     where: { id: intakeId, branch: recruiter.branch },
-    select: { closesAt: true, stages: true },
+    select: { status: true, closesAt: true, stages: true },
   });
   if (!intake) return null;
 
@@ -53,6 +56,7 @@ export async function getIntakeStageOverview(intakeId: string): Promise<StageOve
       return {
         stage,
         finalized: finalizedByStage.get(stage) ?? false,
+        state: stageProgressState(stage, intake.stages, intake.status),
         scheduledOn: row?.scheduledOn ? dateOnlyToString(row.scheduledOn) : null,
         scheduledTime: row?.scheduledTime ?? null,
         venue: row?.venue ?? null,

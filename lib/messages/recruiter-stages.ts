@@ -6,6 +6,13 @@ export const recruiterStageMessages = {
       "Every intake runs the same five stages in order. Enter each applicant's result by hand, then finalize the stage for the whole intake.",
     finalized: "Finalized",
     open: "In progress",
+    stateCurrent: "Current stage",
+    stateUpcoming: "Upcoming",
+    progressLabel: "Stage progress",
+    legend:
+      "The current stage is highlighted. A lock means the stage is finalized and its results can no longer change.",
+    finalizePreviousFirst: "Finalize the previous stage first.",
+    notPublishedNote: "This intake is not published yet, so no stage is current.",
     counts: (pending: number, passed: number, failed: number, flagged: number) =>
       `${pending} pending · ${passed} passed · ${failed} failed · ${flagged} flagged`,
     schedule: "Schedule",

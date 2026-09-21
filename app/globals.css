@@ -35,6 +35,12 @@
   --intake-draft: #6b7280;
   --intake-published: #15803d;
   --intake-completed: #1d4ed8;
+  /* Stage progress: done (white text), current (dark text on yellow, with a darker edge for borders), tint behind the current card */
+  --stage-done: #475569;
+  --stage-current: #facc15;
+  --stage-current-text: #111;
+  --stage-current-edge: #a16207;
+  --stage-current-tint: rgba(250, 204, 21, 0.12);
   /* Alerts and toasts: the base colour is for icons and bars, the text colour is darker (lighter in dark mode) so
      the message passes contrast on its tinted background */
   --alert-error: #dc2626;
@@ -58,6 +64,7 @@
   --alert-error-text: #fca5a5;
   --alert-success-text: #93c5fd;
   --alert-warning-text: #fcd34d;
+  --stage-current-edge: #facc15;
   color-scheme: dark;
 }
 
@@ -71,6 +78,7 @@
     --alert-error-text: #fca5a5;
     --alert-success-text: #93c5fd;
     --alert-warning-text: #fcd34d;
+    --stage-current-edge: #facc15;
     color-scheme: dark;
   }
 }

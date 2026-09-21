@@ -215,3 +215,25 @@ test("the Stage filter narrows the intake list and the row names its stage", asy
   await expect(page).toHaveURL(/stage=VERIFICATION/);
   await expect(row).toBeVisible();
 });
+
+test("the Stages page marks the current stage and the progress strip follows it", async ({ page }) => {
+  await logInAs(page, "recruiter.army@demo.atmjoin.test");
+  await page.goto("/recruiter/intakes?q=Army+Officer+Cadet");
+  await page.getByRole("link", { name: "Army Officer Cadet Intake 2027" }).click();
+  await page.getByRole("link", { name: "Stages", exact: true }).click();
+
+  const cards = page.locator('li[id^="stage-"]');
+  await expect(cards).toHaveCount(5);
+  // Exactly one card is the current one, and it is the first stage that is not finalized
+  const current = page.locator('li[id^="stage-"][aria-current="step"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText("Verification");
+  await expect(current).toContainText("Current stage");
+  // Later stages say they are upcoming and tell the recruiter why they cannot be finalized yet
+  await expect(cards.nth(1)).toContainText("Upcoming");
+  await expect(cards.nth(1)).toContainText("Finalize the previous stage first.");
+  await expect(cards.nth(1).getByRole("button", { name: "Finalize stage" })).toHaveCount(0);
+
+  const strip = page.getByRole("navigation", { name: "Stage progress" });
+  await expect(strip.locator('a[aria-current="step"]')).toContainText("Verification");
+});

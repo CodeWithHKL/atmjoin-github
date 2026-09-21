@@ -21,8 +21,9 @@ async function enterAndFinalize(
   await expect(recruiter.getByText("Result saved.")).toBeVisible();
 
   await recruiter.goto(`/recruiter/intakes/${intakeId}/stages`);
+  // The stage cards, not the progress strip's steps, which carry the same names
   const card = recruiter
-    .getByRole("listitem")
+    .locator('li[id^="stage-"]')
     .filter({ hasText: new RegExp(`\\d\\. ${stageLabel}`) });
   await expect(card.getByText("Ready to finalize.")).toBeVisible();
   await card.getByRole("button", { name: "Finalize stage" }).click();

@@ -1,4 +1,4 @@
-import type { ApplicationStatus, ResultOutcome, Stage } from "@/generated/prisma/enums";
+import type { ApplicationStatus, IntakeStatus, ResultOutcome, Stage } from "@/generated/prisma/enums";
 
 export const STAGE_ORDER: readonly Stage[] = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"];
 
@@ -30,6 +30,18 @@ export type IntakeCurrentStage = Stage | "FINISHED";
 export function currentIntakeStage(stages: readonly { stage: Stage; finalizedAt: Date | null }[]): IntakeCurrentStage {
   const finalized = new Set(stages.filter((row) => row.finalizedAt !== null).map((row) => row.stage));
   return STAGE_ORDER.find((stage) => !finalized.has(stage)) ?? "FINISHED";
+}
+
+export type StageProgressState = "DONE" | "CURRENT" | "UPCOMING";
+
+/** Only a published intake has a current stage: a draft has not started and a completed one is past it. */
+export function stageProgressState(
+  stage: Stage,
+  stages: readonly { stage: Stage; finalizedAt: Date | null }[],
+  intakeStatus: IntakeStatus,
+): StageProgressState {
+  if (stages.some((row) => row.stage === stage && row.finalizedAt !== null)) return "DONE";
+  return intakeStatus === "PUBLISHED" && currentIntakeStage(stages) === stage ? "CURRENT" : "UPCOMING";
 }
 
 export interface StageApplicantFacts {

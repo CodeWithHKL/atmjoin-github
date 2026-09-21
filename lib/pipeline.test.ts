@@ -6,6 +6,7 @@ import {
   checkFinalizeGate,
   checkResultTransition,
   currentIntakeStage,
+  stageProgressState,
   nextStage,
   planFinalize,
   previousStage,
@@ -154,5 +155,28 @@ describe("currentIntakeStage", () => {
   });
   it("is FINISHED once all five are finalized", () => {
     expect(currentIntakeStage(rows([...STAGE_ORDER]))).toBe("FINISHED");
+  });
+});
+
+describe("stageProgressState", () => {
+  const rows = (finalized: Stage[]) =>
+    STAGE_ORDER.map((stage) => ({ stage, finalizedAt: finalized.includes(stage) ? new Date("2027-01-01") : null }));
+
+  it("marks finalized stages done, the first open one current, the rest upcoming", () => {
+    const stages = rows(["VERIFICATION", "APTITUDE"]);
+    expect(STAGE_ORDER.map((stage) => stageProgressState(stage, stages, "PUBLISHED"))).toEqual([
+      "DONE",
+      "DONE",
+      "CURRENT",
+      "UPCOMING",
+      "UPCOMING",
+    ]);
+  });
+  it("has no current stage on a draft", () => {
+    expect(stageProgressState("VERIFICATION", rows([]), "DRAFT")).toBe("UPCOMING");
+  });
+  it("has no current stage once everything is finalized", () => {
+    const stages = rows([...STAGE_ORDER]);
+    expect(STAGE_ORDER.map((stage) => stageProgressState(stage, stages, "PUBLISHED"))).toEqual(Array(5).fill("DONE"));
   });
 });
