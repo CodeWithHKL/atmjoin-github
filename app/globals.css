@@ -41,6 +41,16 @@
   --stage-current-text: #111;
   --stage-current-edge: #a16207;
   --stage-current-tint: rgba(250, 204, 21, 0.12);
+  /* Charts: one data hue, a neutral for context, and the fixed status colours (never themed). Outcomes also carry a word. */
+  --viz-series: #2a78d6;
+  --viz-neutral: #898781;
+  --viz-good: #0ca30c;
+  --viz-warning: #fab219;
+  --viz-critical: #d03b3b;
+  --viz-label-on-fill: #fff;
+  --viz-label-on-warning: #0b0b0b;
+  --viz-grid: #e1e0d9;
+  --viz-axis: #c3c2b7;
   /* Alerts and toasts: the base colour is for icons and bars, the text colour is darker (lighter in dark mode) so
      the message passes contrast on its tinted background */
   --alert-error: #dc2626;
@@ -65,6 +75,9 @@
   --alert-success-text: #93c5fd;
   --alert-warning-text: #fcd34d;
   --stage-current-edge: #facc15;
+  --viz-series: #3987e5;
+  --viz-grid: #2c2c2a;
+  --viz-axis: #383835;
   color-scheme: dark;
 }
 
@@ -79,6 +92,9 @@
     --alert-success-text: #93c5fd;
     --alert-warning-text: #fcd34d;
     --stage-current-edge: #facc15;
+    --viz-series: #3987e5;
+    --viz-grid: #2c2c2a;
+    --viz-axis: #383835;
     color-scheme: dark;
   }
 }

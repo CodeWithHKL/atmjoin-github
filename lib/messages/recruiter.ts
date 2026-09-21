@@ -1,9 +1,11 @@
 import type { IntakeEditError } from "@/lib/intake-rules";
+import { recruiterAnalyticsMessages } from "./recruiter-analytics";
 import { recruiterStageMessages } from "./recruiter-stages";
 
 // Text for the recruiter screens. Built text lives here so Bahasa Malaysia can be added next to it.
 export const recruiterMessages = {
   ...recruiterStageMessages,
+  ...recruiterAnalyticsMessages,
   notRecruiter: "This page is for recruiter accounts.",
   nav: {
     overview: "Overview",
@@ -11,6 +13,7 @@ export const recruiterMessages = {
     applicants: "Applicants",
     selection: "Selection",
     announcements: "Announcements",
+    analytics: "Analytics",
   },
   status: { DRAFT: "Draft", PUBLISHED: "Published", COMPLETED: "Completed" },
   track: { OFFICER: "Officer", ENLISTMENT: "Enlistment", SPECIALIST: "Specialist" },

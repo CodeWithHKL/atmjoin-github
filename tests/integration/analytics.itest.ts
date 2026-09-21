@@ -1,0 +1,125 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { applyToIntake } from "@/app/actions/application";
+import { createIntake, publishIntake } from "@/app/actions/intake";
+import { prisma } from "@/lib/db";
+import { getBranchAnalytics, getIntakeAnalytics } from "@/lib/queries/analytics";
+import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+
+beforeEach(async () => {
+  await resetDatabase();
+});
+
+async function publishedIntake(recruiterId: string, title: string) {
+  signInAs(recruiterId);
+  const created = await createIntake(intakeInput({ title }), { acknowledgeOverlap: true });
+  if (!created.ok) throw new Error(`create failed: ${created.error}`);
+  await publishIntake(created.intakeId);
+  return created.intakeId;
+}
+
+async function applyAs(tag: string, intakeId: string) {
+  const applicant = await createApplicant(tag);
+  signInAs(applicant.id);
+  const result = await applyToIntake(intakeId);
+  if (!result.ok) throw new Error(`apply failed: ${result.error}`);
+  return result.applicationId;
+}
+
+describe("intake analytics", () => {
+  it("counts applications, the funnel and the daily series for one intake", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intakeId = await publishedIntake(recruiter.id, "Counted drive");
+    const first = await applyAs("a1", intakeId);
+    await applyAs("a2", intakeId);
+    await applyAs("a3", intakeId);
+
+    await prisma.stageResult.updateMany({ where: { applicationId: first, stage: "VERIFICATION" }, data: { outcome: "PASSED" } });
+    const withdrawn = await applyAs("a4", intakeId);
+    await prisma.application.update({ where: { id: withdrawn }, data: { status: "WITHDRAWN" } });
+
+    signInAs(recruiter.id);
+    const analytics = await getIntakeAnalytics(intakeId);
+    expect(analytics).not.toBeNull();
+    expect(analytics?.applications.total).toBe(4);
+    expect(analytics?.applications.byStatus).toMatchObject({ IN_PROGRESS: 3, WITHDRAWN: 1 });
+    // The withdrawn applicant is not part of the funnel
+    expect(analytics?.funnel[0]).toMatchObject({ stage: "VERIFICATION", reached: 3 });
+    expect(analytics?.funnel[0].outcomes).toMatchObject({ PASSED: 1, PENDING: 2 });
+    expect(analytics?.funnel[1].reached).toBe(0);
+    expect(analytics?.daily.at(-1)?.cumulative).toBe(4);
+  });
+
+  it("derives lapsed offers and places held from the deadline", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intakeId = await publishedIntake(recruiter.id, "Offer drive");
+    const accepted = await applyAs("a1", intakeId);
+    const lapsed = await applyAs("a2", intakeId);
+    const pending = await applyAs("a3", intakeId);
+    const data = (offerResponse: "ACCEPTED" | "PENDING", offerDeadline: string) => ({
+      status: "SELECTED" as const,
+      offerResponse,
+      offerDeadline: new Date(offerDeadline),
+    });
+    await prisma.application.update({ where: { id: accepted }, data: data("ACCEPTED", "2000-01-01") });
+    await prisma.application.update({ where: { id: lapsed }, data: data("PENDING", "2000-01-01") });
+    await prisma.application.update({ where: { id: pending }, data: data("PENDING", "2099-01-01") });
+
+    signInAs(recruiter.id);
+    const analytics = await getIntakeAnalytics(intakeId);
+    expect(analytics?.applications.offers).toEqual({ PENDING: 1, ACCEPTED: 1, DECLINED: 0, NO_RESPONSE: 1 });
+    expect(analytics?.applications.placesHeld).toBe(2);
+  });
+
+  it("gives another branch's recruiter nothing for the intake", async () => {
+    const army = await createRecruiter("ARMY");
+    const intakeId = await publishedIntake(army.id, "Army only");
+    const navy = await createRecruiter("NAVY");
+    signInAs(navy.id);
+    expect(await getIntakeAnalytics(intakeId)).toBeNull();
+  });
+
+  it("holds counts only, with no personal fields in the result", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intakeId = await publishedIntake(recruiter.id, "Private drive");
+    await applyAs("a1", intakeId);
+    signInAs(recruiter.id);
+    const json = JSON.stringify(await getIntakeAnalytics(intakeId));
+    expect(json).not.toMatch(/icNumber|fullName|a1@test\.local|doctorNote|Applicant a1/);
+  });
+});
+
+describe("branch analytics", () => {
+  it("covers only the recruiter's own branch and pages the intakes", async () => {
+    const army = await createRecruiter("ARMY");
+    const armyIntake = await publishedIntake(army.id, "Army drive");
+    await applyAs("a1", armyIntake);
+    const navy = await createRecruiter("NAVY");
+    const navyIntake = await publishedIntake(navy.id, "Navy drive");
+    await applyAs("a2", navyIntake);
+    await applyAs("a3", navyIntake);
+
+    signInAs(army.id);
+    const analytics = await getBranchAnalytics({});
+    expect(analytics.intakesByStatus).toEqual({ DRAFT: 0, PUBLISHED: 1, COMPLETED: 0 });
+    expect(analytics.applications.total).toBe(1);
+    expect(analytics.intakes.items.map((row) => row.title)).toEqual(["Army drive"]);
+    expect(analytics.intakes.items[0]).toMatchObject({ applications: 1, selected: 0 });
+    expect(analytics.intakes.total).toBe(1);
+
+    signInAs(navy.id);
+    expect((await getBranchAnalytics({})).applications.total).toBe(2);
+  });
+
+  it("splits the intake table into pages of ten", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    for (let index = 1; index <= 12; index += 1) {
+      await publishedIntake(recruiter.id, `Drive ${String(index).padStart(2, "0")}`);
+    }
+    signInAs(recruiter.id);
+    const first = await getBranchAnalytics({ page: 1 });
+    const second = await getBranchAnalytics({ page: 2 });
+    expect(first.intakes).toMatchObject({ total: 12, pageCount: 2 });
+    expect(first.intakes.items).toHaveLength(10);
+    expect(second.intakes.items).toHaveLength(2);
+  });
+});

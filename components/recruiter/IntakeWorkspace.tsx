@@ -9,7 +9,7 @@ import { RecruiterGuard } from "./RecruiterGuard";
 
 const text = messages.recruiter;
 
-export type WorkspaceTab = "overview" | "stages" | "applicants" | "selection" | "announcements";
+export type WorkspaceTab = "overview" | "stages" | "applicants" | "selection" | "announcements" | "analytics";
 
 const TABS: { id: WorkspaceTab; label: string; path: string }[] = [
   { id: "overview", label: text.nav.overview, path: "" },
@@ -17,6 +17,7 @@ const TABS: { id: WorkspaceTab; label: string; path: string }[] = [
   { id: "applicants", label: text.nav.applicants, path: "/applicants" },
   { id: "selection", label: text.nav.selection, path: "/selection" },
   { id: "announcements", label: text.nav.announcements, path: "/announcements" },
+  { id: "analytics", label: text.nav.analytics, path: "/analytics" },
 ];
 
 // Crumbs after the intake title: given as a list, or worked out from the intake when they need more of its data

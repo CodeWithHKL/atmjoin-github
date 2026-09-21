@@ -76,7 +76,7 @@ const MENU: MenuItem[] = [
 // Links per role. The first signed-in link becomes the main button.
 const ROLES: Record<Role, string[]> = {
   applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
-  recruiter: ["Intakes", "Logout"],
+  recruiter: ["Intakes", "Analytics", "Logout"],
   super_admin: ["Metrics", "Recruiters", "Audit log", "Settings", "Sensitive data", "Logout"],
 };
 
@@ -99,6 +99,7 @@ const LINK_HREF: Record<string, string> = {
   Notifications: "/notifications",
   Profile: "/profile",
   Intakes: "/recruiter/intakes",
+  Analytics: "/recruiter/analytics",
   Metrics: "/admin/metrics",
   Recruiters: "/admin/recruiters",
   "Audit log": "/admin/audit",
