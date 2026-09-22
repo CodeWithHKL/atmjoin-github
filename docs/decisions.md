@@ -101,3 +101,32 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - The owner's snippets in `alerts/` (light and filled alerts, a toast, a confirmation modal) are the design for every message and confirmation. They are copied into `components/feedback/`, not moved; `alerts/` stays as the reference and is excluded from type checking and linting.
 - Colours are tokens (`--alert-error`, `--alert-success`, `--alert-warning`, each with a text colour that has light and dark values) so message text passes contrast. Success keeps the owner's blue. The warning tone (amber) and the check icon for success are my additions in the same style.
 - Where each is used: results of forms and actions appear as inline alerts under the action (errors in red, success in blue); success of an action whose screen changes afterwards (withdraw, offer answers, finalize, confirm selection, publish, remove) is also a toast; every irreversible or consequential action asks first in a modal (native `<dialog>`: focus stays inside, Escape cancels, focus starts on Cancel). The browser's own confirm dialog is no longer used.
+
+## 2026-10-30 (Open and close times)
+- Intakes now have an open date-time and a close date-time (`opensAt`, `closesAt`, `timestamptz`), entered and shown in Malaysia time to the minute. Both are required; the form defaults to 00:00 opening and 23:59 closing. CONFIRMED by the owner. Existing intakes were migrated to 00:00 open and the end of 23:59 close on their old dates, so their behaviour is unchanged.
+- The close time covers its whole minute (stored as :59.999): an intake closing at 17:00 still accepts applications until 17:00:59.
+- Close time must be after the open time (equal times are rejected).
+- Verification can be finalized as soon as the close time has passed, no longer only on the day after the close date. This supersedes the 2026-10-23 rule. CONFIRMED by the owner.
+- Unchanged: the open time is frozen once applications exist; the close time cannot be extended after Verification is finalized (a later time on the same day counts as an extension); overlap warnings compare the full date-times (touching counts). Offer deadlines stay date-only (end of that day).
+- Days left are still whole Malaysia calendar days; "closes today" shows until the close time, then "Closed".
+
+## 2026-10-30 (Stage filter on the intake list)
+- An intake's current stage is the first of the five stages that is not finalized; "Finished" once all five are. Drafts have no stage. It is derived on read, with no stored field. PROPOSED (the spec has no rule for it).
+- The recruiter intake list can filter by this stage (combined with status, track and search) and shows it on each non-draft row.
+
+## 2026-10-30 (Stage states on the Stages page)
+- Each stage on the recruiter Stages page is Finalized (lock icon: results and schedule are locked), Current (the first stage not finalized, only on a published intake) or Upcoming. A draft has no current stage. PROPOSED.
+- Upcoming stages do not offer Finalize; they say the previous stage must be finalized first. The finalize gate itself is unchanged.
+
+## 2026-10-30 (Recruiter analytics)
+- Recruiters get analytics in two places: an Analytics page for their own branch (`/recruiter/analytics`, linked from the menu) and an Analytics tab inside each intake. The super admin's cross-branch counts are unchanged. CONFIRMED by the owner.
+- Charts use `recharts` 3.10.1 (pinned); the owner chose a chart library over plain CSS bars. It is loaded only by the analytics components.
+- Counts only: no names, IC numbers, scores or medical data are queried. Withdrawn applicants are left out of the stage funnel but counted in the application totals. A rejection with no recorded stage is shown as "Final selection". PROPOSED.
+- "Places held" = selected applicants whose offer is pending or accepted; a pending offer past its deadline is no response (derived on read, as everywhere else).
+- Every chart has a text summary and a "View as table"; outcome colours are the fixed status colours and always come with a word.
+
+## 2026-10-30 (Super admin charts and branch filter)
+- `/admin/metrics` now has charts and a branch filter: all branches (default), a chosen subset (comparison) or one branch (its own funnel, rejections, applications over time and offers). The selection is the `?branches=ARMY,NAVY` URL parameter; a junk or empty value shows every branch. CONFIRMED by the owner.
+- From the all-branches view, clicking a branch focuses on that branch; after that, clicking adds or removes branches, and removing the last one returns to all. PROPOSED.
+- Each branch keeps one fixed chart colour (Army aqua-green, Navy blue, Air Force orange). The branch brand colours failed the palette validator's lightness gate (navy is too dark), so validated categorical colours are used instead. They never double as status colours.
+- The existing per-branch count lists stay below the charts as "Numbers by branch", for the selected branches. Counts only: no personal data, and recruiters and applicants are refused by the query.
