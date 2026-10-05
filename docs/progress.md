@@ -28,6 +28,9 @@ Known gaps: the palette validator passed the blue (series) colour against the gr
 ## Branch colours in the super admin charts (2026-10-30, not yet committed)
 `--viz-army/navy/air` now hold the branch hues, stepped per mode (validator passes in light and dark). One-branch view: branch-coloured line and card edges, grey rejections. Typecheck, lint, 133 unit, 112 integration and `next build` pass; Playwright 40 of 41 in the full run, the failure being the intake-detail test that flakes only in the full run (passes alone 3 of 3; it clicks the first public intake, which other tests retire mid-run).
 
+## Windowed pager (2026-10-30, not yet committed)
+`PageNav` no longer draws a button for every page: up to 7 pages show all numbers, more show the first, the last and a window of five around the current page with an ellipsis (`pageNumbers` in `lib/pagination.ts`, unit tested). Shared by every list, no caller changed. Typecheck, lint, 137 unit tests, 42 Playwright tests (including a pager test on `/admin/audit`, skipped when the log has 7 pages or fewer) and `next build` pass. Checked at desktop and phone width.
+
 ## Small changes after the 7g report (all committed)
 Re-applying after a withdrawal while the intake is open (partial unique index); recruiter navbar button in the branch colour; breadcrumbs on the intake detail page and the recruiter pages; "Applied" label on intake cards; coloured application statuses and branch colour plus track label on application cards; coloured intake statuses and a filled selected status filter on /recruiter/intakes; "Showing 1 to 20 of 45" count on the recruiter intake list (`ResultCount`, not yet on other lists); alert, toast and confirmation components from the owner's `alerts/` folder (see the Feedback components section); `await connection()` in components that read the session, which cleared Next's crypto prerender warning.
 

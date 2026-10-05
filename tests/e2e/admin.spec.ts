@@ -170,3 +170,28 @@ test("an IC number is revealed only with a reason, and the audit log never holds
     retireIntake(intake.id);
   }
 });
+
+test("a long audit log shows a windowed pager, not a button for every page", async ({ page }) => {
+  await logInAs(page, ADMIN);
+  await page.goto("/admin/audit?page=4");
+  const pager = page.getByRole("navigation", { name: "Pagination" });
+  await expect(pager).toBeVisible();
+
+  // Needs enough entries for more than seven pages; a fresh database has fewer, so there is nothing to window
+  const pageLinks = pager.getByRole("link", { name: /^Page \d+$/ });
+  const labels = await pageLinks.evaluateAll((links) => links.map((link) => link.getAttribute("aria-label") ?? ""));
+  const last = Math.max(...labels.map((label) => Number(label.replace("Page ", ""))));
+  test.skip(last <= 7, "The audit log needs more than 7 pages to show a windowed pager");
+
+  // First, last, and a window around page 4, with the gap marked: far fewer links than pages
+  expect(labels.length).toBeLessThanOrEqual(9);
+  await expect(pager.getByRole("link", { name: "Page 1", exact: true })).toBeVisible();
+  await expect(pager.getByRole("link", { name: `Page ${last}`, exact: true })).toBeVisible();
+  await expect(pager.getByRole("link", { name: "Page 4", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(pager.getByText("…")).toHaveCount(1);
+
+  // Following the last link lands on the last page, whose window ends there
+  await pager.getByRole("link", { name: `Page ${last}`, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`page=${last}$`));
+  await expect(pager.getByRole("link", { name: `Page ${last}`, exact: true })).toHaveAttribute("aria-current", "page");
+});

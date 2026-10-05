@@ -38,3 +38,29 @@ export function resultRange(page: Pick<Page<unknown>, "page" | "pageSize" | "tot
   const from = (page.page - 1) * page.pageSize + 1;
   return { from, to: from + page.items.length - 1, total: page.total };
 }
+
+const FEW_PAGES = 7;
+const WINDOW = 5;
+
+/**
+ * The page links to draw: every page when there are few, otherwise the first page, the last page and a window of
+ * five around the current one, with "gap" where pages are hidden. A gap that would hide a single page shows that
+ * page instead, so an ellipsis never stands for just one number.
+ */
+export function pageNumbers(page: number, pageCount: number): (number | "gap")[] {
+  if (pageCount <= FEW_PAGES) return Array.from({ length: pageCount }, (_, index) => index + 1);
+
+  // Keep the window the same width at the ends, so the pager does not jump as you move through the list
+  const start = Math.max(1, Math.min(page - 2, pageCount - (WINDOW - 1)));
+  const shown = new Set([1, pageCount, ...Array.from({ length: WINDOW }, (_, index) => start + index)]);
+  const sorted = [...shown].sort((a, b) => a - b);
+
+  const result: (number | "gap")[] = [];
+  sorted.forEach((number, index) => {
+    const previous = sorted[index - 1];
+    if (previous !== undefined && number - previous === 2) result.push(previous + 1);
+    else if (previous !== undefined && number - previous > 2) result.push("gap");
+    result.push(number);
+  });
+  return result;
+}

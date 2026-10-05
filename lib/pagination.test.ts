@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPage, pageWindow, resultRange } from "./pagination";
+import { buildPage, pageNumbers, pageWindow, resultRange } from "./pagination";
 
 const page = (items: number, pageNumber: number, total: number, pageSize = 20) =>
   buildPage(
@@ -32,5 +32,36 @@ describe("resultRange", () => {
 describe("pageWindow", () => {
   it("skips the earlier pages", () => {
     expect(pageWindow(3, 20)).toEqual({ skip: 40, take: 20 });
+  });
+});
+
+describe("pageNumbers", () => {
+  it("shows every page when there are few", () => {
+    expect(pageNumbers(1, 1)).toEqual([1]);
+    expect(pageNumbers(3, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("windows the start, middle and end of a long list", () => {
+    expect(pageNumbers(1, 59)).toEqual([1, 2, 3, 4, 5, "gap", 59]);
+    expect(pageNumbers(30, 59)).toEqual([1, "gap", 28, 29, 30, 31, 32, "gap", 59]);
+    expect(pageNumbers(58, 59)).toEqual([1, "gap", 55, 56, 57, 58, 59]);
+    expect(pageNumbers(59, 59)).toEqual([1, "gap", 55, 56, 57, 58, 59]);
+  });
+
+  it("shows a single hidden page instead of an ellipsis", () => {
+    expect(pageNumbers(5, 9)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(pageNumbers(4, 12)).toEqual([1, 2, 3, 4, 5, 6, "gap", 12]);
+    expect(pageNumbers(7, 11)).toEqual([1, "gap", 5, 6, 7, 8, 9, 10, 11]);
+    expect(pageNumbers(7, 12)).toEqual([1, "gap", 5, 6, 7, 8, 9, "gap", 12]);
+  });
+
+  it("always includes the current page, the first and the last", () => {
+    for (let page = 1; page <= 20; page += 1) {
+      const numbers = pageNumbers(page, 20);
+      expect(numbers).toContain(page);
+      expect(numbers[0]).toBe(1);
+      expect(numbers.at(-1)).toBe(20);
+      expect(numbers.length).toBeLessThanOrEqual(9);
+    }
   });
 });
