@@ -50,6 +50,30 @@ test("the branch filter compares all, some, or one branch with charts", async ({
   await expect(page.getByRole("heading", { name: "Army (TDM)" })).toBeVisible();
 });
 
+test("the year picker defaults to this year and keeps the branch choice", async ({ page }) => {
+  const thisYear = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).slice(0, 4);
+  await logInAs(page, ADMIN);
+  await page.goto("/admin/metrics");
+
+  // One dropdown, not a chip per year; it starts on the current year, and the page says so
+  const year = page.getByLabel("Year");
+  await expect(year).toHaveValue(thisYear);
+  await expect(page.getByText(`Comparing Army (TDM), Navy (TLDM), Air Force (TUDM), ${thisYear}`)).toBeVisible();
+  await expect(year.locator("option").first()).toHaveText("All years");
+
+  // All years is one choice away, and branches picked afterwards keep it
+  await year.selectOption("all");
+  await expect(page).toHaveURL(/year=all$/);
+  await expect(page.getByText(/Comparing .*, all years\./)).toBeVisible();
+  await page.getByRole("link", { name: "Army (TDM)" }).first().click();
+  await expect(page).toHaveURL(/branches=ARMY&year=all$/);
+
+  // And a year picked while a branch is chosen keeps the branch
+  await page.getByLabel("Year").selectOption(thisYear);
+  await expect(page).toHaveURL(new RegExp(`branches=ARMY&year=${thisYear}$`));
+  await expect(page.getByText("Showing Army (TDM)")).toBeVisible();
+});
+
 test("a recruiter is told the admin pages are not for them", async ({ page }) => {
   await logInAs(page, "recruiter.army@demo.atmjoin.test");
   await page.goto("/admin/recruiters");

@@ -11,14 +11,19 @@ export const BRANCH_COLOUR: Record<Branch, string> = {
   AIR_FORCE: "var(--viz-air)",
 };
 
-const hrefFor = (selected: readonly Branch[]) => {
-  const param = branchSelectionParam(selected);
-  return param ? `/admin/metrics?branches=${param}` : "/admin/metrics";
+// The year choice rides along, so changing the branches never resets it
+const hrefFor = (selected: readonly Branch[], year: string) => {
+  const search = new URLSearchParams();
+  const branches = branchSelectionParam(selected);
+  if (branches) search.set("branches", branches);
+  if (year) search.set("year", year);
+  const query = search.toString().replaceAll("%2C", ",");
+  return query ? `/admin/metrics?${query}` : "/admin/metrics";
 };
 
 // Links, so the view works without client JS and every selection has its own URL. From "all" a branch focuses the view; then they toggle in and out;
 // the swatch is the colour that branch keeps in every chart, so a filter never repaints the others.
-export function BranchFilter({ selected }: { selected: readonly Branch[] }) {
+export function BranchFilter({ selected, year }: { selected: readonly Branch[]; year: string }) {
   const all = selected.length === ALL_BRANCHES.length;
   const chip = "inline-flex items-center gap-2 border px-3.5 py-1.5 text-sm font-semibold transition-colors";
   return (
@@ -29,7 +34,7 @@ export function BranchFilter({ selected }: { selected: readonly Branch[] }) {
       <ul className="flex flex-wrap gap-2">
         <li>
           <Link
-            href={hrefFor(ALL_BRANCHES)}
+            href={hrefFor(ALL_BRANCHES, year)}
             aria-current={all ? "true" : undefined}
             className={`${chip} ${all ? "border-(--fg) bg-(--fg) text-(--bg)" : "border-(--line) hover:border-(--fg)"}`}
           >
@@ -41,7 +46,7 @@ export function BranchFilter({ selected }: { selected: readonly Branch[] }) {
           return (
             <li key={branch}>
               <Link
-                href={hrefFor(pickBranch(selected, branch))}
+                href={hrefFor(pickBranch(selected, branch), year)}
                 aria-current={active && !all ? "true" : undefined}
                 className={`${chip} ${active && !all ? "border-(--fg)" : "border-(--line) hover:border-(--fg)"}`}
               >

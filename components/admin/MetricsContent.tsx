@@ -12,7 +12,7 @@ export async function MetricsContent({ searchParams }: { searchParams: Promise<P
   const params = await searchParams;
   return (
     <AdminPage active="metrics" title={text.title} intro={text.intro}>
-      <MetricsView branches={params.branches} />
+      <MetricsView branches={params.branches} year={params.year} />
     </AdminPage>
   );
 }

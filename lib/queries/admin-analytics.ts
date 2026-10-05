@@ -17,6 +17,7 @@ import { parseBranchSelection } from "@/lib/branch-selection";
 import { malaysiaToday, systemClock, type Clock } from "@/lib/clock";
 import { TIME_ZONE } from "@/lib/config";
 import { prisma } from "@/lib/db";
+import { currentMalaysiaYear, parseYearSelection, yearRange, type YearSelection } from "@/lib/year-selection";
 
 // Aggregates only: no name, IC number, score or medical value is selected anywhere in this file.
 
@@ -33,6 +34,10 @@ export interface BranchSlice {
 
 export interface AdminAnalytics {
   selected: Branch[];
+  /** The year shown (Malaysia time, by the year the intake opened), or every year. */
+  year: YearSelection;
+  /** Every year in which an intake opened, plus the current one and the one shown, newest first. */
+  years: number[];
   slices: BranchSlice[];
   /** Running application totals per branch on shared days, for the comparison line chart. */
   dailyMerged: MergedDailyRow<Branch>[];
@@ -46,20 +51,30 @@ interface ApplicationGroup {
   count: number;
 }
 
-/** Analytics for the chosen branches (all by default). Super admin only; recruiters and applicants are refused. */
-export async function getAdminAnalytics(rawBranches: unknown, clock: Clock = systemClock): Promise<AdminAnalytics> {
+/**
+ * Analytics for the chosen branches and year (every branch and the current year by default). An intake belongs to
+ * the year it opens in. Super admin only; recruiters and applicants are refused.
+ */
+export async function getAdminAnalytics(
+  filters: { branches?: unknown; year?: unknown } = {},
+  clock: Clock = systemClock,
+): Promise<AdminAnalytics> {
   await requireRole("super_admin");
-  const selected = parseBranchSelection(rawBranches);
+  const selected = parseBranchSelection(filters.branches);
   const today = malaysiaToday(clock);
+  const thisYear = currentMalaysiaYear(clock);
+  const year = parseYearSelection(filters.year, thisYear);
+  const { start, end } = yearRange(year);
 
   const intakeRows = await prisma.$queryRaw<{ branch: Branch; status: IntakeStatus; count: number; quota: number }[]>`
     SELECT i.branch, i.status, COUNT(*)::int AS count, COALESCE(SUM(i.quota), 0)::int AS quota
-    FROM "Intake" i WHERE i.branch::text = ANY(${selected}::text[])
+    FROM "Intake" i
+    WHERE i.branch::text = ANY(${selected}::text[]) AND i."opensAt" >= ${start} AND i."opensAt" < ${end}
     GROUP BY i.branch, i.status`;
   const applicationRows = await prisma.$queryRaw<ApplicationGroup[]>`
     SELECT i.branch, a.status, a."offerResponse", a."offerDeadline"::text AS deadline, COUNT(*)::int AS count
     FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
-    WHERE i.branch::text = ANY(${selected}::text[])
+    WHERE i.branch::text = ANY(${selected}::text[]) AND i."opensAt" >= ${start} AND i."opensAt" < ${end}
     GROUP BY i.branch, a.status, a."offerResponse", a."offerDeadline"`;
   // Withdrawn applicants left on their own, so they are not part of the stage funnel.
   const outcomeRows = await prisma.$queryRaw<{ branch: Branch; stage: Stage; outcome: ResultOutcome; count: number }[]>`
@@ -68,17 +83,27 @@ export async function getAdminAnalytics(rawBranches: unknown, clock: Clock = sys
     JOIN "Application" a ON a.id = r."applicationId"
     JOIN "Intake" i ON i.id = a."intakeId"
     WHERE i.branch::text = ANY(${selected}::text[]) AND a.status <> 'WITHDRAWN'
+      AND i."opensAt" >= ${start} AND i."opensAt" < ${end}
     GROUP BY i.branch, r.stage, r.outcome`;
   const rejectionRows = await prisma.$queryRaw<{ branch: Branch; stage: Stage | null; count: number }[]>`
     SELECT i.branch, a."rejectedAtStage" AS stage, COUNT(*)::int AS count
     FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
     WHERE i.branch::text = ANY(${selected}::text[]) AND a.status = 'REJECTED'
+      AND i."opensAt" >= ${start} AND i."opensAt" < ${end}
     GROUP BY i.branch, a."rejectedAtStage"`;
   const dayRows = await prisma.$queryRaw<{ branch: Branch; day: string; count: number }[]>`
     SELECT i.branch, to_char((a."appliedAt" AT TIME ZONE ${TIME_ZONE})::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
     FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
-    WHERE i.branch::text = ANY(${selected}::text[])
+    WHERE i.branch::text = ANY(${selected}::text[]) AND i."opensAt" >= ${start} AND i."opensAt" < ${end}
     GROUP BY i.branch, 2 ORDER BY 2`;
+
+  // Years to offer in the picker: any year an intake opened in (all branches), and always this year
+  const yearRows = await prisma.$queryRaw<{ year: number }[]>`
+    SELECT DISTINCT EXTRACT(YEAR FROM i."opensAt" AT TIME ZONE ${TIME_ZONE})::int AS year FROM "Intake" i`;
+  // The year in the URL is listed too, so the dropdown never shows a different year from the one on the page
+  const years = [...new Set([thisYear, ...(year === "all" ? [] : [year]), ...yearRows.map((row) => row.year)])].sort(
+    (a, b) => b - a,
+  );
 
   const slices = selected.map((branch): BranchSlice => {
     const intakesByStatus: Record<IntakeStatus, number> = { DRAFT: 0, PUBLISHED: 0, COMPLETED: 0 };
@@ -111,5 +136,5 @@ export async function getAdminAnalytics(rawBranches: unknown, clock: Clock = sys
   });
 
   const dailyByBranch = Object.fromEntries(slices.map((slice) => [slice.branch, slice.daily])) as Record<Branch, DailyPoint[]>;
-  return { selected, slices, dailyMerged: mergeDailySeries(dailyByBranch) };
+  return { selected, year, years, slices, dailyMerged: mergeDailySeries(dailyByBranch) };
 }

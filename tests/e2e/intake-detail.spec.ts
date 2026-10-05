@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// These read the public intake list while other specs create and retire intakes, so the first card can vanish
+// between the list and the click. One retry covers that without hiding a real failure.
+test.describe.configure({ retries: 1 });
+
 test("an intake card opens its detail page with requirements and a TBA schedule", async ({
   page,
 }) => {
