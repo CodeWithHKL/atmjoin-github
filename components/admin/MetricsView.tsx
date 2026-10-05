@@ -2,7 +2,7 @@ import { StatTile, StatTiles } from "@/components/analytics/StatTile";
 import { messages } from "@/lib/messages/en";
 import { getCrossBranchMetrics } from "@/lib/queries/admin";
 import { getAdminAnalytics, type BranchSlice } from "@/lib/queries/admin-analytics";
-import { BranchFilter } from "./BranchFilter";
+import { BRANCH_COLOUR, BranchFilter } from "./BranchFilter";
 import { BranchNumbers } from "./BranchNumbers";
 import { ComparisonCharts } from "./ComparisonCharts";
 import { SingleBranchCharts } from "./SingleBranchCharts";
@@ -18,6 +18,8 @@ export async function MetricsView({ branches }: { branches: string | string[] | 
   const numbers = await getCrossBranchMetrics();
   const { slices, selected } = data;
   const names = selected.map((branch) => messages.admin.branch[branch]);
+  // One branch on show: its colour edges the tiles and the charts
+  const accent = slices.length === 1 ? BRANCH_COLOUR[slices[0].branch] : undefined;
 
   return (
     <div className="space-y-8">
@@ -29,10 +31,18 @@ export async function MetricsView({ branches }: { branches: string | string[] | 
       </div>
 
       <StatTiles>
-        <StatTile label={text.tiles.applications} value={sum(slices, (slice) => slice.applications.total)} />
-        <StatTile label={text.tiles.selected} value={sum(slices, (slice) => slice.applications.byStatus.SELECTED)} />
-        <StatTile label={text.tiles.acceptedOffers} value={sum(slices, (slice) => slice.applications.offers.ACCEPTED)} />
-        <StatTile label={text.tiles.placesHeld} value={sum(slices, (slice) => slice.applications.placesHeld)} />
+        <StatTile label={text.tiles.applications} value={sum(slices, (slice) => slice.applications.total)} accent={accent} />
+        <StatTile
+          label={text.tiles.selected}
+          value={sum(slices, (slice) => slice.applications.byStatus.SELECTED)}
+          accent={accent}
+        />
+        <StatTile
+          label={text.tiles.acceptedOffers}
+          value={sum(slices, (slice) => slice.applications.offers.ACCEPTED)}
+          accent={accent}
+        />
+        <StatTile label={text.tiles.placesHeld} value={sum(slices, (slice) => slice.applications.placesHeld)} accent={accent} />
       </StatTiles>
 
       {sum(slices, (slice) => slice.applications.total) === 0 ? (

@@ -10,6 +10,7 @@ export function ChartCard({
   summary,
   tableHeaders,
   tableRows,
+  accent,
   children,
 }: {
   title: string;
@@ -17,10 +18,12 @@ export function ChartCard({
   summary: string;
   tableHeaders: string[];
   tableRows: (string | number)[][];
+  /** An optional edge colour, used when a page is about one branch. */
+  accent?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="border border-(--line) p-6">
+    <section className="border border-(--line) p-6" style={accent ? { borderTopColor: accent, borderTopWidth: 4 } : undefined}>
       <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">{title}</h2>
       {help && <p className="mt-1 max-w-2xl text-sm text-(--muted)">{help}</p>}
       <div role="img" aria-label={summary} className="mt-4">

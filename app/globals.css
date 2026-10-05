@@ -51,10 +51,11 @@
   --viz-label-on-warning: #0b0b0b;
   --viz-grid: #e1e0d9;
   --viz-axis: #c3c2b7;
-  /* One fixed colour per branch in comparison charts. Validated categorical slots (brand colours fail the lightness gate); never reused for statuses. */
-  --viz-army: #1baf7a;
-  --viz-navy: #2a78d6;
-  --viz-air: #eb6834;
+  /* One fixed colour per branch in the super admin charts: the branch hues, stepped per mode until the palette checker passes
+     (navy is lifted, and turns periwinkle on dark where a deep navy cannot be told apart from sky blue). Never reused for statuses. */
+  --viz-army: #15803d;
+  --viz-navy: #2549b8;
+  --viz-air: #1f9fe0;
   /* Alerts and toasts: the base colour is for icons and bars, the text colour is darker (lighter in dark mode) so
      the message passes contrast on its tinted background */
   --alert-error: #dc2626;
@@ -82,9 +83,9 @@
   --viz-series: #3987e5;
   --viz-grid: #2c2c2a;
   --viz-axis: #383835;
-  --viz-army: #199e70;
-  --viz-navy: #3987e5;
-  --viz-air: #d95926;
+  --viz-army: #1f9d55;
+  --viz-navy: #7570e6;
+  --viz-air: #1ba1cc;
   color-scheme: dark;
 }
 
@@ -102,9 +103,9 @@
     --viz-series: #3987e5;
     --viz-grid: #2c2c2a;
     --viz-axis: #383835;
-    --viz-army: #199e70;
-    --viz-navy: #3987e5;
-    --viz-air: #d95926;
+    --viz-army: #1f9d55;
+    --viz-navy: #7570e6;
+    --viz-air: #1ba1cc;
     color-scheme: dark;
   }
 }

@@ -29,6 +29,12 @@ test("the branch filter compares all, some, or one branch with charts", async ({
   await page.getByRole("link", { name: "Army (TDM)" }).first().click();
   await expect(page).toHaveURL(/branches=ARMY$/);
   await expect(page.getByText("Showing Army (TDM)")).toBeVisible();
+  // Each branch keeps its own colour: the swatch is the branch green, and the tiles and cards get a green edge
+  await expect(page.getByRole("link", { name: "Army (TDM)" }).first().locator("span")).toHaveCSS(
+    "background-color",
+    "rgb(21, 128, 61)",
+  );
+  await expect(page.locator("dl > div").first()).toHaveCSS("border-top-color", "rgb(21, 128, 61)");
   await expect(page.getByRole("heading", { name: "Applicants by stage" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Navy (TLDM)" })).toHaveCount(0);
 

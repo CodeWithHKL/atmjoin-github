@@ -17,7 +17,8 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // "2027-01-05" -> "5 Jan", read from the string so the viewer's time zone never shifts the day
 const shortDay = (value: string) => `${Number(value.slice(8, 10))} ${MONTHS[Number(value.slice(5, 7)) - 1]}`;
 
-export function DailyChart({ points }: { points: DailyChartPoint[] }) {
+// The line is the series blue unless the page is about one branch and passes that branch's colour
+export function DailyChart({ points, colour = "var(--viz-series)" }: { points: DailyChartPoint[]; colour?: string }) {
   return (
     <ResponsiveContainer width="100%" height={280} initialDimension={{ width: 640, height: 280 }}>
       <LineChart data={points} margin={{ top: 8, right: 24, bottom: 4, left: 0 }}>
@@ -36,10 +37,10 @@ export function DailyChart({ points }: { points: DailyChartPoint[] }) {
           type="monotone"
           dataKey="cumulative"
           name="cumulative"
-          stroke="var(--viz-series)"
+          stroke={colour}
           strokeWidth={2}
-          dot={points.length <= 31 ? { r: 4, fill: "var(--viz-series)", stroke: "var(--bg)", strokeWidth: 2 } : false}
-          activeDot={{ r: 5, fill: "var(--viz-series)", stroke: "var(--bg)", strokeWidth: 2 }}
+          dot={points.length <= 31 ? { r: 4, fill: colour, stroke: "var(--bg)", strokeWidth: 2 } : false}
+          activeDot={{ r: 5, fill: colour, stroke: "var(--bg)", strokeWidth: 2 }}
           isAnimationActive={false}
         />
       </LineChart>

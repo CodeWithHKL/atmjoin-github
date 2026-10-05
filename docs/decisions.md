@@ -130,3 +130,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - From the all-branches view, clicking a branch focuses on that branch; after that, clicking adds or removes branches, and removing the last one returns to all. PROPOSED.
 - Each branch keeps one fixed chart colour (Army aqua-green, Navy blue, Air Force orange). The branch brand colours failed the palette validator's lightness gate (navy is too dark), so validated categorical colours are used instead. They never double as status colours.
 - The existing per-branch count lists stay below the charts as "Numbers by branch", for the selected branches. Counts only: no personal data, and recruiters and applicants are refused by the query.
+
+## 2026-10-30 (Branch colours in the super admin charts)
+- The super admin charts now use the real branch hues instead of the stand-in colours: Army green, Navy blue, Air Force sky blue. They are stepped per mode until the palette checker passes: light `#15803d` / `#2549b8` / `#1f9fe0`, dark `#1f9d55` / `#7570e6` / `#1ba1cc`. On dark, Navy turns periwinkle because a deep navy cannot be told apart from sky blue on a dark background (every blue pair tried fell under the normal-vision floor). CONFIRMED by the owner. Supersedes the stand-in colours in the entry above.
+- In the one-branch view the branch colour draws the applications-over-time line and edges the tiles and chart cards; the rejections bars stay neutral grey so Army's green never reads as "good"; funnel and offers keep the reserved status colours. CONFIRMED by the owner.

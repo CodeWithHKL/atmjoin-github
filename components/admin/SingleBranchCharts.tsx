@@ -11,6 +11,8 @@ const analytics = messages.recruiter.analytics;
 
 // One branch: its own funnel by outcome, rejections, applications over time and offers
 export function SingleBranchCharts({ slice }: { slice: BranchSlice }) {
+  // The branch colour edges every card and draws the timeline; rejections stay grey so a green branch never reads as "good"
+  const accent = BRANCH_COLOUR[slice.branch];
   const rejectionRows = slice.rejections.map((entry) => ({
     label: entry.point === "FINAL_SELECTION" ? analytics.rejections.finalSelection : messages.stage[entry.point],
     applicants: entry.count,
@@ -24,6 +26,7 @@ export function SingleBranchCharts({ slice }: { slice: BranchSlice }) {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2">
       <ChartCard
+        accent={accent}
         title={analytics.funnel.title}
         help={`${analytics.funnel.help} ${analytics.countsNote}`}
         summary={slice.funnel.map((row) => analytics.funnel.summary(messages.stage[row.stage], row.reached)).join(". ")}
@@ -58,6 +61,7 @@ export function SingleBranchCharts({ slice }: { slice: BranchSlice }) {
       </ChartCard>
 
       <ChartCard
+        accent={accent}
         title={analytics.rejections.title}
         help={analytics.rejections.help}
         summary={rejectionRows.map((row) => `${row.label}: ${row.applicants}`).join(". ")}
@@ -69,22 +73,24 @@ export function SingleBranchCharts({ slice }: { slice: BranchSlice }) {
         ) : (
           <BarsChart
             rows={rejectionRows}
-            series={[{ key: "applicants", name: analytics.rejections.applicants, colour: BRANCH_COLOUR[slice.branch] }]}
+            series={[{ key: "applicants", name: analytics.rejections.applicants, colour: "var(--viz-neutral)" }]}
           />
         )}
       </ChartCard>
 
       <ChartCard
+        accent={accent}
         title={analytics.daily.title}
         help={analytics.daily.help}
         summary={`${analytics.daily.title}: ${slice.applications.total}`}
         tableHeaders={[analytics.daily.day, analytics.daily.added, analytics.daily.total]}
         tableRows={slice.daily.map((point) => [point.day, point.count, point.cumulative])}
       >
-        <DailyChart points={slice.daily} />
+        <DailyChart points={slice.daily} colour={accent} />
       </ChartCard>
 
       <ChartCard
+        accent={accent}
         title={analytics.offers.title}
         help={analytics.offers.help}
         summary={offerRows.map((row) => `${row.label}: ${row.applicants}`).join(". ")}
