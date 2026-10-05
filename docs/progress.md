@@ -5,34 +5,37 @@ Last updated: 2026-10-30
 ## Current phase
 Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Only find-your-fit (linked from the menu, no page) is missing.
 
-## Open and close times (2026-10-30, not yet committed)
+## Open and close times (2026-10-30)
 Intake `opensOn`/`closesOn` (date) became `opensAt`/`closesAt` (timestamptz) with migration `intake_open_close_times`, applied to the dev database. Pure rules compare Malaysia `YYYY-MM-DDTHH:mm` strings (`malaysiaNow`, `toMalaysiaDateTime`, `fromMalaysiaDateTime` in `lib/clock.ts`); the recruiter form uses `datetime-local`. The Verification gate now opens when the close time has passed. Typecheck, lint, 103 unit tests, 99 integration tests and `next build` pass. Playwright was not re-run. See decisions.md, 2026-10-30.
 Risks: the seeded intakes in the dev database were moved to open today by the owner and migrated to 00:00 / 23:59 on their dates; the e2e helper `open-intake-cli.ts` was updated but not run.
 
-## Locked fields on the intake form (2026-10-30, not yet committed)
+## Locked fields on the intake form (2026-10-30)
 The recruiter edit form now shows a lock badge ("Locked" with the reason as tooltip and screen-reader text) beside every field the server would refuse to change: track, criteria, weights, benchmarks and the open time once applications exist; every field on a completed intake. After Verification is finalized the close time carries the hint "can be shortened but not extended". The rules come from `intakeFieldLocks` in `lib/intake-rules.ts` (unit tested), next to `checkIntakeEdit`, which stays the server's authority. 34 Playwright tests pass (including the date-time change).
 
-## Stage filter on the intake list (2026-10-30, not yet committed)
+## Stage filter on the intake list (2026-10-30)
 `/recruiter/intakes` has a Stage filter (All, the five stages, Finished) and each non-draft row shows "Stage: ...". Pure helper `currentIntakeStage` in `lib/pipeline.ts`; the filter is in `listBranchIntakes` (`lib/queries/intakes.ts`). Typecheck, lint, 111 unit tests, 103 integration tests and the new Playwright test pass; `next build` was not run (dev server is up).
 
-## Stage states on the Stages page (2026-10-30, not yet committed)
+## Stage states on the Stages page (2026-10-30)
 `/recruiter/intakes/[id]/stages` shows a progress strip (five steps) and marks each card Finalized (lock), Current (yellow highlight, `aria-current="step"`) or Upcoming (dashed, Finalize replaced by "Finalize the previous stage first."). Pure helper `stageProgressState` in `lib/pipeline.ts`; colour tokens `--stage-*` in `app/globals.css`; `StageStateBadge` and `StageProgress` components. 35 Playwright tests, unit and integration tests pass. Not checked visually in light/dark or on a phone width.
 
-## Recruiter analytics (2026-10-30, not yet committed)
+## Recruiter analytics (2026-10-30)
 New `recharts` 3.10.1 dependency (owner-approved). Pure aggregation in `lib/analytics.ts` (unit tested), branch-scoped queries in `lib/queries/analytics.ts` (integration tested), chart components in `components/analytics/`, pages `/recruiter/analytics` (paged intake table, 10 per page) and `/recruiter/intakes/[id]/analytics` (new tab), "Analytics" in the recruiter menu. Colours are `--viz-*` tokens. Typecheck, lint, 122 unit, 109 integration and `next build` pass; Playwright 39/40 in the full run (the one failure, an intake-detail test, passes on its own and looks like a race with other tests retiring intakes). Checked visually in light and dark at desktop width, not on a phone.
 Known gaps: the palette validator passed the blue (series) colour against the grey neutral but flags grey as below the chroma floor by design (it is the context colour, never a category); the tooltip is Recharts' default shape with our colours; the super admin page has no charts.
 
-## Super admin charts and branch filter (2026-10-30, not yet committed)
+## Super admin charts and branch filter (2026-10-30)
 `/admin/metrics` gains comparison and single-branch charts and a branch filter (`BranchFilter`, `lib/branch-selection.ts`, `lib/queries/admin-analytics.ts`, `MultiDailyChart`, `--viz-army/navy/air` tokens). Typecheck, lint, 133 unit, 112 integration, 41 Playwright tests and `next build` pass. Checked visually in light and dark at desktop width, not on a phone. The dev database only has applicants for Army (plus leftover E2E intakes), so Navy and Air Force charts show "Nothing to show yet" until they have data. `next build` prints a warning about a stray package-lock.json in the user's home folder; it predates this work and is harmless.
 
-## Branch colours in the super admin charts (2026-10-30, not yet committed)
+## Branch colours in the super admin charts (2026-10-30)
 `--viz-army/navy/air` now hold the branch hues, stepped per mode (validator passes in light and dark). One-branch view: branch-coloured line and card edges, grey rejections. Typecheck, lint, 133 unit, 112 integration and `next build` pass; Playwright 40 of 41 in the full run, the failure being the intake-detail test that flakes only in the full run (passes alone 3 of 3; it clicks the first public intake, which other tests retire mid-run).
 
-## Windowed pager (2026-10-30, not yet committed)
+## Windowed pager (2026-10-30)
 `PageNav` no longer draws a button for every page: up to 7 pages show all numbers, more show the first, the last and a window of five around the current page with an ellipsis (`pageNumbers` in `lib/pagination.ts`, unit tested). Shared by every list, no caller changed. Typecheck, lint, 137 unit tests, 42 Playwright tests (including a pager test on `/admin/audit`, skipped when the log has 7 pages or fewer) and `next build` pass. Checked at desktop and phone width.
 
-## Year filter on /admin/metrics (2026-10-30, not yet committed)
+## Year filter on /admin/metrics (2026-10-30)
 `?year=2026` (default: this year) or `?year=all`, one dropdown (`YearSelect`), by the year the intake opens (`lib/year-selection.ts`, unit tested); `getAdminAnalytics` and `getCrossBranchMetrics` take the range. The branch chips keep the year in their links. Existing admin integration tests now pass `year: "all"` because their intakes open in 2000. Typecheck, lint, 145 unit, 115 integration, 43 Playwright and `next build` pass. The intake-detail Playwright spec now retries once: it flaked three times in full runs because it clicks the first public intake while other specs retire theirs.
+
+## Logout confirmation (2026-10-30)
+Logout in `SiteNavbar` (desktop account menu and mobile drawer) asks "Log out?" through the shared `useFeedback().confirm` modal before calling `logOut`; text in `messages.logout`. The auth Playwright test cancels once, then confirms. Checked on desktop and a 390px phone. There is no "you have been logged out" toast, because the page reloads after sign-out.
 
 ## Small changes after the 7g report (all committed)
 Re-applying after a withdrawal while the intake is open (partial unique index); recruiter navbar button in the branch colour; breadcrumbs on the intake detail page and the recruiter pages; "Applied" label on intake cards; coloured application statuses and branch colour plus track label on application cards; coloured intake statuses and a filled selected status filter on /recruiter/intakes; "Showing 1 to 20 of 45" count on the recruiter intake list (`ResultCount`, not yet on other lists); alert, toast and confirmation components from the owner's `alerts/` folder (see the Feedback components section); `await connection()` in components that read the session, which cleared Next's crypto prerender warning.

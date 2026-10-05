@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { confirmDialog } from "./helpers";
 
 // Demo password is set in prisma/seed.ts (fake data).
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "";
@@ -13,6 +14,14 @@ test("a visitor can sign up, is logged in, and can log out", async ({ page }) =>
   await expect(page).toHaveURL("/");
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Logout" }).click();
+  // Asks first; cancelling keeps the session
+  await expect(page.getByRole("dialog").getByText("Log out?")).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Apply Now" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("button", { name: "Logout" }).click();
+  await confirmDialog(page, "Log out");
   await expect(page.getByRole("link", { name: "Apply Now" })).toBeVisible();
 });
 

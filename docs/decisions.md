@@ -138,3 +138,6 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 ## 2026-10-30 (Year filter on the super admin metrics)
 - `/admin/metrics` is shown for one year at a time, defaulting to the current year (Malaysia time), with "All years" as an option. An intake belongs to the year it opens in (the same year as in its code, and stable because the open time is frozen once applications exist), and all of its applications, results and offers follow it. Year boundaries are midnight on 1 January in Malaysia time. CONFIRMED by the owner.
 - The picker is a single dropdown (years that have intakes, plus the current year and the one shown, newest first), not a chip per year, so it stays one size as years accumulate. The year and the branch filter keep each other's value when changed. PROPOSED.
+
+## 2026-10-30 (Logout asks first)
+- Choosing Logout in the account menu or the mobile menu opens the same confirmation modal as the other consequential actions ("Log out?"), and only a confirm ends the session; Cancel keeps it. PROPOSED.

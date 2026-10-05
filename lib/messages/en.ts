@@ -22,6 +22,11 @@ export const messages = {
     confirm: "Confirm",
     areYouSure: "Please check before you continue.",
   },
+  logout: {
+    title: "Log out?",
+    description: "You will need to log in again to use your account.",
+    confirm: "Log out",
+  },
   auth: {
     loginTitle: "Log in",
     loginIntro: "Use the email and password you signed up with.",

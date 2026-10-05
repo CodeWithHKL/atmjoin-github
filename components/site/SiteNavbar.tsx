@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { BRANCHES } from "../branches/data";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Moon, Sun, User } from "lucide-react";
 import { logOut } from "@/app/actions/auth";
+import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import type { Branch } from "@/generated/prisma/enums";
+import { messages } from "@/lib/messages/en";
 import type { CSSProperties } from "react";
 import "./site.css";
 
@@ -155,6 +157,18 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
     ? ({ "--accent": branchInfo.accent, "--on-accent": branchInfo.onAccent } as CSSProperties)
     : undefined;
   const pathname = usePathname();
+  const { confirm } = useFeedback();
+  const [, startLogout] = useTransition();
+  // Asks first, so a stray click on the menu does not end the session
+  const confirmLogout = async () => {
+    const confirmed = await confirm({
+      title: messages.logout.title,
+      description: messages.logout.description,
+      confirmLabel: messages.logout.confirm,
+      icon: "help",
+    });
+    if (confirmed) startLogout(() => logOut());
+  };
   const theme = useSyncExternalStore(subscribeSaved, getSaved, () => "system" as Theme);
   const deviceDark = useSyncExternalStore(subscribeDevice, getDeviceDark, () => false);
   const [openTab, setOpenTab] = useState<number | null>(null);
@@ -371,11 +385,9 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                       {links.map((l) => (
                         <li key={l}>
                           {l === "Logout" ? (
-                            <form action={logOut}>
-                              <button type="submit" className="nd-logout">
-                                {l}
-                              </button>
-                            </form>
+                            <button type="button" className="nd-logout" onClick={confirmLogout}>
+                              {l}
+                            </button>
                           ) : (
                             <a href={linkHref(l)}>{l}</a>
                           )}
@@ -497,11 +509,9 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
               {links.map((l) => (
                 <li key={l}>
                   {l === "Logout" ? (
-                    <form action={logOut}>
-                      <button type="submit" className="nd-mlink nd-logout w-full text-left">
-                        <Lbl>{l}</Lbl>
-                      </button>
-                    </form>
+                    <button type="button" className="nd-mlink nd-logout w-full text-left" onClick={confirmLogout}>
+                      <Lbl>{l}</Lbl>
+                    </button>
                   ) : (
                     <a className="nd-mlink" href={linkHref(l)}>
                       <Lbl>{l}</Lbl>
