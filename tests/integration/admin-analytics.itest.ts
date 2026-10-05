@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { getCrossBranchMetrics } from "@/lib/queries/admin";
 import { getAdminAnalytics } from "@/lib/queries/admin-analytics";
 import { yearRange } from "@/lib/year-selection";
+import type { IntakeInput } from "@/lib/validation/intake";
 import { createApplicant, createRecruiter, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
@@ -78,10 +79,16 @@ describe("super admin analytics", () => {
 
 describe("super admin analytics by year", () => {
   // Applications can only be made while an intake is open, so each intake is moved into its year afterwards
-  async function intakeOpenedAt(branch: Branch, title: string, opensAt: string, applicants: number) {
+  async function intakeOpenedAt(
+    branch: Branch,
+    title: string,
+    opensAt: string,
+    applicants: number,
+    overrides: Partial<IntakeInput> = {},
+  ) {
     const recruiter = await createRecruiter(branch, `${branch.toLowerCase()}-${title}`);
     signInAs(recruiter.id);
-    const created = await createIntake(intakeInput({ title }), { acknowledgeOverlap: true });
+    const created = await createIntake(intakeInput({ title, ...overrides }), { acknowledgeOverlap: true });
     if (!created.ok) throw new Error(`create failed: ${created.error}`);
     await publishIntake(created.intakeId);
     for (let index = 1; index <= applicants; index += 1) {
@@ -142,5 +149,59 @@ describe("super admin analytics by year", () => {
     expect((await getCrossBranchMetrics(yearRange(2025))).ARMY.applicationsByStatus.IN_PROGRESS).toBe(1);
     expect((await getCrossBranchMetrics(yearRange(2026))).ARMY.intakesByStatus.PUBLISHED).toBe(1);
     expect((await getCrossBranchMetrics()).ARMY.applicationsByStatus.IN_PROGRESS).toBe(3);
+  });
+});
+
+describe("super admin analytics by track", () => {
+  const enlistment = { track: "ENLISTMENT", minEducation: "SPM", minCgpa: null } as const;
+
+  // The same helper as the year tests, with an intake of another track
+  async function twoTracks() {
+    const recruiter = await createRecruiter("ARMY", "army-tracks");
+    signInAs(recruiter.id);
+    const make = async (title: string, applicants: number, overrides: Partial<IntakeInput>) => {
+      const created = await createIntake(intakeInput({ title, ...overrides }), { acknowledgeOverlap: true });
+      if (!created.ok) throw new Error(`create failed: ${created.error}`);
+      await publishIntake(created.intakeId);
+      for (let index = 1; index <= applicants; index += 1) {
+        const applicant = await createApplicant(`${title}-${index}`.replaceAll(" ", ""));
+        signInAs(applicant.id);
+        const result = await applyToIntake(created.intakeId);
+        if (!result.ok) throw new Error(`apply failed: ${result.error}`);
+      }
+      signInAs(recruiter.id);
+    };
+    await make("Officer drive", 1, {});
+    await make("Enlistment drive", 2, enlistment);
+    const admin = await createSuperAdmin();
+    signInAs(admin.id);
+  }
+
+  it("separates intakes by track, and counts both when no track is chosen", async () => {
+    await twoTracks();
+    const total = async (track: unknown) =>
+      (await getAdminAnalytics({ branches: "ARMY", year: "all", track })).slices[0].applications.total;
+
+    expect(await total("OFFICER")).toBe(1);
+    expect(await total("ENLISTMENT")).toBe(2);
+    expect(await total("SPECIALIST")).toBe(0);
+    expect(await total(undefined)).toBe(3);
+    expect(await total("PILOT")).toBe(3);
+  });
+
+  it("returns the chosen track and applies it to intake counts and quota", async () => {
+    await twoTracks();
+    const officer = await getAdminAnalytics({ branches: "ARMY", year: "all", track: "OFFICER" });
+    expect(officer.track).toBe("OFFICER");
+    expect(officer.slices[0].intakesByStatus.PUBLISHED).toBe(1);
+    expect((await getAdminAnalytics({ branches: "ARMY", year: "all" })).track).toBe("all");
+  });
+
+  it("applies the track to the count lists too", async () => {
+    await twoTracks();
+    const metrics = (tracks?: ("OFFICER" | "ENLISTMENT" | "SPECIALIST")[]) => getCrossBranchMetrics(yearRange("all"), tracks);
+    expect((await metrics(["OFFICER"])).ARMY.applicationsByStatus.IN_PROGRESS).toBe(1);
+    expect((await metrics(["ENLISTMENT"])).ARMY.intakesByStatus.PUBLISHED).toBe(1);
+    expect((await metrics()).ARMY.applicationsByStatus.IN_PROGRESS).toBe(3);
   });
 });

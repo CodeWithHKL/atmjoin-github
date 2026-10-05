@@ -37,6 +37,9 @@ Known gaps: the palette validator passed the blue (series) colour against the gr
 ## Logout confirmation (2026-10-30)
 Logout in `SiteNavbar` (desktop account menu and mobile drawer) asks "Log out?" through the shared `useFeedback().confirm` modal before calling `logOut`; text in `messages.logout`. The auth Playwright test cancels once, then confirms. Checked on desktop and a 390px phone. There is no "you have been logged out" toast, because the page reloads after sign-out.
 
+## Track filter on /admin/metrics (2026-10-30)
+`?track=OFFICER|ENLISTMENT|SPECIALIST` (default all), one dropdown in `MetricsSelects` (replacing `YearSelect`, which held only the year), `lib/track-selection.ts` (unit tested), and a track condition in `getAdminAnalytics` and `getCrossBranchMetrics`. Branch chips keep year and track in their links. Typecheck, lint, 150 unit, 118 integration and 44 Playwright tests pass. Checked at desktop and phone width. Not done: a chart that compares tracks side by side.
+
 ## Small changes after the 7g report (all committed)
 Re-applying after a withdrawal while the intake is open (partial unique index); recruiter navbar button in the branch colour; breadcrumbs on the intake detail page and the recruiter pages; "Applied" label on intake cards; coloured application statuses and branch colour plus track label on application cards; coloured intake statuses and a filled selected status filter on /recruiter/intakes; "Showing 1 to 20 of 45" count on the recruiter intake list (`ResultCount`, not yet on other lists); alert, toast and confirmation components from the owner's `alerts/` folder (see the Feedback components section); `await connection()` in components that read the session, which cleared Next's crypto prerender warning.
 

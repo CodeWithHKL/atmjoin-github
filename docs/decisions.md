@@ -141,3 +141,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 
 ## 2026-10-30 (Logout asks first)
 - Choosing Logout in the account menu or the mobile menu opens the same confirmation modal as the other consequential actions ("Log out?"), and only a confirm ends the session; Cancel keeps it. PROPOSED.
+
+## 2026-10-30 (Track filter on the super admin metrics)
+- `/admin/metrics` can be narrowed to one track (Officer, Enlistment or Specialist) with a Track dropdown beside the Year dropdown; "All tracks" is the default. It filters by the track of the intake, combines with the branch and year filters, and applies to the tiles, charts and count lists. A junk or missing value means all tracks. CONFIRMED by the owner.
+- One track at a time, not a multi-select, and no side-by-side comparison of tracks yet. PROPOSED.
+- Year and Track share one form, so changing either keeps the other (and the branch choice); the form sends every dropdown, so a URL can carry `track=all`, which means the same as no value.

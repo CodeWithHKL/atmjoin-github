@@ -3,15 +3,15 @@ import { messages } from "@/lib/messages/en";
 import { branchSelectionParam } from "@/lib/branch-selection";
 import { getCrossBranchMetrics } from "@/lib/queries/admin";
 import { getAdminAnalytics, type BranchSlice } from "@/lib/queries/admin-analytics";
+import { selectedTracks, trackParam } from "@/lib/track-selection";
 import { currentMalaysiaYear, yearParam, yearRange } from "@/lib/year-selection";
 import { BRANCH_COLOUR, BranchFilter } from "./BranchFilter";
 import { BranchNumbers } from "./BranchNumbers";
 import { ComparisonCharts } from "./ComparisonCharts";
+import { MetricsSelects } from "./MetricsSelects";
 import { SingleBranchCharts } from "./SingleBranchCharts";
-import { YearSelect } from "./YearSelect";
 
 const text = messages.admin.metrics;
-const analytics = messages.recruiter.analytics;
 
 const sum = (slices: BranchSlice[], pick: (slice: BranchSlice) => number) =>
   slices.reduce((total, slice) => total + pick(slice), 0);
@@ -19,14 +19,17 @@ const sum = (slices: BranchSlice[], pick: (slice: BranchSlice) => number) =>
 export async function MetricsView({
   branches,
   year,
+  track,
 }: {
   branches: string | string[] | undefined;
   year: string | string[] | undefined;
+  track: string | string[] | undefined;
 }) {
-  const data = await getAdminAnalytics({ branches, year });
-  const numbers = await getCrossBranchMetrics(yearRange(data.year));
+  const data = await getAdminAnalytics({ branches, year, track });
+  const numbers = await getCrossBranchMetrics(yearRange(data.year), selectedTracks(data.track));
   const { slices, selected } = data;
   const yearText = text.yearText(data.year);
+  const trackText = text.trackText(data.track === "all" ? null : messages.recruiter.track[data.track]);
   const names = selected.map((branch) => messages.admin.branch[branch]);
   // One branch on show: its colour edges the tiles and the charts
   const accent = slices.length === 1 ? BRANCH_COLOUR[slices[0].branch] : undefined;
@@ -34,10 +37,22 @@ export async function MetricsView({
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <BranchFilter selected={selected} year={yearParam(data.year, currentMalaysiaYear())} />
-        <YearSelect years={data.years} selected={data.year} branches={branchSelectionParam(selected)} />
+        <BranchFilter
+          selected={selected}
+          year={yearParam(data.year, currentMalaysiaYear())}
+          track={trackParam(data.track)}
+        />
+        <MetricsSelects
+          years={data.years}
+          year={data.year}
+          track={data.track}
+          branches={branchSelectionParam(selected)}
+        />
         <p className="text-sm text-(--muted)">
-          {selected.length === 1 ? text.showing(names[0], yearText) : text.comparing(names.join(", "), yearText)}.{" "}
+          {selected.length === 1
+            ? text.showing(names[0], yearText, trackText)
+            : text.comparing(names.join(", "), yearText, trackText)}
+          .{" "}
           {text.filterHint} {text.yearFilterHint}
         </p>
       </div>
@@ -59,7 +74,7 @@ export async function MetricsView({
 
       {sum(slices, (slice) => slice.applications.total) === 0 ? (
         <p className="text-(--muted)">
-          {data.year === "all" ? analytics.noData : text.noDataForYear(data.year)}
+          {data.year === "all" || data.track !== "all" ? text.noDataForFilters : text.noDataForYear(data.year)}
         </p>
       ) : slices.length === 1 ? (
         <SingleBranchCharts slice={slices[0]} />

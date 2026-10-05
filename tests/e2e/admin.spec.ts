@@ -63,15 +63,43 @@ test("the year picker defaults to this year and keeps the branch choice", async 
 
   // All years is one choice away, and branches picked afterwards keep it
   await year.selectOption("all");
-  await expect(page).toHaveURL(/year=all$/);
-  await expect(page.getByText(/Comparing .*, all years\./)).toBeVisible();
+  // A form sends every dropdown, so the default track rides along as track=all
+  await expect(page).toHaveURL(/year=all(&track=all)?$/);
+  await expect(page.getByText(/Comparing .*, all years, all tracks\./)).toBeVisible();
   await page.getByRole("link", { name: "Army (TDM)" }).first().click();
   await expect(page).toHaveURL(/branches=ARMY&year=all$/);
 
   // And a year picked while a branch is chosen keeps the branch
   await page.getByLabel("Year").selectOption(thisYear);
-  await expect(page).toHaveURL(new RegExp(`branches=ARMY&year=${thisYear}$`));
+  await expect(page).toHaveURL(new RegExp(`branches=ARMY&year=${thisYear}(&track=all)?$`));
   await expect(page.getByText("Showing Army (TDM)")).toBeVisible();
+});
+
+test("the track dropdown filters the metrics and keeps the other choices", async ({ page }) => {
+  await logInAs(page, ADMIN);
+  await page.goto("/admin/metrics?branches=ARMY&year=all");
+
+  // Starts on every track, with the three tracks to pick from
+  const track = page.getByLabel("Track");
+  await expect(track).toHaveValue("all");
+  await expect(track.locator("option")).toHaveText(["All tracks", "Officer", "Enlistment", "Specialist"]);
+  await expect(page.getByText("all tracks", { exact: false }).first()).toBeAttached();
+
+  // Choosing a track keeps the branch and the year, and the page says which intakes it shows
+  await track.selectOption("OFFICER");
+  await expect(page).toHaveURL(/branches=ARMY&year=all&track=OFFICER$/);
+  await expect(page.getByText("Showing Army (TDM), all years, Officer intakes")).toBeVisible();
+
+  // Changing the year keeps the track, and a branch chip keeps both
+  await page.getByLabel("Year").selectOption("all");
+  await expect(page).toHaveURL(/track=OFFICER/);
+  await page.getByRole("link", { name: "Navy (TLDM)" }).first().click();
+  await expect(page).toHaveURL(/year=all&track=OFFICER$/);
+  await expect(page.getByLabel("Track")).toHaveValue("OFFICER");
+
+  // A junk track shows every track again
+  await page.goto("/admin/metrics?track=PILOT");
+  await expect(page.getByLabel("Track")).toHaveValue("all");
 });
 
 test("a recruiter is told the admin pages are not for them", async ({ page }) => {

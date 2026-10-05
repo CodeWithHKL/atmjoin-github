@@ -5,6 +5,7 @@ import {
   Role,
   type ApplicationStatus,
   type Stage,
+  type Track,
 } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireRole } from "@/lib/auth/authz";
@@ -12,6 +13,7 @@ import { malaysiaToday, toDateOnly } from "@/lib/clock";
 import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
 import { prisma } from "@/lib/db";
 import { APPLICATION_CAP_KEY } from "@/lib/settings";
+import { ALL_TRACKS } from "@/lib/track-selection";
 import { yearRange } from "@/lib/year-selection";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 
@@ -87,6 +89,8 @@ function emptyMetrics(): BranchMetrics {
 export async function getCrossBranchMetrics(
   // Only intakes that opened in this range (see lib/year-selection.ts); every intake when omitted
   range: { start: Date; end: Date } = yearRange("all"),
+  // Only intakes of these tracks; every track when omitted
+  tracks: readonly Track[] = ALL_TRACKS,
 ): Promise<Record<Branch, BranchMetrics>> {
   await requireRole("super_admin");
   const today = toDateOnly(malaysiaToday());
@@ -95,15 +99,18 @@ export async function getCrossBranchMetrics(
   const [intakes, applications, stages, offers] = await Promise.all([
     prisma.$queryRaw<{ branch: Branch; status: IntakeStatus; count: number }[]>`
       SELECT branch, status, COUNT(*)::int AS count FROM "Intake"
-      WHERE "opensAt" >= ${start} AND "opensAt" < ${end} GROUP BY branch, status`,
+      WHERE "opensAt" >= ${start} AND "opensAt" < ${end} AND track::text = ANY(${tracks}::text[])
+      GROUP BY branch, status`,
     prisma.$queryRaw<{ branch: Branch; status: ApplicationStatus; count: number }[]>`
       SELECT i.branch, a.status, COUNT(*)::int AS count
       FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
-      WHERE i."opensAt" >= ${start} AND i."opensAt" < ${end} GROUP BY i.branch, a.status`,
+      WHERE i."opensAt" >= ${start} AND i."opensAt" < ${end} AND i.track::text = ANY(${tracks}::text[])
+      GROUP BY i.branch, a.status`,
     prisma.$queryRaw<{ branch: Branch; stage: Stage; count: number }[]>`
       SELECT i.branch, a."currentStage" AS stage, COUNT(*)::int AS count
       FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
       WHERE a.status = 'IN_PROGRESS' AND i."opensAt" >= ${start} AND i."opensAt" < ${end}
+        AND i.track::text = ANY(${tracks}::text[])
       GROUP BY i.branch, a."currentStage"`,
     prisma.$queryRaw<{ branch: Branch; offer: keyof BranchMetrics["offers"]; count: number }[]>`
       SELECT i.branch,
@@ -112,7 +119,7 @@ export async function getCrossBranchMetrics(
         COUNT(*)::int AS count
       FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
       WHERE a.status = 'SELECTED' AND a."offerResponse" IS NOT NULL
-        AND i."opensAt" >= ${start} AND i."opensAt" < ${end}
+        AND i."opensAt" >= ${start} AND i."opensAt" < ${end} AND i.track::text = ANY(${tracks}::text[])
       GROUP BY i.branch, offer`,
   ]);
 
