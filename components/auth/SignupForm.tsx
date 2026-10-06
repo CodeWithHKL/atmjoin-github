@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { logIn } from "@/app/actions/auth";
 import { signUpApplicant } from "@/app/actions/applicant-signup";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
@@ -13,29 +13,43 @@ const text = messages.auth;
 
 export function SignupForm() {
   const [error, setError] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const submit = (formData: FormData) =>
+  // A handler instead of a form action: React empties every field after an action finishes, which would wipe the
+  // email and password the person just typed whenever the form is sent back with a mistake
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
     startTransition(async () => {
+      setError(null);
+      // Quick feedback in the form; the server checks the same thing again
+      if (formData.get("password") !== formData.get("confirmPassword")) {
+        setConfirmError(text.errors.passwordMismatch);
+        return;
+      }
+      setConfirmError(null);
+
       const created = await signUpApplicant(formData);
       if (!created.ok) {
-        setError(
-          created.error === "email_taken" ? text.errors.emailTaken : text.errors.signupInvalid,
-        );
+        if (created.error === "mismatch") setConfirmError(text.errors.passwordMismatch);
+        else setError(created.error === "email_taken" ? text.errors.emailTaken : text.errors.signupInvalid);
         return;
       }
       // Signed in straight away; the action redirects on success
       const result = await logIn(formData);
       setError(text.errors[result.error]);
     });
+  };
 
   return (
-    <form action={submit} className="space-y-5">
+    <form onSubmit={submit} className="space-y-5">
       <TextField
         id="email"
         name="email"
         type="email"
         label={text.email}
+        tone="glass"
         autoComplete="email"
         required
       />
@@ -44,9 +58,22 @@ export function SignupForm() {
         name="password"
         type="password"
         label={text.password}
+        tone="glass"
         hint={text.passwordHint(PASSWORD_MIN_LENGTH)}
         autoComplete="new-password"
         minLength={PASSWORD_MIN_LENGTH}
+        required
+      />
+      <TextField
+        id="confirmPassword"
+        name="confirmPassword"
+        type="password"
+        label={text.confirmPassword}
+        tone="glass"
+        autoComplete="new-password"
+        minLength={PASSWORD_MIN_LENGTH}
+        error={confirmError ?? undefined}
+        onChange={() => setConfirmError(null)}
         required
       />
       <ActionFeedback
@@ -60,9 +87,9 @@ export function SignupForm() {
       >
         <span>{pending ? text.working : text.signupButton}</span>
       </button>
-      <p className="text-sm text-(--muted)">
+      <p className="text-sm text-(--glass-muted)">
         {text.haveAccount}{" "}
-        <Link href="/login" className="nd-sub font-semibold text-(--fg)">
+        <Link href="/login" className="nd-sub font-semibold text-(--glass-fg)">
           {text.loginButton}
         </Link>
       </p>

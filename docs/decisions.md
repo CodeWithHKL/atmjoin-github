@@ -146,3 +146,9 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - `/admin/metrics` can be narrowed to one track (Officer, Enlistment or Specialist) with a Track dropdown beside the Year dropdown; "All tracks" is the default. It filters by the track of the intake, combines with the branch and year filters, and applies to the tiles, charts and count lists. A junk or missing value means all tracks. CONFIRMED by the owner.
 - One track at a time, not a multi-select, and no side-by-side comparison of tracks yet. PROPOSED.
 - Year and Track share one form, so changing either keeps the other (and the branch choice); the form sends every dropdown, so a URL can carry `track=all`, which means the same as no value.
+
+## 2026-10-30 (Login and signup: full poster, glass card, password twice)
+- `/login` and `/signup` show the poster as a full-page background on every screen size, with the form in a centred liquid-glass card (blurred, saturated backdrop; light rim and sheen). The card is the same in both themes, with light text on a dark tint, because the picture is what sits behind it. The layout was directed by the owner (centred card chosen over left or right).
+- People whose system asks for less transparency (for example Windows with "Transparency effects" off, as on the owner's PC) get the same frosted card with a denser tint, not a flat one. Browsers without backdrop-filter get a solid dark card. Text contrast on the glass was measured on screenshots: at least 7.3:1 for white and 5.6:1 for the softer text, worst case.
+- Signup asks for the password twice. The two must match, checked in the form for quick feedback and again on the server (the action returns `mismatch` and creates no account). CONFIRMED by the owner.
+- Both forms are submitted by a handler instead of a React form action, because React empties every field after an action finishes, which wiped the email and password after a mistake.

@@ -64,6 +64,24 @@
   --alert-success-text: #1d4ed8;
   --alert-warning: #f59e0b;
   --alert-warning-text: #b45309;
+  /* Glass card on the login and signup pages: a dark tint with light ink over the poster. The same in both themes,
+     because the picture is what sits behind it, not the page colour. */
+  --glass-scrim: rgba(8, 8, 8, 0.45);
+  --glass-bg: rgba(18, 18, 18, 0.5);
+  --glass-bg-solid: #161616;
+  --glass-bg-reduced: rgba(18, 18, 18, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-highlight: rgba(255, 255, 255, 0.35);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --glass-shadow: rgba(0, 0, 0, 0.55);
+  --glass-sheen: rgba(255, 255, 255, 0.22);
+  --glass-sheen-soft: rgba(255, 255, 255, 0.08);
+  --glass-clear: rgba(255, 255, 255, 0);
+  --glass-field: rgba(255, 255, 255, 0.1);
+  --glass-field-border: rgba(255, 255, 255, 0.4);
+  --glass-fg: #fff;
+  --glass-muted: rgba(255, 255, 255, 0.82);
+  --glass-danger: #fecaca;
   --branch-army: #15803d;
   --branch-navy: #1e40af;
   --branch-air: #38bdf8;
@@ -137,4 +155,47 @@ dialog.feedback-dialog {
 }
 dialog.feedback-dialog::backdrop {
   background: var(--scrim);
+}
+
+/* Liquid-glass card: blurred and saturated backdrop, a light rim, an inner highlight and a soft specular sheen.
+   People who ask their system for less transparency (for example Windows with "Transparency effects" off) get the
+   same frosted card with a much denser tint; browsers without backdrop-filter get a solid dark card. */
+.auth-glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.5rem;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--glass-fg);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-edge),
+    0 30px 80px var(--glass-shadow);
+}
+.auth-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    var(--glass-sheen) 0%,
+    var(--glass-clear) 38%,
+    var(--glass-clear) 68%,
+    var(--glass-sheen-soft) 100%
+  );
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-glass {
+    background: var(--glass-bg-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .auth-glass {
+    background: var(--glass-bg-reduced);
+  }
 }

@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 test("a new applicant completes a profile and sees the saved message", async ({ page }) => {
   await page.goto("/signup");
   await page.getByLabel("Email").fill(`e2e.profile.${Date.now()}@example.test`);
-  await page.getByLabel("Password").fill("a-long-enough-password");
+  await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
+  await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL("/");
 
@@ -23,7 +24,8 @@ test("a new applicant completes a profile and sees the saved message", async ({ 
 test("an invalid IC number highlights the field", async ({ page }) => {
   await page.goto("/signup");
   await page.getByLabel("Email").fill(`e2e.profile2.${Date.now()}@example.test`);
-  await page.getByLabel("Password").fill("a-long-enough-password");
+  await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
+  await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL("/");
 

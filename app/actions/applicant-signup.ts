@@ -7,14 +7,19 @@ import { writeAudit } from "@/lib/audit";
 import { isUniqueViolation } from "@/lib/prisma-errors";
 import { applicantSignupSchema } from "@/lib/validation/auth";
 
-export type SignupResult = { ok: true } | { ok: false; error: "invalid" | "email_taken" };
+export type SignupResult = { ok: true } | { ok: false; error: "invalid" | "mismatch" | "email_taken" };
 
 export async function signUpApplicant(formData: FormData): Promise<SignupResult> {
   const parsed = applicantSignupSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
   });
-  if (!parsed.success) return { ok: false, error: "invalid" };
+  if (!parsed.success) {
+    // A mismatch is the one failure the form can explain to the person without revealing anything
+    const mismatch = parsed.error.issues.every((issue) => issue.path[0] === "confirmPassword");
+    return { ok: false, error: mismatch ? "mismatch" : "invalid" };
+  }
 
   const { email, password } = parsed.data;
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);

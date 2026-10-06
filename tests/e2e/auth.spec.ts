@@ -8,7 +8,8 @@ const uniqueEmail = () => `e2e.${Date.now()}@example.test`;
 test("a visitor can sign up, is logged in, and can log out", async ({ page }) => {
   await page.goto("/signup");
   await page.getByLabel("Email").fill(uniqueEmail());
-  await page.getByLabel("Password").fill("a-long-enough-password");
+  await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
+  await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page).toHaveURL("/");
@@ -38,7 +39,8 @@ test("a wrong password shows one generic error", async ({ page }) => {
 test("a short password is refused at signup", async ({ page }) => {
   await page.goto("/signup");
   await page.getByLabel("Email").fill(uniqueEmail());
-  await page.getByLabel("Password").fill("short");
+  await page.getByLabel("Password", { exact: true }).fill("short");
+  await page.getByLabel("Confirm password").fill("short");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/signup/);
 });
@@ -51,4 +53,39 @@ test("the demo applicant can log in", async ({ page }) => {
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
+});
+
+test("signup asks for the password twice and refuses a mismatch", async ({ page }) => {
+  const email = uniqueEmail();
+  await page.goto("/signup");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
+  await page.getByLabel("Confirm password").fill("a-different-password!!");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  // Nothing is sent: the person stays on the form with the reason under the second field
+  await expect(page.getByText("The two passwords do not match.")).toBeVisible();
+  await expect(page.getByLabel("Confirm password")).toHaveAttribute("aria-invalid", "true");
+  await expect(page).toHaveURL(/\/signup$/);
+
+  // Fixing the confirmation clears the message, and the account is then created and signed in
+  await page.getByLabel("Confirm password").fill("a-long-enough-password");
+  await expect(page.getByText("The two passwords do not match.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("login and signup sit on a full-page poster in a glass card, and only signup repeats the password", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await expect(page.locator(".auth-glass")).toBeVisible();
+  await expect(page.locator('img[src*="signup-bg"]')).toBeVisible();
+  await expect(page.getByLabel("Confirm password")).toHaveCount(0);
+
+  await page.goto("/signup");
+  await expect(page.locator(".auth-glass")).toBeVisible();
+  await expect(page.locator('img[src*="signup-bg"]')).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Confirm password")).toBeVisible();
 });
