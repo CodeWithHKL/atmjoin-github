@@ -82,6 +82,12 @@
   --glass-fg: #fff;
   --glass-muted: rgba(255, 255, 255, 0.82);
   --glass-danger: #fecaca;
+  /* Password strength meter on the glass card; each level also has a written label */
+  --glass-meter-track: rgba(255, 255, 255, 0.22);
+  --glass-meter-weak: #ff8a8a;
+  --glass-meter-fair: #fbbf24;
+  --glass-meter-good: #a3e635;
+  --glass-meter-strong: #4ade80;
   --branch-army: #15803d;
   --branch-navy: #1e40af;
   --branch-air: #38bdf8;

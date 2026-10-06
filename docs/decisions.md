@@ -152,3 +152,9 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - People whose system asks for less transparency (for example Windows with "Transparency effects" off, as on the owner's PC) get the same frosted card with a denser tint, not a flat one. Browsers without backdrop-filter get a solid dark card. Text contrast on the glass was measured on screenshots: at least 7.3:1 for white and 5.6:1 for the softer text, worst case.
 - Signup asks for the password twice. The two must match, checked in the form for quick feedback and again on the server (the action returns `mismatch` and creates no account). CONFIRMED by the owner.
 - Both forms are submitted by a handler instead of a React form action, because React empties every field after an action finishes, which wiped the email and password after a mistake.
+
+## 2026-10-30 (Password strength meter on signup)
+- Signup shows a strength meter under the password field, scored with zxcvbn (`@zxcvbn-ts/core` 4.2.0, `language-common` 4.1.3, `language-en` 4.1.1, pinned; added with the owner's approval). Four levels (Weak, Fair, Good, Strong) from zxcvbn's 0-4 score, written out as well as coloured, with one line of advice. CONFIRMED by the owner.
+- It is advice only: it never blocks the form, and the server's 10-character minimum stays the only rule. A password built from the person's own email is scored lower. Scoring happens in the browser; the password is not sent anywhere for it. PROPOSED.
+- The library and its dictionaries (about 1.6 MB uncompressed, about 0.8 MB gzip) are fetched the first time something is typed in the password field, on `/signup` only; `/login` and the other pages are unchanged.
+- The advice sentences come from the library's own English pack (the library's way of localising); labels and wrapper text are in `lib/messages/en.ts`, so a Bahasa Malaysia pack can be added next to both later.

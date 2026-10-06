@@ -7,6 +7,7 @@ import { signUpApplicant } from "@/app/actions/applicant-signup";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { PASSWORD_MIN_LENGTH } from "@/lib/config";
 import { messages } from "@/lib/messages/en";
+import { PasswordStrength } from "./PasswordStrength";
 import { TextField } from "./TextField";
 
 const text = messages.auth;
@@ -14,6 +15,9 @@ const text = messages.auth;
 export function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  // Only for the strength meter: the inputs themselves stay uncontrolled and are read from the form on submit
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [pending, startTransition] = useTransition();
 
   // A handler instead of a form action: React empties every field after an action finishes, which would wipe the
@@ -51,6 +55,7 @@ export function SignupForm() {
         label={text.email}
         tone="glass"
         autoComplete="email"
+        onChange={(event) => setEmail(event.target.value)}
         required
       />
       <TextField
@@ -62,8 +67,10 @@ export function SignupForm() {
         hint={text.passwordHint(PASSWORD_MIN_LENGTH)}
         autoComplete="new-password"
         minLength={PASSWORD_MIN_LENGTH}
+        onChange={(event) => setPassword(event.target.value)}
         required
       />
+      <PasswordStrength password={password} email={email} />
       <TextField
         id="confirmPassword"
         name="confirmPassword"

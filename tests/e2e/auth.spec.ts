@@ -89,3 +89,38 @@ test("login and signup sit on a full-page poster in a glass card, and only signu
   await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Confirm password")).toBeVisible();
 });
+
+test("signup shows how strong the password is, as advice only", async ({ page }) => {
+  await page.goto("/signup");
+  const meter = page.getByTestId("password-strength");
+  await expect(meter).toHaveCount(0);
+
+  // A common password is called weak, with the reason in words
+  await page.getByLabel("Password", { exact: true }).fill("password123");
+  await expect(meter).toContainText("Password strength: Weak");
+  await expect(meter).toContainText(/common|guess|easy/i);
+
+  // A long unusual passphrase is strong
+  await page.getByLabel("Password", { exact: true }).fill("cobalt-lantern-meadow-quartz-17");
+  await expect(meter).toContainText("Password strength: Strong");
+
+  // Clearing the field hides it again
+  await page.getByLabel("Password", { exact: true }).fill("");
+  await expect(meter).toHaveCount(0);
+});
+
+test("a weak password of enough length is still accepted: the meter only advises", async ({ page }) => {
+  await page.goto("/signup");
+  await page.getByLabel("Email").fill(uniqueEmail());
+  await page.getByLabel("Password", { exact: true }).fill("password123");
+  await page.getByLabel("Confirm password").fill("password123");
+  await expect(page.getByTestId("password-strength")).toContainText("Weak");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("the login page has no strength meter", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Password").fill("password123");
+  await expect(page.getByTestId("password-strength")).toHaveCount(0);
+});

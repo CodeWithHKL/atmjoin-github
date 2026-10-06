@@ -37,6 +37,11 @@ export const messages = {
     password: "Password",
     confirmPassword: "Confirm password",
     passwordHint: (min: number) => `At least ${min} characters.`,
+    strength: {
+      caption: "Password strength",
+      checking: "Checking your password...",
+      levels: { weak: "Weak", fair: "Fair", good: "Good", strong: "Strong" },
+    },
     loginButton: "Log in",
     signupButton: "Create account",
     working: "Please wait...",
