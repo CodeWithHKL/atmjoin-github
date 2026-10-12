@@ -5,7 +5,7 @@ export const fieldClass =
 
 // "glass" is for fields on the glass card of the login and signup pages
 export const glassFieldClass =
-  "mt-1.5 w-full rounded-lg border border-(--glass-field-border) bg-(--glass-field) px-3 py-3 text-base text-(--glass-fg) placeholder:text-(--glass-muted) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) aria-[invalid=true]:border-(--glass-danger)";
+  "mt-1.5 w-full rounded-lg border border-(--glass-field-border) bg-(--glass-field) px-3 py-3 text-base text-(--glass-fg) placeholder:text-(--glass-muted) aria-[invalid=true]:border-(--glass-danger)";
 
 const TONE = {
   default: { label: "", field: fieldClass, hint: "text-(--muted)", error: "text-(--danger)" },

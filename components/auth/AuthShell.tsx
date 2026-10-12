@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
-// The poster fills the page behind a centred glass card, on every screen size. A dark scrim keeps the card and the
+// The poster fills the page behind a centred glass card, on every screen size. A scrim keeps the card and the
 // navbar readable over the bright picture.
 export function AuthShell({
   title,

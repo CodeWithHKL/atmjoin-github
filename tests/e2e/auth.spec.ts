@@ -149,3 +149,31 @@ test("the confirm password field has its own eye button", async ({ page }) => {
   // The first field is untouched
   await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
 });
+
+// The card follows the site theme: frosted white with dark ink in light, dark glass with white ink in dark
+test("the glass card is light in the light theme, dark in the dark theme, and follows the device in system", async ({
+  page,
+}) => {
+  const cardLook = async () =>
+    page.locator(".auth-glass").evaluate((card) => {
+      const heading = card.querySelector("h1");
+      return { ink: getComputedStyle(heading as Element).color, tint: getComputedStyle(card).backgroundColor };
+    });
+  // "rgb(r, g, b)" or "rgba(r, g, b, a)" to its red channel
+  const red = (colour: string) => Number(colour.match(/\d+/)?.[0]);
+
+  for (const [theme, scheme, light] of [
+    ["light", "dark", true],
+    ["dark", "light", false],
+    ["system", "light", true],
+    ["system", "dark", false],
+  ] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+    await page.goto("/login");
+    const look = await cardLook();
+    // Dark ink on a light tint, or white ink on a dark tint
+    expect(red(look.ink) < 128, `${theme}/${scheme} ink`).toBe(light);
+    expect(red(look.tint) > 128, `${theme}/${scheme} tint`).toBe(light);
+  }
+});
