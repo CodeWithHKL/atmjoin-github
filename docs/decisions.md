@@ -158,3 +158,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - It is advice only: it never blocks the form, and the server's 10-character minimum stays the only rule. A password built from the person's own email is scored lower. Scoring happens in the browser; the password is not sent anywhere for it. PROPOSED.
 - The library and its dictionaries (about 1.6 MB uncompressed, about 0.8 MB gzip) are fetched the first time something is typed in the password field, on `/signup` only; `/login` and the other pages are unchanged.
 - The advice sentences come from the library's own English pack (the library's way of localising); labels and wrapper text are in `lib/messages/en.ts`, so a Bahasa Malaysia pack can be added next to both later.
+
+## 2026-10-30 (Show/hide password button)
+- Login and signup password fields (and Confirm password) get our own eye button (`components/auth/PasswordField.tsx`). Chrome and Firefox have no built-in reveal button and Edge has one that comes and goes with focus, so the same behaviour is built in once. Edge's own (`::-ms-reveal`) is hidden on the glass cards so there is never a second eye.
+- The button is a real `<button type="button">` labelled "Show password" / "Hide password" (`aria-pressed`), keyboard focusable. Each field toggles on its own. It reuses the existing `--glass-fg` / `--glass-muted` tokens, so no new colours.
+- Playwright selectors for the field now use `getByLabel("Password", { exact: true })`, because the button's label also contains "password".

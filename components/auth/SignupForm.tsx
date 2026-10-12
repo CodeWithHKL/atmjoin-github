@@ -7,6 +7,7 @@ import { signUpApplicant } from "@/app/actions/applicant-signup";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { PASSWORD_MIN_LENGTH } from "@/lib/config";
 import { messages } from "@/lib/messages/en";
+import { PasswordField } from "./PasswordField";
 import { PasswordStrength } from "./PasswordStrength";
 import { TextField } from "./TextField";
 
@@ -58,10 +59,9 @@ export function SignupForm() {
         onChange={(event) => setEmail(event.target.value)}
         required
       />
-      <TextField
+      <PasswordField
         id="password"
         name="password"
-        type="password"
         label={text.password}
         tone="glass"
         hint={text.passwordHint(PASSWORD_MIN_LENGTH)}
@@ -71,10 +71,9 @@ export function SignupForm() {
         required
       />
       <PasswordStrength password={password} email={email} />
-      <TextField
+      <PasswordField
         id="confirmPassword"
         name="confirmPassword"
-        type="password"
         label={text.confirmPassword}
         tone="glass"
         autoComplete="new-password"

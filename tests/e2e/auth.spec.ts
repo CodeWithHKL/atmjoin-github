@@ -30,7 +30,7 @@ test("a wrong password shows one generic error", async ({ page }) => {
   await page.goto("/login");
   // An address of its own: failures count against the email, and the demo account must not get rate limited
   await page.getByLabel("Email").fill(uniqueEmail());
-  await page.getByLabel("Password").fill("definitely-wrong-password");
+  await page.getByLabel("Password", { exact: true }).fill("definitely-wrong-password");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("wrong");
   await expect(page).toHaveURL(/\/login/);
@@ -49,7 +49,7 @@ test("the demo applicant can log in", async ({ page }) => {
   test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run this");
   await page.goto("/login");
   await page.getByLabel("Email").fill("applicant@demo.atmjoin.test");
-  await page.getByLabel("Password").fill(DEMO_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
@@ -121,6 +121,31 @@ test("a weak password of enough length is still accepted: the meter only advises
 
 test("the login page has no strength meter", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Password").fill("password123");
+  await page.getByLabel("Password", { exact: true }).fill("password123");
   await expect(page.getByTestId("password-strength")).toHaveCount(0);
+});
+
+test("the eye button shows and hides the password on both pages", async ({ page }) => {
+  for (const path of ["/login", "/signup"]) {
+    await page.goto(path);
+    const field = page.getByLabel("Password", { exact: true });
+    await field.fill("a-long-enough-password");
+    await expect(field).toHaveAttribute("type", "password");
+
+    await page.getByRole("button", { name: "Show password" }).first().click();
+    await expect(field).toHaveAttribute("type", "text");
+    await expect(field).toHaveValue("a-long-enough-password");
+
+    await page.getByRole("button", { name: "Hide password" }).first().click();
+    await expect(field).toHaveAttribute("type", "password");
+  }
+});
+
+test("the confirm password field has its own eye button", async ({ page }) => {
+  await page.goto("/signup");
+  const confirm = page.getByLabel("Confirm password");
+  await page.getByRole("button", { name: "Show password" }).nth(1).click();
+  await expect(confirm).toHaveAttribute("type", "text");
+  // The first field is untouched
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
 });

@@ -37,6 +37,8 @@ export const messages = {
     password: "Password",
     confirmPassword: "Confirm password",
     passwordHint: (min: number) => `At least ${min} characters.`,
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     strength: {
       caption: "Password strength",
       checking: "Checking your password...",

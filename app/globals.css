@@ -88,6 +88,12 @@
   --glass-meter-fair: #fbbf24;
   --glass-meter-good: #a3e635;
   --glass-meter-strong: #4ade80;
+  /* Password strength meter on the glass card; each level also has a written label */
+  --glass-meter-track: rgba(255, 255, 255, 0.22);
+  --glass-meter-weak: #ff8a8a;
+  --glass-meter-fair: #fbbf24;
+  --glass-meter-good: #a3e635;
+  --glass-meter-strong: #4ade80;
   --branch-army: #15803d;
   --branch-navy: #1e40af;
   --branch-air: #38bdf8;
@@ -194,6 +200,14 @@ dialog.feedback-dialog::backdrop {
     var(--glass-clear) 68%,
     var(--glass-sheen-soft) 100%
   );
+}
+/* The site-wide focus ring (site.css) sits 2px outside; the eye button is flush with the field edge, so its ring goes inside */
+.auth-reveal:focus-visible {
+  outline-offset: -2px;
+}
+/* Edge draws its own reveal button inside password fields; the cards have their own, so hide the browser's */
+.auth-glass input::-ms-reveal {
+  display: none;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .auth-glass {

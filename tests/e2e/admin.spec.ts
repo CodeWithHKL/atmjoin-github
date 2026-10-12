@@ -128,7 +128,7 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
     const recruiter = await (await browser.newContext({ baseURL })).newPage();
     await recruiter.goto("/login");
     await recruiter.getByLabel("Email").fill(email);
-    await recruiter.getByLabel("Password").fill(password);
+    await recruiter.getByLabel("Password", { exact: true }).fill(password);
     await recruiter.getByRole("button", { name: "Log in" }).click();
     return recruiter;
   };

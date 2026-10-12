@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { logIn } from "@/app/actions/auth";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { messages } from "@/lib/messages/en";
+import { PasswordField } from "./PasswordField";
 import { TextField } from "./TextField";
 
 const text = messages.auth;
@@ -35,10 +36,9 @@ export function LoginForm() {
         autoComplete="email"
         required
       />
-      <TextField
+      <PasswordField
         id="password"
         name="password"
-        type="password"
         label={text.password}
         tone="glass"
         autoComplete="current-password"

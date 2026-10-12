@@ -46,6 +46,9 @@ Logout in `SiteNavbar` (desktop account menu and mobile drawer) asks "Log out?" 
 ## Password strength meter (2026-10-30)
 `PasswordStrength` under the signup password (advisory; Weak/Fair/Good/Strong plus advice), `lib/password-strength.ts` (lazy-loads zxcvbn-ts; `strengthLevel` is pure), `--glass-meter-*` tokens. The email typed is passed as a known word. Production bundle check: `/signup` loads 587 KB of JS before typing and fetches about 1.6 MB more (about 0.8 MB gzip) only once someone types a password; `/login` and `/` are unchanged. Typecheck, lint, 161 unit, 122 integration and 49 Playwright tests pass; checked on desktop and phone, light and dark. Not done: blocking weak passwords or a server-side common-password list.
 
+## Show/hide password button
+- Eye button on the password fields of login and signup (`PasswordField`, `TextField` got a `trailing` slot).
+
 ## Small changes after the 7g report (all committed)
 Re-applying after a withdrawal while the intake is open (partial unique index); recruiter navbar button in the branch colour; breadcrumbs on the intake detail page and the recruiter pages; "Applied" label on intake cards; coloured application statuses and branch colour plus track label on application cards; coloured intake statuses and a filled selected status filter on /recruiter/intakes; "Showing 1 to 20 of 45" count on the recruiter intake list (`ResultCount`, not yet on other lists); alert, toast and confirmation components from the owner's `alerts/` folder (see the Feedback components section); `await connection()` in components that read the session, which cleared Next's crypto prerender warning.
 

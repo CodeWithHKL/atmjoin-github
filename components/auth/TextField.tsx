@@ -20,6 +20,7 @@ const TONE = {
 export function TextField({
   label,
   labelAddon,
+  trailing,
   hint,
   error,
   tone = "default",
@@ -28,6 +29,8 @@ export function TextField({
 }: {
   label: string;
   labelAddon?: ReactNode;
+  /** A control drawn inside the right end of the field, such as a show/hide button. */
+  trailing?: ReactNode;
   hint?: string;
   error?: string;
   tone?: keyof typeof TONE;
@@ -41,13 +44,16 @@ export function TextField({
         {label}
         {labelAddon}
       </label>
-      <input
-        id={id}
-        aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        aria-invalid={error ? true : undefined}
-        className={style.field}
-        {...input}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
+          aria-invalid={error ? true : undefined}
+          className={trailing ? `${style.field} pr-12` : style.field}
+          {...input}
+        />
+        {trailing}
+      </div>
       {hint && (
         <p id={hintId} className={`mt-1 text-sm ${style.hint}`}>
           {hint}
