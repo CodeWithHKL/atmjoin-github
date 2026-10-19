@@ -171,3 +171,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 
 ## 2026-10-30 (The alerts/ reference folder is removed)
 - At the owner's request the untracked `alerts/` folder of reference snippets was deleted. `components/feedback/` is now the only source for alerts, toasts and confirmations, and the exclusions for `alerts` in `tsconfig.json` and `eslint.config.mjs` are gone. The 2026-10-26 entry above stays as history.
+
+## 2026-10-30 (More see-through glass, and a lighter tint when the device asks for less transparency)
+- The owner asked for lower opacities than the usual readable ones and approved this set after seeing it live: light glass white 45% (was 64%), dark glass 35% (was 50%), muted text 88% in both. The fallback for `prefers-reduced-transparency` (Windows "Transparency effects" off), which looked almost solid, is white 62% and dark 58% (was 92% and 86%), keeping the blur, so it stays denser than the normal tint but the poster shows through.
+- Light-card error red is now `#7f1d1d` and the strength segments `#991b1b`, `#9a3412`, `#3f6212`, `#166534`, darkened because the lighter tint lowered their contrast. Calculated contrast over a mid-tone poster: heading 8.8:1, muted 7.2:1, error text 4.7:1, field border 3.3:1, meter segments 3.3:1 or better; the dark card is 8.1:1 for the heading.
+- Known limits: over the darkest poster patches the light card's field borders and meter segments drop under 3:1 (each level still has its written label), and over a pure white patch the dark card's text would be too faint; the poster has neither behind the card. Going back is a token edit in `app/globals.css`: light 0.64 / 0.75, dark 0.50 / 0.72, muted 0.80 / 0.82.

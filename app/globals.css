@@ -68,9 +68,9 @@
      (and System on a dark device): a dark tint with light ink, below. Each meter segment keeps 3:1 against its glass
      and every level also has a written label. */
   --glass-scrim: rgba(8, 8, 8, 0.2);
-  --glass-bg: rgba(255, 255, 255, 0.64);
+  --glass-bg: rgba(255, 255, 255, 0.45);
   --glass-bg-solid: #f4f4f4;
-  --glass-bg-reduced: rgba(255, 255, 255, 0.92);
+  --glass-bg-reduced: rgba(255, 255, 255, 0.62);
   --glass-border: rgba(255, 255, 255, 0.75);
   --glass-highlight: rgba(255, 255, 255, 0.95);
   --glass-edge: rgba(0, 0, 0, 0.08);
@@ -81,13 +81,13 @@
   --glass-field: rgba(255, 255, 255, 0.72);
   --glass-field-border: rgba(0, 0, 0, 0.5);
   --glass-fg: #111;
-  --glass-muted: rgba(17, 17, 17, 0.8);
-  --glass-danger: #991b1b;
+  --glass-muted: rgba(17, 17, 17, 0.88);
+  --glass-danger: #7f1d1d;
   --glass-meter-track: rgba(0, 0, 0, 0.2);
-  --glass-meter-weak: #b91c1c;
-  --glass-meter-fair: #c2410c;
-  --glass-meter-good: #4d7c0f;
-  --glass-meter-strong: #15803d;
+  --glass-meter-weak: #991b1b;
+  --glass-meter-fair: #9a3412;
+  --glass-meter-good: #3f6212;
+  --glass-meter-strong: #166534;
   --branch-army: #15803d;
   --branch-navy: #1e40af;
   --branch-air: #38bdf8;
@@ -111,9 +111,9 @@
   --viz-navy: #7570e6;
   --viz-air: #1ba1cc;
   --glass-scrim: rgba(8, 8, 8, 0.45);
-  --glass-bg: rgba(18, 18, 18, 0.5);
+  --glass-bg: rgba(18, 18, 18, 0.35);
   --glass-bg-solid: #161616;
-  --glass-bg-reduced: rgba(18, 18, 18, 0.86);
+  --glass-bg-reduced: rgba(18, 18, 18, 0.58);
   --glass-border: rgba(255, 255, 255, 0.28);
   --glass-highlight: rgba(255, 255, 255, 0.35);
   --glass-edge: rgba(255, 255, 255, 0.08);
@@ -123,7 +123,7 @@
   --glass-field: rgba(255, 255, 255, 0.1);
   --glass-field-border: rgba(255, 255, 255, 0.4);
   --glass-fg: #fff;
-  --glass-muted: rgba(255, 255, 255, 0.82);
+  --glass-muted: rgba(255, 255, 255, 0.88);
   --glass-danger: #fecaca;
   --glass-meter-track: rgba(255, 255, 255, 0.22);
   --glass-meter-weak: #ff8a8a;
@@ -151,9 +151,9 @@
     --viz-navy: #7570e6;
     --viz-air: #1ba1cc;
     --glass-scrim: rgba(8, 8, 8, 0.45);
-    --glass-bg: rgba(18, 18, 18, 0.5);
+    --glass-bg: rgba(18, 18, 18, 0.35);
     --glass-bg-solid: #161616;
-    --glass-bg-reduced: rgba(18, 18, 18, 0.86);
+    --glass-bg-reduced: rgba(18, 18, 18, 0.58);
     --glass-border: rgba(255, 255, 255, 0.28);
     --glass-highlight: rgba(255, 255, 255, 0.35);
     --glass-edge: rgba(255, 255, 255, 0.08);
@@ -163,7 +163,7 @@
     --glass-field: rgba(255, 255, 255, 0.1);
     --glass-field-border: rgba(255, 255, 255, 0.4);
     --glass-fg: #fff;
-    --glass-muted: rgba(255, 255, 255, 0.82);
+    --glass-muted: rgba(255, 255, 255, 0.88);
     --glass-danger: #fecaca;
     --glass-meter-track: rgba(255, 255, 255, 0.22);
     --glass-meter-weak: #ff8a8a;
@@ -205,7 +205,7 @@ dialog.feedback-dialog::backdrop {
 
 /* Liquid-glass card: blurred and saturated backdrop, a light rim, an inner highlight and a soft specular sheen.
    People who ask their system for less transparency (for example Windows with "Transparency effects" off) get the
-   same frosted card with a much denser tint; browsers without backdrop-filter get a solid card in the theme's colour. */
+   same frosted card with a somewhat denser tint; browsers without backdrop-filter get a solid card in the theme's colour. */
 .auth-glass {
   position: relative;
   isolation: isolate;

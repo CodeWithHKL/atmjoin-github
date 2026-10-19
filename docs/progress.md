@@ -52,6 +52,9 @@ Logout in `SiteNavbar` (desktop account menu and mobile drawer) asks "Log out?" 
 ## Light glass on login and signup
 - The card is white glass in the Light theme and dark glass in Dark; System follows the device. Token change in `globals.css` only, plus an inside focus ring for the eye button. Playwright test covers light, dark and system.
 
+## See-through glass
+- The glass card tint is lower (light white 45%, dark 35%) and the reduced-transparency fallback is lighter (white 62%, dark 58%), so the poster shows through even with Windows "Transparency effects" off. Meter and error colours on the light card were darkened for contrast.
+
 ## Small changes after the 7g report (all committed)
 Re-applying after a withdrawal while the intake is open (partial unique index); recruiter navbar button in the branch colour; breadcrumbs on the intake detail page and the recruiter pages; "Applied" label on intake cards; coloured application statuses and branch colour plus track label on application cards; coloured intake statuses and a filled selected status filter on /recruiter/intakes; "Showing 1 to 20 of 45" count on the recruiter intake list (`ResultCount`, not yet on other lists); alert, toast and confirmation components built from the owner's snippets (see the Feedback components section; the `alerts/` reference folder was later removed); `await connection()` in components that read the session, which cleared Next's crypto prerender warning.
 
