@@ -105,10 +105,18 @@ export async function listStageWorklist(
   });
   if (!intake) return null;
 
+  // After finalize, passers have moved on and failers are rejected, so "currently at this stage" would be empty.
+  // A finalized stage lists everyone who has a result there (withdrawn applicants excluded), read-only.
+  const stageRow = await prisma.intakeStage.findUnique({
+    where: { intakeId_stage: { intakeId: intake.id, stage } },
+    select: { finalizedAt: true },
+  });
   const where: Prisma.StageResultWhereInput = {
     stage,
     ...(filters.outcome ? { outcome: filters.outcome } : {}),
-    application: { intakeId: intake.id, status: "IN_PROGRESS", currentStage: stage },
+    application: stageRow?.finalizedAt
+      ? { intakeId: intake.id, status: { not: "WITHDRAWN" } }
+      : { intakeId: intake.id, status: "IN_PROGRESS", currentStage: stage },
   };
   const [rows, total] = await Promise.all([
     prisma.stageResult.findMany({

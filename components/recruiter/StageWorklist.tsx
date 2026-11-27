@@ -8,6 +8,7 @@ import { messages } from "@/lib/messages/en";
 import { getStageResultDetail, listStageWorklist } from "@/lib/queries/stages";
 import { IntakeWorkspace } from "./IntakeWorkspace";
 import { ResultForm } from "./ResultForm";
+import { StageResultSummary } from "./StageResultSummary";
 
 const text = messages.recruiter.stages;
 
@@ -120,7 +121,10 @@ export async function StageWorklist({
                           </p>
                         )}
                         {row.locked ? (
-                          <p className="text-sm font-semibold">{text.locked}</p>
+                          <div className="space-y-3">
+                            <p className="text-sm font-semibold">{text.locked}</p>
+                            <StageResultSummary stage={stage} detail={details[index]} />
+                          </div>
                         ) : (
                           <ResultForm
                             applicationId={row.applicationId}

@@ -236,3 +236,31 @@ describe("sensitive data stays out of audit, notifications, lists and applicant 
     }
   });
 });
+
+describe("worklist after a stage is finalized", () => {
+  it("lists everyone who has a result there, locked, including the rejected, and keeps measurements to the detail view", async () => {
+    const { intakeId, people } = await cohortAtAptitude(["MALE", "MALE", "MALE"]);
+    await aptitude(people[0].applicationId, 90);
+    await aptitude(people[1].applicationId, 40);
+    await aptitude(people[2].applicationId, 70);
+
+    // Before finalize the worklist is the current stage only
+    expect((await listStageWorklist(intakeId, "APTITUDE", {}))?.total).toBe(3);
+    expect(await finalizeStage({ intakeId, stage: "APTITUDE" })).toEqual({ ok: true, advanced: 2, rejected: 1 });
+
+    // Passers moved on and one is rejected, yet the finalized stage still lists all three, locked
+    const finalized = await listStageWorklist(intakeId, "APTITUDE", {});
+    expect(finalized?.total).toBe(3);
+    expect(finalized?.items.map((row) => [row.outcome, row.locked])).toEqual([
+      ["PASSED", true],
+      ["FAILED", true],
+      ["PASSED", true],
+    ]);
+    expect(JSON.stringify(finalized)).not.toContain("40");
+    expect(await getStageResultDetail(people[1].applicationId, "APTITUDE")).toMatchObject({ aptitudeScore: 40, locked: true });
+
+    // The next stage still lists only those currently at it (the rejected applicant is not there)
+    const next = await listStageWorklist(intakeId, "MEDICAL", {});
+    expect(next?.total).toBe(2);
+  });
+});
