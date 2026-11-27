@@ -172,6 +172,13 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
   const theme = useSyncExternalStore(subscribeSaved, getSaved, () => "system" as Theme);
   const deviceDark = useSyncExternalStore(subscribeDevice, getDeviceDark, () => false);
   const [openTab, setOpenTab] = useState<number | null>(null);
+  // Left edge of the open tab's label, so its links line up under the tab rather than in a fixed column
+  const [panelX, setPanelX] = useState(0);
+  const openPanel = (i: number, li: HTMLElement) => {
+    const label = li.querySelector(".nd-lbl");
+    setPanelX(label ? label.getBoundingClientRect().left : 0);
+    setOpenTab(i);
+  };
   const [acctOpen, setAcctOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSub, setMobileSub] = useState<number | null>(null);
@@ -286,9 +293,11 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                       className={`nd-tab-item${m.sub ? " nd-has-sub" : ""}${active ? " is-active" : ""}`}
                       data-current={current || undefined}
                       // Hover is for mouse only; touch and keyboard use the chevron button.
-                      onPointerEnter={(e) =>
-                        e.pointerType === "mouse" && setOpenTab(m.sub ? i : null)
-                      }
+                      onPointerEnter={(e) => {
+                        if (e.pointerType !== "mouse") return;
+                        if (m.sub) openPanel(i, e.currentTarget);
+                        else setOpenTab(null);
+                      }}
                       onBlur={(e) => {
                         if (!e.currentTarget.contains(e.relatedTarget))
                           setOpenTab((o) => (o === i ? null : o));
@@ -312,12 +321,19 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                             aria-expanded={active}
                             aria-controls={`nd-panel-${i}`}
                             aria-label={`${m.label} submenu`}
-                            onClick={() => setOpenTab(active ? null : i)}
+                            onClick={(e) => {
+                              const li = e.currentTarget.closest("li");
+                              if (active || !li) setOpenTab(null);
+                              else openPanel(i, li);
+                            }}
                           >
                             <ChevronDown size={16} aria-hidden />
                           </button>
                           <div id={`nd-panel-${i}`} className="nd-panel">
-                            <div className="mx-auto grid max-w-6xl grid-cols-4 gap-8 px-8 py-10">
+                            <div
+                              className="py-10 pr-8"
+                              style={{ paddingLeft: `min(${panelX}px, calc(100% - 18rem))` }}
+                            >
                               <div>
                                 <ul className="space-y-2">
                                   <li>
