@@ -1,9 +1,20 @@
 # Progress
 
-Last updated: 2026-10-30
+Last updated: 2026-11-28
 
 ## Current phase
 Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Only find-your-fit (linked from the menu, no page) is missing.
+
+## Demo data for the supervisor demo (2026-11-01)
+`npx vitest run --config vitest.demo.config.ts` runs `scripts/demo-data.demo.ts` against the DEV database through the real Server Actions (auth stubbed by `tests/integration/setup.ts`). It is rerunnable: an intake that already exists is skipped. It added two Army enlistment intakes and fake applicants (`live.applicant@` and `demo.a2..a15@demo.atmjoin.test`, seed password): "Army Enlistment Drive Nov 2026" (9 applicants, four stages finalized, interview results entered, selection preview not yet confirmed; quota 3, so 3 selected and 2 waitlisted) and "Army Enlistment Drive Dec 2026" (closed, 6 applicants, Verification: 2 passed, 1 flagged, 3 pending). `DEMO_SET=2` loads a spare copy (Jan/Feb 2027 intakes, `live.applicant2@`, `demo.b2..b15@`) for retaking a recording after the irreversible steps; set 1 is untouched. Nothing was deleted; the leftover `E2E ...` intakes are still in the recruiter list. Committed 2026-11-28 (the demo document images in the project root are not). Once the Nov intake is confirmed it cannot be undone (no corrections in v1), so rerunning needs a fresh database or new titles.
+
+## Changes 2026-11-27 to 2026-11-28 (committed)
+- Desktop navbar: each dropdown's links now sit under the hovered tab (the reference app put them in a fixed first column).
+- Finalized stages show a read-only list of every non-withdrawn applicant's result and recorded values (`StageResultSummary`); before, the list was empty once passers moved on. Integration test added.
+- Intake detail page: the location links to Google Maps in a new tab; quota and the scoring-weights box were removed from the public view.
+- Checks: typecheck, lint, 161 unit, 123 integration tests and `next build` pass. Playwright not re-run.
+- The dev server and build print a notice that Next.js 16.4.2 has a known security advisory; upgrading is the owner's call (pinned dependency).
+- Still open: find-your-fit page (menu links to it, 404), owner review of reference-less screens, the open questions under "Resume here".
 
 ## Open and close times (2026-10-30)
 Intake `opensOn`/`closesOn` (date) became `opensAt`/`closesAt` (timestamptz) with migration `intake_open_close_times`, applied to the dev database. Pure rules compare Malaysia `YYYY-MM-DDTHH:mm` strings (`malaysiaNow`, `toMalaysiaDateTime`, `fromMalaysiaDateTime` in `lib/clock.ts`); the recruiter form uses `datetime-local`. The Verification gate now opens when the close time has passed. Typecheck, lint, 103 unit tests, 99 integration tests and `next build` pass. Playwright was not re-run. See decisions.md, 2026-10-30.

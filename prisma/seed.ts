@@ -26,13 +26,13 @@ interface IntakeSeed {
 }
 
 const INTAKES: IntakeSeed[] = [
-  { branch: "ARMY", track: "OFFICER", title: "Army Officer Cadet Intake 2027", quota: 20, location: "Kuala Lumpur", weights: [30, 25, 20, 25], ageMax: 30 },
-  { branch: "ARMY", track: "ENLISTMENT", title: "Army Enlistment Drive 2027", quota: 100, location: "Port Dickson", weights: [20, 30, 30, 20], ageMax: 25 },
-  { branch: "ARMY", track: "SPECIALIST", title: "Army Specialist Engineers 2027", quota: 10, location: "Kuala Lumpur", weights: [30, 25, 20, 25], ageMax: 35 },
-  { branch: "NAVY", track: "OFFICER", title: "Navy Officer Cadet Intake 2027", quota: 15, location: "Lumut", weights: [30, 25, 20, 25], ageMax: 30 },
-  { branch: "NAVY", track: "ENLISTMENT", title: "Navy Enlistment Drive 2027", quota: 60, location: "Lumut", weights: [20, 30, 30, 20], ageMax: 25 },
-  { branch: "AIR_FORCE", track: "OFFICER", title: "Air Force Officer Cadet Intake 2027", quota: 12, location: "Kuantan", weights: [30, 25, 20, 25], ageMax: 30 },
-  { branch: "AIR_FORCE", track: "SPECIALIST", title: "Air Force Specialist Pilots 2027", quota: 8, location: "Kuantan", weights: [30, 25, 20, 25], ageMax: 35 },
+  { branch: "ARMY", track: "OFFICER", title: "Army Officer Cadet Intake 2027", quota: 20, location: "Kem Sungai Besi, Kuala Lumpur", weights: [30, 25, 20, 25], ageMax: 30 },
+  { branch: "ARMY", track: "ENLISTMENT", title: "Army Enlistment Drive 2027", quota: 100, location: "Kem Segenting, Port Dickson, Negeri Sembilan", weights: [20, 30, 30, 20], ageMax: 25 },
+  { branch: "ARMY", track: "SPECIALIST", title: "Army Specialist Engineers 2027", quota: 10, location: "Kem Sungai Besi, Kuala Lumpur", weights: [30, 25, 20, 25], ageMax: 35 },
+  { branch: "NAVY", track: "OFFICER", title: "Navy Officer Cadet Intake 2027", quota: 15, location: "Pangkalan TLDM Lumut, Perak", weights: [30, 25, 20, 25], ageMax: 30 },
+  { branch: "NAVY", track: "ENLISTMENT", title: "Navy Enlistment Drive 2027", quota: 60, location: "Pangkalan TLDM Lumut, Perak", weights: [20, 30, 30, 20], ageMax: 25 },
+  { branch: "AIR_FORCE", track: "OFFICER", title: "Air Force Officer Cadet Intake 2027", quota: 12, location: "Pangkalan Udara Kuantan, Pahang", weights: [30, 25, 20, 25], ageMax: 30 },
+  { branch: "AIR_FORCE", track: "SPECIALIST", title: "Air Force Specialist Pilots 2027", quota: 8, location: "Pangkalan Udara Kuantan, Pahang", weights: [30, 25, 20, 25], ageMax: 35 },
 ];
 
 async function main(): Promise<void> {

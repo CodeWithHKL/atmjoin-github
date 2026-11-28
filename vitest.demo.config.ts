@@ -1,0 +1,15 @@
+import "dotenv/config";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+// Loads demo data into the DEV database (unlike vitest.integration.config.ts, which uses <database>_test).
+// It reuses the integration setup so the real Server Actions run with a stand-in session.
+export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL("./", import.meta.url)) } },
+  test: {
+    environment: "node",
+    include: ["scripts/demo-data.demo.ts", "scripts/demo-documents.demo.ts"],
+    setupFiles: ["tests/integration/setup.ts"],
+    testTimeout: 300_000,
+  },
+});
