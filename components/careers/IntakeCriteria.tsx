@@ -27,7 +27,6 @@ function Heading({ title, intro }: { title: string; intro: string }) {
 // Everything here is the intake's own data; only whether a CGPA applies comes from the track
 export function IntakeCriteria({ detail }: { detail: IntakeDetail }) {
   const usesCgpa = trackEducationRule(detail.track).requiresCgpa;
-  const { weights } = detail;
   return (
     <>
       <div>
@@ -65,16 +64,6 @@ export function IntakeCriteria({ detail }: { detail: IntakeDetail }) {
             </div>
           ))}
         </div>
-      </div>
-
-      <div>
-        <Heading title={text.weightsTitle} intro={text.weightsIntro} />
-        <dl>
-          <Row label={text.weightAcademic} value={String(weights.academic)} />
-          <Row label={text.weightAptitude} value={String(weights.aptitude)} />
-          <Row label={text.weightPhysical} value={String(weights.physical)} />
-          <Row label={text.weightInterview} value={String(weights.interview)} />
-        </dl>
       </div>
     </>
   );

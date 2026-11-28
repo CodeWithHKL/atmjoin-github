@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { CalendarDays, MapPin, Users } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 import { toIntake } from "@/components/careers/intakes";
 import { ApplyPanel } from "@/components/careers/ApplyPanel";
 import { IntakeCriteria } from "@/components/careers/IntakeCriteria";
@@ -72,17 +72,21 @@ export async function IntakeDetailContent({ params }: { params: Promise<{ code: 
           <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-base sm:text-lg">
             <li className="flex items-center gap-2">
               <MapPin size={18} aria-hidden />
-              {detail.location}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(detail.location)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={text.mapLink(detail.location)}
+                className="underline underline-offset-4 hover:opacity-80"
+              >
+                {detail.location}
+              </a>
             </li>
             <li className="flex items-center gap-2">
               <CalendarDays size={18} aria-hidden />
               {card.dates}
             </li>
-            <li className="flex items-center gap-2">
-              <Users size={18} aria-hidden />
-              {text.quota(detail.quota)}
-            </li>
-            <li className="font-semibold">{card.timeLabel}</li>
+<li className="font-semibold">{card.timeLabel}</li>
           </ul>
         </div>
       </section>
