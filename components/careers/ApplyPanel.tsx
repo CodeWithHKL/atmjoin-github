@@ -5,7 +5,6 @@ import type { IntakeVisibility } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
 import type { ApplyPanelState } from "@/lib/queries/intake-detail";
 import type { IntakeConfirmFacts } from "@/components/feedback/intake-confirm";
-import { ApplyButton } from "./ApplyButton";
 
 const text = messages.intakeDetail;
 
@@ -13,18 +12,12 @@ const linkClass = "nd-btn-wipe inline-flex items-center font-(family-name:--font
 
 // What to offer depends on who is looking and on whether the intake is open. The server re-checks all of it when applying.
 export function ApplyPanel({
-  intakeId,
   intake,
-  hasRequirements,
   visibility,
   opensAt,
   state,
 }: {
-  intakeId: string;
-  /** Shown in the confirmation, which asks for the intake code to be typed. */
   intake: IntakeConfirmFacts;
-  /** Extra items to fill in, so applying needs the form rather than one click. */
-  hasRequirements: boolean;
   visibility: IntakeVisibility;
   opensAt: string;
   state: ApplyPanelState;
@@ -65,16 +58,14 @@ export function ApplyPanel({
     body = (
       <>
         {state.withdrew && <p className="mb-4">{text.applyWithdrew}</p>}
-        {hasRequirements ? (
-          <>
-            <p className="mb-4">{text.applyStartNote}</p>
-            <Link href={`/careers/intakes/${intake.code}/apply`} className={`${linkClass} nd-btn-solid w-full justify-center`}>
-              <span>{text.applyStart}</span>
-            </Link>
-          </>
-        ) : (
-          <ApplyButton intakeId={intakeId} intake={intake} />
-        )}
+        {/* Every intake applies through the form: it shows the details and documents that will be sent */}
+        <p className="mb-4">{text.applyStartNote}</p>
+        <Link
+          href={`/careers/intakes/${intake.code}/apply`}
+          className={`${linkClass} nd-btn-solid w-full justify-center`}
+        >
+          <span>{text.applyStart}</span>
+        </Link>
       </>
     );
   }

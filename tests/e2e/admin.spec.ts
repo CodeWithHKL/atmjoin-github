@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_PASSWORD, logInAs, signUpWithProfile, confirmDialog } from "./helpers";
+import { applyThroughForm, confirmDialog, DEMO_PASSWORD, logInAs, signUpReadyToApply } from "./helpers";
 import { createOpenIntake, retireIntake } from "./open-intake";
 
 test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the super admin tests");
@@ -182,11 +182,8 @@ test("an IC number is revealed only with a reason, and the audit log never holds
   const applicantContext = await browser.newContext({ baseURL });
   const applicant = await applicantContext.newPage();
   try {
-    await signUpWithProfile(applicant);
-    await applicant.goto(`/careers/intakes/${intake.code}`);
-    await applicant.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(applicant, "Apply");
-    await expect(applicant.getByText("Your application was submitted.")).toBeVisible();
+    await signUpReadyToApply(applicant);
+    await applyThroughForm(applicant, intake.code);
     await applicant.goto("/applications");
     const code =
       (

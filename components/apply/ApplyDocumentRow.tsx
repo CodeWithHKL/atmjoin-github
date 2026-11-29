@@ -1,17 +1,17 @@
 import { UploadForm } from "@/components/documents/DocumentActions";
-import type { DocumentKind, RequirementItem } from "@/generated/prisma/enums";
+import type { DocumentKind } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 
 const text = messages.applyForm;
 
 // One asked-for file: what is on record now, and the same upload control as the documents page
 export function ApplyDocumentRow({
-  item,
+  label,
   required,
   documentKind,
   uploaded,
 }: {
-  item: RequirementItem;
+  label: string;
   required: boolean;
   documentKind: DocumentKind;
   uploaded: { id: string; fileName: string } | null;
@@ -19,7 +19,7 @@ export function ApplyDocumentRow({
   return (
     <li className="py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-        <h3 className="font-bold">{messages.requirements.item[item]}</h3>
+        <h3 className="font-bold">{label}</h3>
         <span className={`text-sm ${required ? "font-semibold" : "text-(--muted)"}`}>
           {required ? text.required : text.optional}
         </span>
@@ -42,7 +42,7 @@ export function ApplyDocumentRow({
       ) : (
         <p className={required ? "text-(--danger)" : "text-(--muted)"}>{text.notUploaded}</p>
       )}
-      <UploadForm kind={documentKind} hasExisting={uploaded !== null} disabled={false} />
+      <UploadForm kind={documentKind} hasExisting={uploaded !== null} />
     </li>
   );
 }

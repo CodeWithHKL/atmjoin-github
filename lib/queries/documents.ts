@@ -1,7 +1,7 @@
 import type { DocumentKind } from "@/generated/prisma/enums";
 import { requireApplicant, requireRecruiter } from "@/lib/auth/authz";
 import { prisma } from "@/lib/db";
-import { documentsLocked, missingDocumentKinds } from "@/lib/documents";
+import { missingDocumentKinds } from "@/lib/documents";
 
 export interface DocumentInfo {
   id: string;
@@ -14,42 +14,39 @@ export interface DocumentInfo {
 
 const select = { id: true, kind: true, fileName: true, contentType: true, sizeBytes: true, uploadedAt: true } as const;
 
-/** The applicant's own documents. Never includes the storage path. */
-export async function listMyDocuments(): Promise<{ documents: DocumentInfo[]; locked: boolean }> {
+/** The applicant's own documents (their library). Never includes the storage path. */
+export async function listMyDocuments(): Promise<{ documents: DocumentInfo[] }> {
   const applicant = await requireApplicant();
-  if (!applicant.profileId) return { documents: [], locked: false };
-
-  const [documents, applications] = await Promise.all([
-    prisma.document.findMany({ where: { profileId: applicant.profileId, supersededAt: null }, orderBy: [{ uploadedAt: "desc" }, { id: "asc" }], select }),
-    prisma.application.findMany({
-      where: { applicantId: applicant.profileId },
-      select: { status: true, intake: { select: { stages: { where: { stage: "VERIFICATION" }, select: { finalizedAt: true } } } } },
-    }),
-  ]);
-  const locked = documentsLocked(
-    applications.map((application) => ({
-      status: application.status,
-      verificationFinalized: application.intake.stages.some((stage) => stage.finalizedAt !== null),
-    })),
-  );
-  return { documents, locked };
+  if (!applicant.profileId) return { documents: [] };
+  const documents = await prisma.document.findMany({
+    where: { profileId: applicant.profileId, supersededAt: null },
+    orderBy: [{ uploadedAt: "desc" }, { id: "asc" }],
+    select,
+  });
+  return { documents };
 }
 
-/** Documents of one application's applicant, only for a recruiter of the intake's branch. */
+/**
+ * The files sent with one application, for a recruiter of the intake's branch: the core documents
+ * and "other" uploads it was submitted with. Catalogue documents are shown with the submission.
+ */
 export async function listApplicationDocuments(
   applicationId: string,
 ): Promise<{ documents: DocumentInfo[]; missing: DocumentKind[] } | null> {
   const recruiter = await requireRecruiter();
   const application = await prisma.application.findFirst({
     where: { id: applicationId, intake: { branch: recruiter.branch } },
-    select: { applicantId: true, intake: { select: { track: true } } },
+    select: {
+      intake: { select: { track: true } },
+      documents: {
+        where: { item: null },
+        orderBy: [{ kind: "asc" }],
+        select: { document: { select } },
+      },
+    },
   });
   if (!application) return null;
-
-  const documents = await prisma.document.findMany({
-    where: { profileId: application.applicantId, supersededAt: null },
-    orderBy: [{ kind: "asc" }, { uploadedAt: "desc" }],
-    select,
-  });
+  const documents = application.documents.map((entry) => entry.document);
+  // Applying requires the core documents, but applications from before 2026-11-30 may lack some
   return { documents, missing: missingDocumentKinds(application.intake.track, documents.map((document) => document.kind)) };
 }

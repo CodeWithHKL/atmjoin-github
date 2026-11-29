@@ -30,14 +30,12 @@ export async function DocumentsList() {
     );
   }
 
-  const { documents, locked } = await listMyDocuments();
+  const { documents } = await listMyDocuments();
   const ofKind = (kind: DocumentKind) => documents.filter((document) => document.kind === kind);
   const others = ofKind("OTHER");
 
   return (
     <div className="space-y-10">
-      {locked && <p className="border border-(--line) bg-(--sub) px-5 py-4">{text.locked}</p>}
-
       <div>
         <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
           {text.requiredTitle}
@@ -50,15 +48,11 @@ export async function DocumentsList() {
                 <h3 className="font-bold">{text.kind[kind]}</h3>
                 {text.kindHint[kind] && <p className="text-sm text-(--muted)">{text.kindHint[kind]}</p>}
                 {current ? (
-                  <DocumentLine document={current} locked={locked} />
+                  <DocumentLine document={current} />
                 ) : (
                   <p className="text-(--muted)">{text.missing}</p>
                 )}
-                <UploadForm
-                  kind={kind}
-                  hasExisting={Boolean(current)}
-                  disabled={locked && Boolean(current)}
-                />
+                <UploadForm kind={kind} hasExisting={Boolean(current)} />
               </li>
             );
           })}
@@ -78,12 +72,11 @@ export async function DocumentsList() {
                 <h3 className="font-bold">{text.kind[kind]}</h3>
                 {text.kindHint[kind] && <p className="text-sm text-(--muted)">{text.kindHint[kind]}</p>}
                 {current ? (
-                  // Not covered by the verified-evidence lock: submitted applications keep their own copy
-                  <DocumentLine document={current} locked={false} />
+                  <DocumentLine document={current} />
                 ) : (
                   <p className="text-(--muted)">{text.missing}</p>
                 )}
-                <UploadForm kind={kind} hasExisting={Boolean(current)} disabled={false} />
+                <UploadForm kind={kind} hasExisting={Boolean(current)} />
               </li>
             );
           })}
@@ -99,14 +92,14 @@ export async function DocumentsList() {
             <ul className="space-y-3">
               {others.map((document) => (
                 <li key={document.id}>
-                  <DocumentLine document={document} locked={locked} />
+                  <DocumentLine document={document} />
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-(--muted)">{text.noOther}</p>
           )}
-          <UploadForm kind="OTHER" hasExisting={false} disabled={false} />
+          <UploadForm kind="OTHER" hasExisting={false} />
         </div>
       </div>
     </div>

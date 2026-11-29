@@ -4,6 +4,7 @@ import { z } from "zod";
 import { canApplyUnderCap, canWithdraw, type ApplicationFacts } from "@/lib/application-rules";
 import { writeAudit } from "@/lib/audit";
 import { matchesConfirmCode } from "@/lib/confirmation";
+import { CATALOGUE_DOCUMENT_KINDS, missingDocumentKinds } from "@/lib/documents";
 import { AuthorizationError, requireApplicant } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaNow, malaysiaToday, toMalaysiaDateTime } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
@@ -12,7 +13,7 @@ import { prisma } from "@/lib/db";
 import { checkEligibility, type EligibilityFailure } from "@/lib/eligibility";
 import { isIntakeOpen } from "@/lib/intake-rules";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { ALL_REQUIREMENT_ITEMS, resolveSubmission, type InfoItem } from "@/lib/requirements";
+import { ALL_REQUIREMENT_ITEMS, DOCUMENT_ITEM_KIND, resolveSubmission, type InfoItem } from "@/lib/requirements";
 import type { DocumentKind, Prisma, RequirementItem } from "@/generated/prisma/client";
 
 const idSchema = z.string().min(1).max(64);
@@ -29,12 +30,15 @@ export type ApplyResult =
     }
   | { ok: false; error: "not_eligible"; failures: EligibilityFailure[] }
   /** Items are catalogue keys only, never the values that failed. */
-  | { ok: false; error: "answers_invalid" | "requirements_missing"; items: RequirementItem[] };
+  | { ok: false; error: "answers_invalid" | "requirements_missing"; items: RequirementItem[] }
+  /** The core documents the applicant has not uploaded yet. */
+  | { ok: false; error: "documents_missing"; kinds: DocumentKind[] };
 
 /**
  * `answers` holds the apply form's values for the intake's information items, keyed by item.
  * An item left out is taken from the applicant's saved profile answers; null leaves an optional
- * item blank. Catalogue documents are the applicant's current upload of each kind. Submitted
+ * item blank. The core documents are required and, with any "other" uploads, are attached to the
+ * application as they are now; catalogue documents are the applicant's current upload of each kind. Submitted
  * answers that differ from the profile are written back to it, so the next form is pre-filled.
  * `confirmCode` is the intake code the applicant typed to confirm; it must match this intake.
  */
@@ -117,6 +121,11 @@ export async function applyToIntake(intakeId: unknown, answers: unknown, confirm
             Record<DocumentKind, string>
           >,
         });
+        const missingDocuments = missingDocumentKinds(
+          intake.track,
+          currentDocuments.map((document) => document.kind),
+        );
+        if (missingDocuments.length > 0) return { ok: false, error: "documents_missing", kinds: missingDocuments };
         if (!submission.ok) {
           if (submission.error === "missing") return { ok: false, error: "requirements_missing", items: submission.items };
           if (submission.error === "invalid") return { ok: false, error: "answers_invalid", items: submission.items };
@@ -142,7 +151,14 @@ export async function applyToIntake(intakeId: unknown, answers: unknown, confirm
             answers: {
               create: submission.answers.map((answer) => ({ item: answer.item, value: answer.value as Prisma.InputJsonValue })),
             },
-            documents: { create: submission.documents },
+            documents: {
+              create: [
+                ...currentDocuments
+                  .filter((document) => !CATALOGUE_DOCUMENT_KINDS.includes(document.kind))
+                  .map((document) => ({ kind: document.kind, documentId: document.id })),
+                ...submission.documents.map((document) => ({ ...document, kind: DOCUMENT_ITEM_KIND[document.item] })),
+              ],
+            },
           },
           select: { id: true, code: true },
         });

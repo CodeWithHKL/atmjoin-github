@@ -153,9 +153,11 @@ describe("applying with requirements", () => {
       ["NEXT_OF_KIN", nextOfKin],
       ["MARITAL_STATUS", marital],
     ]);
-    expect(await prisma.applicationDocument.findMany({ select: { item: true, documentId: true } })).toEqual([
-      { item: "DOC_SPM_CERTIFICATE", documentId },
-    ]);
+    // The core documents go with every application; the catalogue document with its item
+    expect(
+      await prisma.applicationDocument.findMany({ where: { item: { not: null } }, select: { item: true, kind: true, documentId: true } }),
+    ).toEqual([{ item: "DOC_SPM_CERTIFICATE", kind: "SPM_CERTIFICATE", documentId }]);
+    expect(await prisma.applicationDocument.count({ where: { item: null } })).toBe(3);
     expect(await getMyProfileAnswers()).toEqual({ NEXT_OF_KIN: nextOfKin, MARITAL_STATUS: marital });
 
     // Names only in the audit log: the phone number and name never appear.
@@ -227,7 +229,9 @@ describe("documents a submitted application refers to", () => {
     const kept = await prisma.document.findUniqueOrThrow({ where: { id: original } });
     expect(kept.supersededAt).not.toBeNull();
     expect(await fileExists(kept.storagePath)).toBe(true);
-    expect((await listMyDocuments()).documents.map((document) => document.id)).toEqual([replacement]);
+    expect(
+      (await listMyDocuments()).documents.filter((document) => document.kind === "SPM_CERTIFICATE").map((document) => document.id),
+    ).toEqual([replacement]);
 
     // The replacement is not linked to anything, so removing it deletes it outright.
     expect(await deleteDocument(replacement)).toMatchObject({ ok: true });

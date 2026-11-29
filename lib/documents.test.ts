@@ -4,8 +4,6 @@ import {
   MAX_DOCUMENT_BYTES,
   checkUpload,
   dispositionFor,
-  documentsLocked,
-  lockCovers,
   missingDocumentKinds,
   replacesExisting,
   sanitizeFileName,
@@ -57,7 +55,7 @@ describe("required documents", () => {
 });
 
 describe("checkUpload", () => {
-  const ok = { sizeBytes: 1000, contentType: "image/png" as const, otherDocumentCount: 0, replacingExisting: false, locked: false };
+  const ok = { sizeBytes: 1000, contentType: "image/png" as const, otherDocumentCount: 0 };
 
   it("accepts a normal file", () => {
     expect(checkUpload(ok)).toBeNull();
@@ -72,23 +70,6 @@ describe("checkUpload", () => {
     expect(checkUpload({ ...ok, otherDocumentCount: MAX_DOCUMENTS_PER_APPLICANT })).toBe("TOO_MANY");
     expect(checkUpload({ ...ok, otherDocumentCount: MAX_DOCUMENTS_PER_APPLICANT - 1 })).toBeNull();
   });
-  it("blocks replacing verified evidence but still allows adding new documents", () => {
-    expect(checkUpload({ ...ok, locked: true, replacingExisting: true })).toBe("LOCKED");
-    expect(checkUpload({ ...ok, locked: true, replacingExisting: false })).toBeNull();
-  });
-});
-
-describe("documentsLocked", () => {
-  it("locks once a live application has passed Verification", () => {
-    expect(documentsLocked([])).toBe(false);
-    expect(documentsLocked([{ status: "IN_PROGRESS", verificationFinalized: false }])).toBe(false);
-    expect(documentsLocked([{ status: "IN_PROGRESS", verificationFinalized: true }])).toBe(true);
-    expect(documentsLocked([{ status: "SELECTED", verificationFinalized: true }])).toBe(true);
-  });
-  it("ignores rejected and withdrawn applications", () => {
-    expect(documentsLocked([{ status: "REJECTED", verificationFinalized: true }])).toBe(false);
-    expect(documentsLocked([{ status: "WITHDRAWN", verificationFinalized: true }])).toBe(false);
-  });
 });
 
 describe("dispositionFor", () => {
@@ -98,11 +79,3 @@ describe("dispositionFor", () => {
   });
 });
 
-describe("lockCovers", () => {
-  it("covers the core and other documents but not catalogue documents", () => {
-    expect(lockCovers("IC_COPY")).toBe(true);
-    expect(lockCovers("OTHER")).toBe(true);
-    expect(lockCovers("SPM_CERTIFICATE")).toBe(false);
-    expect(lockCovers("BIRTH_CERTIFICATE")).toBe(false);
-  });
-});

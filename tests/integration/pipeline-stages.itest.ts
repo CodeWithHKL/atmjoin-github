@@ -255,7 +255,9 @@ describe("worklist after a stage is finalized", () => {
       ["FAILED", true],
       ["PASSED", true],
     ]);
-    expect(JSON.stringify(finalized)).not.toContain("40");
+    // No score in the list (matched as a JSON value, since random ids may contain "40")
+    expect(JSON.stringify(finalized)).not.toMatch(/:40[,}]/);
+    expect(JSON.stringify(finalized)).not.toContain("aptitudeScore");
     expect(await getStageResultDetail(people[1].applicationId, "APTITUDE")).toMatchObject({ aptitudeScore: 40, locked: true });
 
     // The next stage still lists only those currently at it (the rejected applicant is not there)

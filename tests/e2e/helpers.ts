@@ -26,6 +26,33 @@ export const TINY_PNG = Buffer.from(
   "base64",
 );
 
+// Applying needs the three core documents; uploads them on the documents page
+export async function uploadCoreDocuments(page: Page): Promise<void> {
+  await page.goto("/documents");
+  for (const label of ["Identity card (MyKad) copy", "Academic certificate", "Passport-size photograph"]) {
+    const row = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: label, exact: true }) });
+    await row.locator('input[type="file"]').setInputFiles({ name: "core.png", mimeType: "image/png", buffer: TINY_PNG });
+    await row.getByRole("button", { name: "Upload" }).click();
+    await expect(row.getByText("Uploaded: core.png")).toBeVisible();
+  }
+}
+
+// A fresh applicant with a profile and the core documents, ready to apply
+export async function signUpReadyToApply(page: Page): Promise<void> {
+  await signUpWithProfile(page);
+  await uploadCoreDocuments(page);
+}
+
+// Applies through the intake's form, which every intake uses, and answers its plain confirmation
+export async function applyThroughForm(page: Page, intakeCode: string): Promise<void> {
+  await page.goto(`/careers/intakes/${intakeCode}`);
+  await page.getByRole("link", { name: "Apply now" }).click();
+  await expect(page).toHaveURL(new RegExp(`/careers/intakes/${intakeCode}/apply$`));
+  await page.getByRole("button", { name: "Submit application" }).click();
+  await confirmDialog(page, "Submit application");
+  await expect(page).toHaveURL(/\/applications$/);
+}
+
 // Demo accounts share the seed password (prisma/seed.ts). Set DEMO_PASSWORD to run tests that use them.
 export const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "";
 

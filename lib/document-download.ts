@@ -6,9 +6,10 @@ import { dispositionFor } from "@/lib/documents";
 import { fileExists, openFile } from "@/lib/storage";
 
 /**
- * Who may open a document: the applicant who owns it, and recruiters of a branch the
- * applicant has applied to. Super admins are deliberately not included: an IC copy is as
- * sensitive as the IC number, which they only get through an audited reveal.
+ * Who may open a document: the applicant who owns it, and recruiters of a branch whose intake
+ * received it with an application (including a file the applicant has since replaced). A file
+ * uploaded after applying is not part of any application, so recruiters cannot open it. Super
+ * admins are not included: they do not review applicants.
  * Unauthorised and missing documents look identical (404), so ids can't be probed.
  */
 export async function serveDocument(documentId: string): Promise<Response> {
@@ -23,7 +24,7 @@ export async function serveDocument(documentId: string): Promise<Response> {
       storagePath: true,
       contentType: true,
       sizeBytes: true,
-      profile: { select: { id: true, userId: true } },
+      profile: { select: { userId: true } },
     },
   });
   if (!document) return notFound();
@@ -32,11 +33,11 @@ export async function serveDocument(documentId: string): Promise<Response> {
   if (user.role === "applicant" && document.profile.userId === user.id) {
     viewedBy = "owner";
   } else if (user.role === "recruiter" && user.branch) {
-    const applied = await prisma.application.findFirst({
-      where: { applicantId: document.profile.id, intake: { branch: user.branch } },
+    const submitted = await prisma.applicationDocument.findFirst({
+      where: { documentId: document.id, application: { intake: { branch: user.branch } } },
       select: { id: true },
     });
-    if (!applied) return notFound();
+    if (!submitted) return notFound();
     viewedBy = "recruiter";
   } else {
     return notFound();

@@ -7,9 +7,15 @@ import { Alert } from "@/components/feedback/Alert";
 import { applyConfirmOptions, type IntakeConfirmFacts } from "@/components/feedback/intake-confirm";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { AnswerFields } from "@/components/requirements/AnswerFields";
-import type { RequirementItem } from "@/generated/prisma/enums";
+import type { DocumentKind, RequirementItem } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
-import { draftErrors, draftToValue, isDraftEmpty, valueToDraft, type AnswerDraft } from "@/lib/requirement-drafts";
+import {
+  draftErrors,
+  draftToValue,
+  isDraftEmpty,
+  valueToDraft,
+  type AnswerDraft,
+} from "@/lib/requirement-drafts";
 import type { InfoItem } from "@/lib/requirements";
 
 const text = messages.applyForm;
@@ -26,10 +32,16 @@ type Problem = { lines: string[] } | null;
 function describeFailure(result: Exclude<ApplyResult, { ok: true }>): string[] {
   const errors = messages.intakeDetail.applyErrors;
   if (result.error === "not_eligible") {
-    return [errors.not_eligible, ...result.failures.map((failure) => messages.intakeDetail.eligibilityFailures[failure])];
+    return [
+      errors.not_eligible,
+      ...result.failures.map((failure) => messages.intakeDetail.eligibilityFailures[failure]),
+    ];
   }
   if (result.error === "requirements_missing" || result.error === "answers_invalid") {
     return [errors[result.error], ...result.items.map((item) => messages.requirements.item[item])];
+  }
+  if (result.error === "documents_missing") {
+    return [errors.documents_missing, ...result.kinds.map((kind) => messages.documents.kind[kind])];
   }
   return [errors[result.error]];
 }
@@ -39,16 +51,21 @@ export function ApplyForm({
   intakeId,
   intake,
   items,
+  missingDocuments,
 }: {
   intakeId: string;
   intake: IntakeConfirmFacts;
   items: readonly ApplyFormItem[];
+  /** Required core documents not uploaded yet; the page refreshes after each upload. */
+  missingDocuments: readonly DocumentKind[];
 }) {
   const router = useRouter();
   const { confirm, notify } = useFeedback();
   const alertRef = useRef<HTMLDivElement>(null);
   const [drafts, setDrafts] = useState<Partial<Record<InfoItem, AnswerDraft>>>(() =>
-    Object.fromEntries(items.map((entry) => [entry.item, valueToDraft(entry.item, entry.prefill, newKey)])),
+    Object.fromEntries(
+      items.map((entry) => [entry.item, valueToDraft(entry.item, entry.prefill, newKey)]),
+    ),
   );
   const [invalid, setInvalid] = useState<Partial<Record<InfoItem, string[]>>>({});
   const [missing, setMissing] = useState<RequirementItem[]>([]);
@@ -81,8 +98,18 @@ export function ApplyForm({
     setInvalid(nextInvalid);
     setMissing(nextMissing);
     const flagged = [...nextMissing, ...(Object.keys(nextInvalid) as InfoItem[])];
-    if (flagged.length > 0) {
-      showProblem([text.fixBelow, ...flagged.map((item) => messages.requirements.item[item])]);
+    if (missingDocuments.length > 0 || flagged.length > 0) {
+      showProblem([
+        ...(missingDocuments.length > 0
+          ? [
+              messages.intakeDetail.applyErrors.documents_missing,
+              ...missingDocuments.map((kind) => messages.documents.kind[kind]),
+            ]
+          : []),
+        ...(flagged.length > 0
+          ? [text.fixBelow, ...flagged.map((item) => messages.requirements.item[item])]
+          : []),
+      ]);
       return;
     }
     setProblem(null);
@@ -121,17 +148,23 @@ export function ApplyForm({
                 <fieldset key={entry.item} className="border border-(--line) p-5">
                   <legend className="px-2 font-bold">
                     {messages.requirements.item[entry.item]}{" "}
-                    <span className={`text-sm ${entry.required ? "" : "font-normal text-(--muted)"}`}>
+                    <span
+                      className={`text-sm ${entry.required ? "" : "font-normal text-(--muted)"}`}
+                    >
                       ({entry.required ? text.required : text.optional})
                     </span>
                   </legend>
                   {missing.includes(entry.item) && (
-                    <p className="mb-3 text-sm font-semibold text-(--danger)">{text.requiredMissing}</p>
+                    <p className="mb-3 text-sm font-semibold text-(--danger)">
+                      {text.requiredMissing}
+                    </p>
                   )}
                   <AnswerFields
                     idPrefix={`apply-${entry.item}`}
                     draft={draft}
-                    onChange={(next) => setDrafts((current) => ({ ...current, [entry.item]: next }))}
+                    onChange={(next) =>
+                      setDrafts((current) => ({ ...current, [entry.item]: next }))
+                    }
                     invalid={invalid[entry.item] ?? []}
                   />
                 </fieldset>

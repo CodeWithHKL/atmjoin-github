@@ -8,15 +8,6 @@ export const MAX_DOCUMENTS_PER_APPLICANT = 15;
 /** Kinds asked for only by intakes that list them as a requirement, in catalogue order. */
 export const CATALOGUE_DOCUMENT_KINDS: readonly DocumentKind[] = Object.values(DOCUMENT_ITEM_KIND);
 
-/**
- * The verified-evidence lock covers the documents recruiters read live from the profile (core kinds
- * and "other"). Catalogue documents are copied onto each application when it is submitted, so
- * replacing one never changes what a recruiter has already seen.
- */
-export function lockCovers(kind: DocumentKind): boolean {
-  return !CATALOGUE_DOCUMENT_KINDS.includes(kind);
-}
-
 export type AllowedContentType = "application/pdf" | "image/jpeg" | "image/png";
 
 /**
@@ -43,7 +34,10 @@ function assertNever(value: never): never {
   throw new Error(`Unhandled track: ${String(value)}`);
 }
 
-/** PROPOSED: every track needs an IC copy, the qualifying certificate and a photo. Checked at Verification, not at apply. */
+/**
+ * PROPOSED: every track needs an IC copy, the qualifying certificate and a photo. They must be
+ * uploaded to apply; the recruiter still checks them at Verification.
+ */
 export function requiredDocumentKinds(track: Track): readonly DocumentKind[] {
   switch (track) {
     case "OFFICER":
@@ -64,37 +58,19 @@ export function replacesExisting(kind: DocumentKind): boolean {
   return kind !== DocumentKind.OTHER;
 }
 
-export type UploadError = "EMPTY" | "TOO_LARGE" | "UNSUPPORTED_TYPE" | "TOO_MANY" | "LOCKED";
+export type UploadError = "EMPTY" | "TOO_LARGE" | "UNSUPPORTED_TYPE" | "TOO_MANY";
 
 export function checkUpload(input: {
   sizeBytes: number;
   contentType: AllowedContentType | null;
   /** Documents the applicant holds now, not counting the one this upload would replace. */
   otherDocumentCount: number;
-  replacingExisting: boolean;
-  locked: boolean;
 }): UploadError | null {
   if (input.sizeBytes <= 0) return "EMPTY";
   if (input.sizeBytes > MAX_DOCUMENT_BYTES) return "TOO_LARGE";
   if (input.contentType === null) return "UNSUPPORTED_TYPE";
-  // Replacing evidence that was already verified is locked; adding something new is not.
-  if (input.locked && input.replacingExisting) return "LOCKED";
   if (input.otherDocumentCount >= MAX_DOCUMENTS_PER_APPLICANT) return "TOO_MANY";
   return null;
-}
-
-/**
- * Existing documents are evidence once any live application has passed Verification:
- * they can then no longer be replaced or deleted.
- */
-export function documentsLocked(
-  applications: readonly { status: "IN_PROGRESS" | "SELECTED" | "WAITLISTED" | "REJECTED" | "WITHDRAWN"; verificationFinalized: boolean }[],
-): boolean {
-  return applications.some(
-    (application) =>
-      application.verificationFinalized &&
-      (application.status === "IN_PROGRESS" || application.status === "WAITLISTED" || application.status === "SELECTED"),
-  );
 }
 
 /** Opens inline only for images; PDFs download, so a PDF's scripts never run in our origin. */

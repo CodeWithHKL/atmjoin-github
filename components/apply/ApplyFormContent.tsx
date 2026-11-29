@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { requiredDocumentKinds } from "@/lib/documents";
 import { messages } from "@/lib/messages/en";
+import { listMyDocuments } from "@/lib/queries/documents";
 import { getApplyPanelState, getPublicIntakeDetail } from "@/lib/queries/intake-detail";
 import { getMyProfile } from "@/lib/queries/profile";
 import { getApplyRequirements } from "@/lib/queries/requirements";
@@ -11,7 +13,8 @@ import { ApplyDocumentRow } from "./ApplyDocumentRow";
 import { ApplyForm, type ApplyFormItem } from "./ApplyForm";
 
 const text = messages.applyForm;
-const buttonClass = "nd-btn-wipe nd-btn-solid mt-4 inline-flex items-center font-(family-name:--font-rajdhani) sm:px-8";
+const buttonClass =
+  "nd-btn-wipe nd-btn-solid mt-4 inline-flex items-center font-(family-name:--font-rajdhani) sm:px-8";
 
 // Read per request: who is applying, whether the intake is open and the applicant's own saved answers
 export async function ApplyFormContent({ params }: { params: Promise<{ code: string }> }) {
@@ -46,37 +49,69 @@ export async function ApplyFormContent({ params }: { params: Promise<{ code: str
   } else if (detail.visibility !== "OPEN") {
     body = <p>{text.notOpen}</p>;
   } else {
-    const [profile, needs] = await Promise.all([getMyProfile(), getApplyRequirements(detail.id)]);
+    const [profile, needs, library] = await Promise.all([
+      getMyProfile(),
+      getApplyRequirements(detail.id),
+      listMyDocuments(),
+    ]);
     if (!profile || !needs) notFound();
+    // Every application carries the core documents; the intake may ask for more from the catalogue
+    const core = requiredDocumentKinds(detail.track).map((kind) => {
+      const found = library.documents.find((document) => document.kind === kind);
+      return { kind, uploaded: found ? { id: found.id, fileName: found.fileName } : null };
+    });
+    const others = library.documents.filter((document) => document.kind === "OTHER");
     const documents = needs.flatMap((need) => (need.kind === "document" ? [need] : []));
     const information: ApplyFormItem[] = needs.flatMap((need) =>
-      need.kind === "info" ? [{ item: need.item, required: need.required, prefill: need.prefill }] : [],
+      need.kind === "info"
+        ? [{ item: need.item, required: need.required, prefill: need.prefill }]
+        : [],
     );
     body = (
       <div className="space-y-12">
         <ApplicantDetailsSummary profile={profile} />
-        {documents.length > 0 && (
-          <section aria-labelledby="apply-documents">
-            <h2
-              id="apply-documents"
-              className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight"
-            >
-              {text.documentsTitle}
-            </h2>
-            <p className="mt-2 text-(--muted)">{text.documentsIntro}</p>
-            <ul className="mt-4 divide-y divide-(--line) border-y border-(--line)">
-              {documents.map((need) => (
-                <ApplyDocumentRow
-                  key={need.item}
-                  item={need.item}
-                  required={need.required}
-                  documentKind={need.documentKind}
-                  uploaded={need.uploaded}
-                />
-              ))}
-            </ul>
-          </section>
-        )}
+        <section aria-labelledby="apply-documents">
+          <h2
+            id="apply-documents"
+            className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight"
+          >
+            {text.documentsTitle}
+          </h2>
+          <p className="mt-2 text-(--muted)">{text.documentsIntro}</p>
+          <ul className="mt-4 divide-y divide-(--line) border-y border-(--line)">
+            {core.map((entry) => (
+              <ApplyDocumentRow
+                key={entry.kind}
+                label={messages.documents.kind[entry.kind]}
+                required
+                documentKind={entry.kind}
+                uploaded={entry.uploaded}
+              />
+            ))}
+            {documents.map((need) => (
+              <ApplyDocumentRow
+                key={need.item}
+                label={messages.requirements.item[need.item]}
+                required={need.required}
+                documentKind={need.documentKind}
+                uploaded={need.uploaded}
+              />
+            ))}
+          </ul>
+          {others.length > 0 && (
+            <div className="mt-4">
+              <p className="text-(--muted)">{text.otherDocuments}</p>
+              <ul className="mt-1 list-disc pl-6">
+                {others.map((document) => (
+                  <li key={document.id}>{document.fileName}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Link href="/documents" className="nd-sub mt-4 inline-block text-sm font-semibold">
+            {text.manageDocuments}
+          </Link>
+        </section>
         <ApplyForm
           intakeId={detail.id}
           intake={{
@@ -88,6 +123,7 @@ export async function ApplyFormContent({ params }: { params: Promise<{ code: str
             closesAt: detail.closesAt,
           }}
           items={information}
+          missingDocuments={core.flatMap((entry) => (entry.uploaded ? [] : [entry.kind]))}
         />
       </div>
     );

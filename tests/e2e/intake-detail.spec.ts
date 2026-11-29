@@ -35,7 +35,7 @@ test("a visitor never gets an Apply button; open intakes offer sign up, upcoming
 
   const panel = page.getByRole("complementary");
   await expect(panel).toContainText(/Sign up|Applications open on|closed/);
-  await expect(page.getByRole("button", { name: "Apply now" })).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: "Apply now" })).toHaveCount(0);
 });
 
 test("an unknown intake code shows the not found page", async ({ page }) => {

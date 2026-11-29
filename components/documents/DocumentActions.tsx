@@ -17,11 +17,9 @@ type ErrorKey = keyof typeof text.errors;
 export function UploadForm({
   kind,
   hasExisting,
-  disabled,
 }: {
   kind: DocumentKind;
   hasExisting: boolean;
-  disabled: boolean;
 }) {
   const router = useRouter();
   const { notify } = useFeedback();
@@ -56,12 +54,12 @@ export function UploadForm({
           type="file"
           accept="application/pdf,image/jpeg,image/png"
           required
-          disabled={disabled || pending}
+          disabled={pending}
           className="max-w-full text-sm file:mr-3 file:border file:border-(--line) file:bg-(--bg) file:px-3 file:py-2 file:font-semibold"
         />
         <button
           type="submit"
-          disabled={disabled || pending}
+          disabled={pending}
           className="nd-btn-wipe font-(family-name:--font-rajdhani) disabled:opacity-60"
         >
           <span>{pending ? text.uploading : hasExisting ? text.replace : text.upload}</span>
@@ -72,7 +70,7 @@ export function UploadForm({
   );
 }
 
-export function RemoveButton({ documentId, disabled }: { documentId: string; disabled: boolean }) {
+export function RemoveButton({ documentId }: { documentId: string }) {
   const router = useRouter();
   const { confirm, notify } = useFeedback();
   const [pending, startTransition] = useTransition();
@@ -101,7 +99,7 @@ export function RemoveButton({ documentId, disabled }: { documentId: string; dis
     <button
       type="button"
       onClick={remove}
-      disabled={disabled || pending}
+      disabled={pending}
       className="nd-sub text-sm font-semibold disabled:opacity-50"
     >
       {text.remove}

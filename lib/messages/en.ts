@@ -123,12 +123,12 @@ export const messages = {
   documents: {
     title: "Your documents",
     intro:
-      "Upload the documents recruiters check at Verification. PDF, JPEG or PNG, up to 5 MB each.",
+      "Upload the documents you need to apply. Each application is sent with your files as they are when you apply, so you can replace them at any time without changing what you sent. PDF, JPEG or PNG, up to 5 MB each.",
     requiredTitle: "Required",
     otherTitle: "Other documents",
     catalogueTitle: "Asked for by some intakes",
     catalogueIntro:
-      "Upload these only if an intake you want to apply to asks for them; its page lists what it needs. Replacing one later does not change applications you have already submitted.",
+      "Upload these only if an intake you want to apply to asks for them; its page lists what it needs.",
     kind: {
       IC_COPY: "Identity card (MyKad) copy",
       ACADEMIC_CERTIFICATE: "Academic certificate",
@@ -154,13 +154,12 @@ export const messages = {
     replace: "Replace",
     uploading: "Uploading...",
     remove: "Remove",
-    confirmRemove: "Remove this document? You will need to upload it again if it is required.",
+    confirmRemove:
+      "Remove this document? Applications you have already sent keep it. You will need to upload it again to apply if it is required.",
     uploadDone: (kind: string) => `${kind} uploaded.`,
     removed: "Document removed.",
     chooseFile: "Choose a file",
     noOther: "No other documents.",
-    locked:
-      "A verified application is using your documents, so your required and other documents can no longer be replaced or removed. You can still add new ones, and change the documents asked for by some intakes.",
     needProfile: "Complete your profile before you upload documents.",
     profileLink: "Go to your profile",
     done: "Done.",
@@ -173,7 +172,6 @@ export const messages = {
       too_large: "That file is larger than 5 MB.",
       unsupported_type: "Only PDF, JPEG and PNG files are accepted.",
       too_many: "You have reached the limit of 15 documents.",
-      locked: "That document is locked because it has been verified.",
     },
     size: (bytes: number) =>
       bytes < 1024 * 1024
@@ -278,7 +276,7 @@ export const messages = {
       "Your profile (name, IC number, date of birth, gender, citizenship, education), and on your documents page an IC copy, an academic certificate and a passport-size photograph. Recruiters check these at Verification.",
     needsExtra: "This intake also asks for:",
     applyStart: "Apply now",
-    applyStartNote: "This intake asks for more than your profile, so you fill in a short form.",
+    applyStartNote: "You check your details and documents on one page, then submit.",
     requirementsTitle: "Requirements",
     requirementsIntro:
       "You need to meet these to apply. The medical and fitness limits are checked in the Medical and Physical stages.",
@@ -304,8 +302,6 @@ export const messages = {
     scheduleIntro: "Dates and venues appear here once the recruiters set them.",
     tba: "TBA",
     applyTitle: "Apply to this intake",
-    applyButton: "Apply now",
-    applying: "Applying...",
     applyClosed: "This intake is closed. You can no longer apply.",
     applyUpcoming: (dateTime: string) => `Applications open on ${dateTime} (Malaysia time).`,
     applyVisitor: "Create an account or log in to apply.",
@@ -315,7 +311,6 @@ export const messages = {
       "You withdrew an earlier application. You can apply again while this intake is open.",
     applyNeedsProfile: "Complete your applicant profile before you apply.",
     profileLink: "Complete your profile",
-    applySuccess: "Your application was submitted.",
     applyErrors: {
       invalid: "Something went wrong. Please try again.",
       forbidden: "Log in as an applicant to apply.",
@@ -329,6 +324,7 @@ export const messages = {
       not_confirmed: "This confirmation was for a different intake. Reload the page and try again.",
       requirements_missing: "This intake needs these before you apply:",
       answers_invalid: "Check these answers:",
+      documents_missing: "Upload these documents first:",
     },
     eligibilityFailures: {
       NOT_CITIZEN: "You must be a Malaysian citizen.",
@@ -438,7 +434,7 @@ export const messages = {
   },
   applyForm: {
     title: (intake: string) => `Apply: ${intake}`,
-    intro: "Check your details, add what this intake asks for, then submit.",
+    intro: "Check your details and documents, add what this intake asks for, then submit.",
     backToIntake: "Back to the intake",
     detailsTitle: "Your details",
     detailsIntro: "From your profile. To change them, edit your profile, then come back.",
@@ -448,7 +444,10 @@ export const messages = {
     no: "No",
     cgpa: "CGPA",
     documentsTitle: "Documents",
-    documentsIntro: "Upload each file this intake asks for. PDF, JPEG or PNG, up to 5 MB each. A file you upload here is also kept on your documents page.",
+    documentsIntro:
+      "These files are sent with your application as they are now. PDF, JPEG or PNG, up to 5 MB each. A file you upload here is also kept on your documents page, and replacing it later does not change what you sent.",
+    otherDocuments: "Your other documents are sent too:",
+    manageDocuments: "Manage your documents",
     informationTitle: "Information",
     informationIntro: "Filled in from your profile where you saved an answer before.",
     required: "Required",

@@ -1,21 +1,25 @@
 import { expect, test } from "@playwright/test";
-import { signUpWithProfile, confirmDialog, shownNumber } from "./helpers";
+import { applyThroughForm, confirmDialog, shownNumber, signUpReadyToApply, signUpWithProfile } from "./helpers";
 import { createOpenIntake, retireIntake } from "./open-intake";
 
 test("an applicant applies, follows the application, and withdraws", async ({ page }) => {
   const intake = createOpenIntake();
   try {
-    await signUpWithProfile(page);
+    await signUpReadyToApply(page);
 
+    // Every intake is applied to through its form, which lists the documents that will be sent
     await page.goto(`/careers/intakes/${intake.code}`);
-    await page.getByRole("button", { name: "Apply now" }).click();
+    await page.getByRole("link", { name: "Apply now" }).click();
+    const sent = page.getByRole("region", { name: "Documents" });
+    await expect(sent.getByText("Uploaded: core.png")).toHaveCount(3);
+    await page.getByRole("button", { name: "Submit application" }).click();
 
     // Applying asks plainly, naming the intake, with no number to type
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText(intake.title);
     await expect(dialog.getByLabel(/^Type \d{3} \d{3} to confirm$/)).toHaveCount(0);
-    await dialog.getByRole("button", { name: "Apply", exact: true }).click();
-    await expect(page.getByText("Your application was submitted.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Submit application", exact: true }).click();
+    await expect(page).toHaveURL(/\/applications$/);
 
     // The intake lists mark what this applicant has already applied to
     await page.goto("/careers/intakes?branch=army&track=enlistment");
@@ -74,10 +78,8 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     // While the intake is open, a withdrawn applicant may apply again; the old application stays on record
     await page.goto(`/careers/intakes/${intake.code}`);
     await expect(page.getByText("You withdrew an earlier application.")).toBeVisible();
-    await page.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(page, "Apply");
-    await expect(page.getByText("Your application was submitted.")).toBeVisible();
-    await page.goto("/applications");
+    await applyThroughForm(page, intake.code);
+    await page.reload();
     const cards = page.getByRole("listitem").filter({ hasText: intake.title });
     await expect(cards).toHaveCount(2);
     await expect(cards.getByText("Withdrawn", { exact: true })).toBeVisible();
@@ -89,17 +91,33 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
 test("an applicant who does not meet the age limit sees why", async ({ page }) => {
   const intake = createOpenIntake();
   try {
-    await signUpWithProfile(page);
+    await signUpReadyToApply(page);
     // Born in 1980: over the intake's maximum age of 25
     await page.goto("/profile");
     await page.getByLabel("Date of birth").fill("1980-01-01");
     await page.getByRole("button", { name: "Save profile" }).click();
     await expect(page.getByRole("status")).toContainText("Profile saved.");
 
-    await page.goto(`/careers/intakes/${intake.code}`);
-    await page.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(page, "Apply");
+    await page.goto(`/careers/intakes/${intake.code}/apply`);
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await confirmDialog(page, "Submit application");
     await expect(page.getByText("You are above the maximum age.")).toBeVisible();
+  } finally {
+    retireIntake(intake.id);
+  }
+});
+
+test("applying waits until the core documents are uploaded", async ({ page }) => {
+  const intake = createOpenIntake();
+  try {
+    await signUpWithProfile(page);
+    await page.goto(`/careers/intakes/${intake.code}/apply`);
+    await page.getByRole("button", { name: "Submit application" }).click();
+    // Caught on the page, before any confirmation
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    const problem = page.getByRole("alert").filter({ hasText: "Upload these documents first:" });
+    await expect(problem).toContainText("Identity card (MyKad) copy");
+    await expect(problem).toContainText("Passport-size photograph");
   } finally {
     retireIntake(intake.id);
   }

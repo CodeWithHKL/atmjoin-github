@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO_PASSWORD, logInAs, signUpWithProfile, confirmDialog } from "./helpers";
+import { applyThroughForm, confirmDialog, DEMO_PASSWORD, logInAs, signUpReadyToApply } from "./helpers";
 import { closeIntake, createOpenIntake, retireIntake } from "./open-intake";
 
 test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruitment journey");
@@ -43,11 +43,8 @@ test("an applicant is taken from application to an accepted offer by a recruiter
   const recruiter = await recruiterContext.newPage();
 
   try {
-    await signUpWithProfile(applicant);
-    await applicant.goto(`/careers/intakes/${intake.code}`);
-    await applicant.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(applicant, "Apply");
-    await expect(applicant.getByText("Your application was submitted.")).toBeVisible();
+    await signUpReadyToApply(applicant);
+    await applyThroughForm(applicant, intake.code);
 
     // Verification can only be finalized once applications have closed
     closeIntake(intake.id);

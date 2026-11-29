@@ -32,8 +32,25 @@ export async function createApplicant(
     cgpa?: string | null;
     education?: "SPM" | "DIPLOMA" | "DEGREE";
     gender?: "MALE" | "FEMALE";
+    /**
+     * Give the applicant the three core documents applying requires (rows only; no file on disk).
+     * Tests about uploading itself pass false and upload real files.
+     */
+    documents?: boolean;
   } = {},
 ) {
+  const coreDocuments =
+    overrides.documents === false
+      ? undefined
+      : {
+          create: (["IC_COPY", "ACADEMIC_CERTIFICATE", "PHOTO"] as const).map((kind) => ({
+            kind,
+            fileName: `${kind.toLowerCase()}.png`,
+            storagePath: `test-no-file-${tag}-${kind}`,
+            contentType: "image/png",
+            sizeBytes: 1,
+          })),
+        };
   return prisma.user.create({
     data: {
       email: `${tag}@test.local`,
@@ -47,6 +64,7 @@ export async function createApplicant(
           gender: overrides.gender ?? "MALE",
           education: overrides.education ?? "DEGREE",
           cgpa: overrides.cgpa === undefined ? "3.20" : overrides.cgpa,
+          documents: coreDocuments,
         },
       },
     },

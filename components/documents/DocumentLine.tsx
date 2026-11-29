@@ -4,7 +4,7 @@ import { RemoveButton } from "./DocumentActions";
 
 const text = messages.documents;
 
-export function DocumentLine({ document, locked }: { document: DocumentInfo; locked: boolean }) {
+export function DocumentLine({ document }: { document: DocumentInfo }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
       <span className="font-semibold">{text.uploaded(document.fileName)}</span>
@@ -17,7 +17,7 @@ export function DocumentLine({ document, locked }: { document: DocumentInfo; loc
       >
         {text.view}
       </a>
-      <RemoveButton documentId={document.id} disabled={locked} />
+      <RemoveButton documentId={document.id} />
     </div>
   );
 }

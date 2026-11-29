@@ -325,16 +325,21 @@ model ApplicationAnswer {
 
 // The file submitted for one catalogue document item. The document row is never deleted
 // while this exists (the foreign key restricts it); it is superseded instead.
+// The files submitted with an application: the core documents and "other" uploads the applicant held
+// when applying (item null), and the catalogue documents the intake asked for (item set). Never
+// changed or deleted (trigger in the 20261129122352 migration).
 model ApplicationDocument {
-  id            String          @id @default(cuid())
+  id            String           @id @default(cuid())
   applicationId String
-  item          RequirementItem
+  kind          DocumentKind
+  item          RequirementItem?
   documentId    String
 
   application Application @relation(fields: [applicationId], references: [id])
   document    Document    @relation(fields: [documentId], references: [id], onDelete: Restrict)
 
   @@unique([applicationId, item])
+  @@unique([applicationId, documentId])
   @@index([documentId])
 }
 

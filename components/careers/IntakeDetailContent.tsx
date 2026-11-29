@@ -101,7 +101,6 @@ export async function IntakeDetailContent({ params }: { params: Promise<{ code: 
           </div>
           <aside>
             <ApplyPanel
-              intakeId={detail.id}
               intake={{
                 code: detail.code,
                 title: detail.title,
@@ -110,7 +109,6 @@ export async function IntakeDetailContent({ params }: { params: Promise<{ code: 
                 location: detail.location,
                 closesAt: detail.closesAt,
               }}
-              hasRequirements={detail.requirements.length > 0}
               visibility={detail.visibility}
               opensAt={detail.opensAt}
               state={applyState}

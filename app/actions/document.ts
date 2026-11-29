@@ -8,8 +8,6 @@ import { prisma } from "@/lib/db";
 import {
   MAX_DOCUMENT_BYTES,
   checkUpload,
-  documentsLocked,
-  lockCovers,
   replacesExisting,
   sanitizeFileName,
   sniffContentType,
@@ -20,38 +18,17 @@ import { newStorageKey, removeFile, saveFile } from "@/lib/storage";
 export type DocumentActionResult =
   | { ok: true; documentId: string }
   | { ok: false; error: "invalid" | "forbidden" | "profile_required" | "not_found" }
-  | { ok: false; error: "empty" | "too_large" | "unsupported_type" | "too_many" | "locked" };
+  | { ok: false; error: "empty" | "too_large" | "unsupported_type" | "too_many" };
 
 const UPLOAD_ERRORS: Record<UploadError, DocumentActionResult> = {
   EMPTY: { ok: false, error: "empty" },
   TOO_LARGE: { ok: false, error: "too_large" },
   UNSUPPORTED_TYPE: { ok: false, error: "unsupported_type" },
   TOO_MANY: { ok: false, error: "too_many" },
-  LOCKED: { ok: false, error: "locked" },
 };
 
 const kindSchema = z.enum(DocumentKind);
 const idSchema = z.string().min(1).max(64);
-
-/** True when a live application of this applicant has already passed Verification. */
-async function lockedForApplicant(
-  tx: Pick<typeof prisma, "application">,
-  profileId: string,
-): Promise<boolean> {
-  const applications = await tx.application.findMany({
-    where: { applicantId: profileId },
-    select: {
-      status: true,
-      intake: { select: { stages: { where: { stage: "VERIFICATION" }, select: { finalizedAt: true } } } },
-    },
-  });
-  return documentsLocked(
-    applications.map((application) => ({
-      status: application.status,
-      verificationFinalized: application.intake.stages.some((stage) => stage.finalizedAt !== null),
-    })),
-  );
-}
 
 /**
  * Takes documents out of the applicant's library. A file a submitted application refers to is
@@ -106,8 +83,6 @@ export async function uploadDocument(formData: FormData): Promise<DocumentAction
           sizeBytes: bytes.length,
           contentType,
           otherDocumentCount: existing.length - replaced.length,
-          replacingExisting: replaced.length > 0,
-          locked: lockCovers(kind.data) && (await lockedForApplicant(tx, profileId)),
         });
         if (problem) return UPLOAD_ERRORS[problem];
 
@@ -155,7 +130,7 @@ export async function uploadDocument(formData: FormData): Promise<DocumentAction
   }
 }
 
-/** Removes one of the applicant's own documents, unless it is locked as verified evidence. */
+/** Takes one document out of the applicant's library; applications that were sent with it keep it. */
 export async function deleteDocument(documentId: unknown): Promise<DocumentActionResult> {
   try {
     const applicant = await requireApplicant();
@@ -171,7 +146,6 @@ export async function deleteDocument(documentId: unknown): Promise<DocumentActio
         select: { id: true, kind: true, storagePath: true, _count: { select: { applications: true } } },
       });
       if (!document) return { ok: false, error: "not_found" };
-      if (lockCovers(document.kind) && (await lockedForApplicant(tx, profileId))) return UPLOAD_ERRORS.LOCKED;
 
       const removable = await retireDocuments(tx, [document]);
       await writeAudit(tx, {

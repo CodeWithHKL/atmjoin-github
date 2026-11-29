@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_PASSWORD, TINY_PNG, confirmDialog, logInAs, signUpWithProfile } from "./helpers";
+import { DEMO_PASSWORD, TINY_PNG, confirmDialog, logInAs, signUpReadyToApply } from "./helpers";
 import { createOpenIntakeWithRequirements, retireIntake } from "./open-intake";
 
 test("an applicant fills in what an intake asks for and the answers are saved to their profile", async ({ page }) => {
   const intake = createOpenIntakeWithRequirements();
   try {
-    await signUpWithProfile(page);
+    await signUpReadyToApply(page);
 
     // The intake page lists what is needed and sends the applicant to the form
     await page.goto(`/careers/intakes/${intake.code}`);
@@ -56,7 +56,7 @@ test("a recruiter sees what was submitted and reveals a sensitive answer with a 
   test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruiter part");
   const intake = createOpenIntakeWithRequirements();
   try {
-    await signUpWithProfile(page);
+    await signUpReadyToApply(page);
     await page.goto(`/careers/intakes/${intake.code}/apply`);
     const spm = page.getByRole("listitem").filter({ hasText: "SPM certificate" });
     await spm.locator('input[type="file"]').setInputFiles({ name: "spm.png", mimeType: "image/png", buffer: TINY_PNG });

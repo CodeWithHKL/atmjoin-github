@@ -43,16 +43,27 @@ async function applicantWhoApplied() {
   const created = await createIntake(intakeInput());
   if (!created.ok) throw new Error("create failed");
   await publishIntake(created.intakeId);
-  const applicant = await createApplicant("doc-applicant");
+  const applicant = await createApplicant("doc-applicant", { documents: false });
   signInAs(applicant.id);
+  // Applying needs the core documents, sent as they are now
+  const core: Record<string, string> = {};
+  for (const [kind, file] of [
+    ["IC_COPY", png("ic-at-apply.png")],
+    ["ACADEMIC_CERTIFICATE", pdf("degree-at-apply.pdf")],
+    ["PHOTO", png("photo-at-apply.png")],
+  ] as const) {
+    const uploaded = await upload(kind, file);
+    if (!uploaded.ok) throw new Error("core upload failed");
+    core[kind] = uploaded.documentId;
+  }
   const applied = await applyConfirmed(created.intakeId);
   if (!applied.ok) throw new Error("apply failed");
-  return { recruiter, applicant, intakeId: created.intakeId, applicationId: applied.applicationId };
+  return { recruiter, applicant, intakeId: created.intakeId, applicationId: applied.applicationId, core };
 }
 
 describe("uploading", () => {
   it("stores a valid file on disk with its sniffed type, and audits names only", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     const result = await upload("IC_COPY", png("..\\..\\secret folder\\My IC.png"));
     expect(result).toMatchObject({ ok: true });
@@ -69,7 +80,7 @@ describe("uploading", () => {
   });
 
   it("trusts the bytes, not the name or the declared type", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     const html = new File(["<html><script>alert(1)</script></html>"], "cert.pdf", { type: "application/pdf" });
     expect(await upload("ACADEMIC_CERTIFICATE", html)).toEqual({ ok: false, error: "unsupported_type" });
@@ -80,7 +91,7 @@ describe("uploading", () => {
   });
 
   it("rejects oversized files, missing fields and unknown kinds", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     const big = new Uint8Array(MAX_DOCUMENT_BYTES + 1);
     big.set(PNG);
@@ -92,7 +103,7 @@ describe("uploading", () => {
   });
 
   it("replaces a required kind, removing the old row and file, but lets OTHER repeat", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     const first = await upload("IC_COPY", png("first.png"));
     const firstPath = first.ok ? (await prisma.document.findUniqueOrThrow({ where: { id: first.documentId } })).storagePath : "";
@@ -112,7 +123,7 @@ describe("uploading", () => {
   });
 
   it("caps the number of files per applicant", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     for (let index = 0; index < MAX_DOCUMENTS_PER_APPLICANT; index += 1) {
       expect(await upload("OTHER", png(`f${index}.png`))).toMatchObject({ ok: true });
@@ -132,17 +143,17 @@ describe("uploading", () => {
   });
 
   it("serialises simultaneous uploads of the same kind into one document", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     await Promise.all([upload("PHOTO", png("one.png")), upload("PHOTO", png("two.png")), upload("PHOTO", png("three.png"))]);
     expect(await prisma.document.count({ where: { kind: "PHOTO" } })).toBe(1);
   });
 });
 
-describe("deleting and the verification lock", () => {
+describe("deleting", () => {
   it("deletes only the owner's document, from the database and the disk", async () => {
-    const owner = await createApplicant("owner");
-    const other = await createApplicant("other");
+    const owner = await createApplicant("owner", { documents: false });
+    const other = await createApplicant("other", { documents: false });
     signInAs(owner.id);
     const uploaded = await upload("PHOTO", png());
     if (!uploaded.ok) throw new Error("setup failed");
@@ -157,40 +168,40 @@ describe("deleting and the verification lock", () => {
     expect(await deleteDocument(uploaded.documentId)).toEqual({ ok: false, error: "not_found" });
   });
 
-  it("locks replacing and deleting once a live application has passed Verification, but still allows new documents", async () => {
-    const { recruiter, applicant, intakeId, applicationId } = await applicantWhoApplied();
-    const ic = await upload("IC_COPY", png());
-    if (!ic.ok) throw new Error("setup failed");
+  it("lets the applicant replace and remove files after applying, while the application keeps what was sent", async () => {
+    const { recruiter, applicant, intakeId, applicationId, core } = await applicantWhoApplied();
 
-    // Before Verification is finalized the applicant can still change their mind.
-    expect(await upload("IC_COPY", png("newer.png"))).toMatchObject({ ok: true });
-    const current = await prisma.document.findFirstOrThrow({ where: { kind: "IC_COPY" } });
-
+    // Even after Verification is finalized, the library stays the applicant's to change
     signInAs(recruiter.id);
     await updateIntake(intakeId, intakeInput({ closesAt: `${addDays(malaysiaToday(), -1)}T23:59` }));
     await enterStageResult({ applicationId, stage: "VERIFICATION", outcome: "PASSED" });
     expect(await finalizeStage({ intakeId, stage: "VERIFICATION" })).toMatchObject({ ok: true });
 
     signInAs(applicant.id);
-    expect((await listMyDocuments()).locked).toBe(true);
-    expect(await upload("IC_COPY", png("tampered.png"))).toEqual({ ok: false, error: "locked" });
-    expect(await deleteDocument(current.id)).toEqual({ ok: false, error: "locked" });
-    expect(await upload("PHOTO", png("photo.png"))).toMatchObject({ ok: true });
-    expect(await upload("OTHER", png("extra.png"))).toMatchObject({ ok: true });
-    expect(await prisma.document.findUniqueOrThrow({ where: { id: current.id } })).toMatchObject({ fileName: "newer.png" });
+    expect(await upload("IC_COPY", png("newer.png"))).toMatchObject({ ok: true });
+    expect(await deleteDocument(core.PHOTO)).toMatchObject({ ok: true });
+    expect((await listMyDocuments()).documents.map((document) => document.fileName).sort()).toEqual([
+      "degree-at-apply.pdf",
+      "newer.png",
+    ]);
+    // The sent files are superseded, not deleted, so the record of what was sent survives
+    expect(await prisma.document.count({ where: { id: { in: [core.IC_COPY, core.PHOTO] }, supersededAt: { not: null } } })).toBe(2);
 
-    // Catalogue documents are outside the lock: each application keeps its own copy.
-    const spm = await upload("SPM_CERTIFICATE", pdf("spm.pdf"));
-    if (!spm.ok) throw new Error("catalogue upload failed");
-    expect(await upload("SPM_CERTIFICATE", pdf("spm-newer.pdf"))).toMatchObject({ ok: true });
-    const latest = await prisma.document.findFirstOrThrow({ where: { kind: "SPM_CERTIFICATE" } });
-    expect(await deleteDocument(latest.id)).toMatchObject({ ok: true });
+    signInAs(recruiter.id);
+    const sent = await listApplicationDocuments(applicationId);
+    expect(sent?.documents.map((document) => document.fileName).sort()).toEqual([
+      "degree-at-apply.pdf",
+      "ic-at-apply.png",
+      "photo-at-apply.png",
+    ]);
+    expect(sent?.missing).toEqual([]);
+    expect((await download(core.IC_COPY)).status).toBe(200);
   });
 });
 
 describe("downloading", () => {
   it("streams to the owner with safe headers, inline for images and as a download for PDFs", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     const image = await upload("PHOTO", png("me.png"));
     const certificate = await upload("ACADEMIC_CERTIFICATE", pdf("degree.pdf"));
@@ -210,20 +221,24 @@ describe("downloading", () => {
     expect(await prisma.auditLog.count({ where: { action: "document.view" } })).toBe(0);
   });
 
-  it("lets a recruiter of the applicant's branch open it, and records that they did", async () => {
-    const { recruiter, applicant, applicationId } = await applicantWhoApplied();
-    const uploaded = await upload("IC_COPY", png("private-name.png"));
-    if (!uploaded.ok) throw new Error("setup failed");
+  it("lets a recruiter of the branch open the files sent with an application, and records that they did", async () => {
+    const { recruiter, applicant, applicationId, core } = await applicantWhoApplied();
+    // Uploaded after applying: not part of the application
+    signInAs(applicant.id);
+    const later = await upload("OTHER", png("later.png"));
+    if (!later.ok) throw new Error("setup failed");
 
     signInAs(recruiter.id);
-    expect((await download(uploaded.documentId)).status).toBe(200);
+    expect((await download(core.IC_COPY)).status).toBe(200);
+    expect((await download(later.documentId)).status).toBe(404);
     const views = await prisma.auditLog.findMany({ where: { action: "document.view" } });
     expect(views).toHaveLength(1);
-    expect(views[0]).toMatchObject({ actorId: recruiter.id, entityId: uploaded.documentId });
-    expect(JSON.stringify(views)).not.toContain("private-name");
+    expect(views[0]).toMatchObject({ actorId: recruiter.id, entityId: core.IC_COPY });
+    expect(JSON.stringify(views)).not.toContain("ic-at-apply");
 
     const listed = await listApplicationDocuments(applicationId);
-    expect(listed?.missing).toEqual(["ACADEMIC_CERTIFICATE", "PHOTO"]);
+    expect(listed?.missing).toEqual([]);
+    expect(listed?.documents).toHaveLength(3);
     expect(JSON.stringify(listed)).not.toContain(applicant.id);
   });
 
@@ -236,7 +251,7 @@ describe("downloading", () => {
     expect((await download(uploaded.documentId)).status).toBe(401);
 
     const outsiders = [
-      (await createApplicant("nosy")).id,
+      (await createApplicant("nosy", { documents: false })).id,
       (await createRecruiter("NAVY")).id,
       (await createSuperAdmin()).id,
     ];
@@ -258,7 +273,7 @@ describe("downloading", () => {
   });
 
   it("answers 404 when the file has vanished from disk, and stops at once for a deactivated account", async () => {
-    const applicant = await createApplicant("a1");
+    const applicant = await createApplicant("a1", { documents: false });
     signInAs(applicant.id);
     const uploaded = await upload("PHOTO", png());
     if (!uploaded.ok) throw new Error("setup failed");
@@ -276,14 +291,15 @@ describe("downloading", () => {
 describe("what recruiters and applicants can list", () => {
   it("shows the applicant their own documents without storage paths, and recruiters of other branches nothing", async () => {
     const { recruiter, applicationId, intakeId } = await applicantWhoApplied();
-    await upload("PHOTO", png());
+    await upload("OTHER", png());
     const mine = await listMyDocuments();
-    expect(mine.documents).toHaveLength(1);
+    // The three core documents sent when applying, and the one added afterwards
+    expect(mine.documents).toHaveLength(4);
     expect(Object.keys(mine.documents[0]).sort()).toEqual(["contentType", "fileName", "id", "kind", "sizeBytes", "uploadedAt"]);
 
     signInAs(recruiter.id);
     const worklist = await listStageWorklist(intakeId, "VERIFICATION", {});
-    expect(worklist?.items[0].missingDocuments).toEqual(["IC_COPY", "ACADEMIC_CERTIFICATE"]);
+    expect(worklist?.items[0].missingDocuments).toEqual([]);
 
     const navy = await createRecruiter("NAVY");
     signInAs(navy.id);

@@ -87,7 +87,7 @@ export interface WorklistRow {
   outcome: ResultOutcome;
   remark: string | null;
   locked: boolean;
-  /** Required documents the applicant has not uploaded. Checked at Verification; informational. */
+  /** Required documents not sent with the application (only possible for applications from before 2026-11-30). */
   missingDocuments: DocumentKind[];
 }
 
@@ -133,13 +133,17 @@ export async function listStageWorklist(
     prisma.stageResult.count({ where }),
   ]);
 
-  const documents = await prisma.document.findMany({
-    where: { profileId: { in: rows.map((row) => row.application.applicantId) }, supersededAt: null },
-    select: { profileId: true, kind: true },
+  // What was sent with each application, not the applicant's library today
+  const documents = await prisma.applicationDocument.findMany({
+    where: { applicationId: { in: rows.map((row) => row.application.id) }, item: null },
+    select: { applicationId: true, kind: true },
   });
-  const kindsByProfile = new Map<string, DocumentKind[]>();
+  const kindsByApplication = new Map<string, DocumentKind[]>();
   for (const document of documents) {
-    kindsByProfile.set(document.profileId, [...(kindsByProfile.get(document.profileId) ?? []), document.kind]);
+    kindsByApplication.set(document.applicationId, [
+      ...(kindsByApplication.get(document.applicationId) ?? []),
+      document.kind,
+    ]);
   }
 
   const items = rows.map((row) => ({
@@ -149,7 +153,7 @@ export async function listStageWorklist(
     outcome: row.outcome,
     remark: row.remark,
     locked: row.lockedAt !== null,
-    missingDocuments: missingDocumentKinds(intake.track, kindsByProfile.get(row.application.applicantId) ?? []),
+    missingDocuments: missingDocumentKinds(intake.track, kindsByApplication.get(row.application.id) ?? []),
   }));
   return buildPage(items, total, filters.page);
 }

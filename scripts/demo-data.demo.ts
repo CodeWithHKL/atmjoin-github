@@ -6,6 +6,7 @@ import { enterStageResult, finalizeStage, flagStageResult } from "@/app/actions/
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { BCRYPT_ROUNDS } from "@/lib/config";
 import { prisma } from "@/lib/db";
+import { newStorageKey, saveFile } from "@/lib/storage";
 import { intakeInput, signInAs } from "../tests/integration/helpers";
 
 // Fake data only. Same password as the seeded demo accounts.
@@ -61,7 +62,38 @@ function demoName(index: number): string {
   return NAMES[(index - 2 + SET.nameShift) % NAMES.length];
 }
 
+// A 1x1 PNG placeholder: applying needs the three core documents
+const PLACEHOLDER_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+async function giveCoreDocuments(profileId: string) {
+  for (const kind of ["IC_COPY", "ACADEMIC_CERTIFICATE", "PHOTO"] as const) {
+    if (await prisma.document.findFirst({ where: { profileId, kind, supersededAt: null } })) continue;
+    const storagePath = newStorageKey();
+    await saveFile(storagePath, PLACEHOLDER_PNG);
+    await prisma.document.create({
+      data: {
+        profileId,
+        kind,
+        fileName: `${kind.toLowerCase()}-placeholder.png`,
+        storagePath,
+        contentType: "image/png",
+        sizeBytes: PLACEHOLDER_PNG.length,
+      },
+    });
+  }
+}
+
 async function createDemoApplicant(email: string, fullName: string, index: number, gender: "MALE" | "FEMALE" = "MALE") {
+  const user = await findOrCreateDemoApplicant(email, fullName, index, gender);
+  const profile = await prisma.applicantProfile.findUniqueOrThrow({ where: { userId: user.id } });
+  await giveCoreDocuments(profile.id);
+  return user;
+}
+
+async function findOrCreateDemoApplicant(email: string, fullName: string, index: number, gender: "MALE" | "FEMALE") {
   // Reuse on a rerun, so a half-finished load can be completed
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return existing;
