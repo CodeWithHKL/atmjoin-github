@@ -179,6 +179,13 @@ describe("deleting and the verification lock", () => {
     expect(await upload("PHOTO", png("photo.png"))).toMatchObject({ ok: true });
     expect(await upload("OTHER", png("extra.png"))).toMatchObject({ ok: true });
     expect(await prisma.document.findUniqueOrThrow({ where: { id: current.id } })).toMatchObject({ fileName: "newer.png" });
+
+    // Catalogue documents are outside the lock: each application keeps its own copy.
+    const spm = await upload("SPM_CERTIFICATE", pdf("spm.pdf"));
+    if (!spm.ok) throw new Error("catalogue upload failed");
+    expect(await upload("SPM_CERTIFICATE", pdf("spm-newer.pdf"))).toMatchObject({ ok: true });
+    const latest = await prisma.document.findFirstOrThrow({ where: { kind: "SPM_CERTIFICATE" } });
+    expect(await deleteDocument(latest.id)).toMatchObject({ ok: true });
   });
 });
 

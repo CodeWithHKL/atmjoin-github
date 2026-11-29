@@ -5,6 +5,7 @@ import {
   checkUpload,
   dispositionFor,
   documentsLocked,
+  lockCovers,
   missingDocumentKinds,
   replacesExisting,
   sanitizeFileName,
@@ -94,5 +95,14 @@ describe("dispositionFor", () => {
   it("shows images inline and downloads PDFs", () => {
     expect(dispositionFor("image/png")).toBe("inline");
     expect(dispositionFor("application/pdf")).toBe("attachment");
+  });
+});
+
+describe("lockCovers", () => {
+  it("covers the core and other documents but not catalogue documents", () => {
+    expect(lockCovers("IC_COPY")).toBe(true);
+    expect(lockCovers("OTHER")).toBe(true);
+    expect(lockCovers("SPM_CERTIFICATE")).toBe(false);
+    expect(lockCovers("BIRTH_CERTIFICATE")).toBe(false);
   });
 });

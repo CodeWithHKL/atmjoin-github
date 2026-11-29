@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Track, type DocumentKind } from "@/generated/prisma/enums";
 import { requireApplicant } from "@/lib/auth/authz";
-import { requiredDocumentKinds } from "@/lib/documents";
+import { CATALOGUE_DOCUMENT_KINDS, requiredDocumentKinds } from "@/lib/documents";
 import { messages } from "@/lib/messages/en";
 import { listMyDocuments } from "@/lib/queries/documents";
 import { UploadForm } from "./DocumentActions";
@@ -58,6 +58,30 @@ export async function DocumentsList() {
                   hasExisting={Boolean(current)}
                   disabled={locked && Boolean(current)}
                 />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div>
+        <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
+          {text.catalogueTitle}
+        </h2>
+        <p className="mt-1 max-w-2xl text-sm text-(--muted)">{text.catalogueIntro}</p>
+        <ul className="mt-4 divide-y divide-(--line) border-y border-(--line)">
+          {CATALOGUE_DOCUMENT_KINDS.map((kind) => {
+            const current = ofKind(kind)[0];
+            return (
+              <li key={kind} className="py-5">
+                <h3 className="font-bold">{text.kind[kind]}</h3>
+                {current ? (
+                  // Not covered by the verified-evidence lock: submitted applications keep their own copy
+                  <DocumentLine document={current} locked={false} />
+                ) : (
+                  <p className="text-(--muted)">{text.missing}</p>
+                )}
+                <UploadForm kind={kind} hasExisting={Boolean(current)} disabled={false} />
               </li>
             );
           })}

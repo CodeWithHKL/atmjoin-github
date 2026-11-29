@@ -9,6 +9,7 @@ import {
   MAX_DOCUMENT_BYTES,
   checkUpload,
   documentsLocked,
+  lockCovers,
   replacesExisting,
   sanitizeFileName,
   sniffContentType,
@@ -106,7 +107,7 @@ export async function uploadDocument(formData: FormData): Promise<DocumentAction
           contentType,
           otherDocumentCount: existing.length - replaced.length,
           replacingExisting: replaced.length > 0,
-          locked: await lockedForApplicant(tx, profileId),
+          locked: lockCovers(kind.data) && (await lockedForApplicant(tx, profileId)),
         });
         if (problem) return UPLOAD_ERRORS[problem];
 
@@ -167,10 +168,10 @@ export async function deleteDocument(documentId: unknown): Promise<DocumentActio
       await tx.$queryRaw`SELECT id FROM "ApplicantProfile" WHERE id = ${profileId} FOR UPDATE`;
       const document = await tx.document.findFirst({
         where: { id: parsed.data, profileId, supersededAt: null },
-        select: { id: true, storagePath: true, _count: { select: { applications: true } } },
+        select: { id: true, kind: true, storagePath: true, _count: { select: { applications: true } } },
       });
       if (!document) return { ok: false, error: "not_found" };
-      if (await lockedForApplicant(tx, profileId)) return UPLOAD_ERRORS.LOCKED;
+      if (lockCovers(document.kind) && (await lockedForApplicant(tx, profileId))) return UPLOAD_ERRORS.LOCKED;
 
       const removable = await retireDocuments(tx, [document]);
       await writeAudit(tx, {

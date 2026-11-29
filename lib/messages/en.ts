@@ -124,6 +124,9 @@ export const messages = {
       "Upload the documents recruiters check at Verification. PDF, JPEG or PNG, up to 5 MB each.",
     requiredTitle: "Required",
     otherTitle: "Other documents",
+    catalogueTitle: "Asked for by some intakes",
+    catalogueIntro:
+      "Upload these only if an intake you want to apply to asks for them; its page lists what it needs. Replacing one later does not change applications you have already submitted.",
     kind: {
       IC_COPY: "Identity card (MyKad) copy",
       ACADEMIC_CERTIFICATE: "Academic certificate",
@@ -149,7 +152,7 @@ export const messages = {
     chooseFile: "Choose a file",
     noOther: "No other documents.",
     locked:
-      "A verified application is using your documents, so existing ones can no longer be replaced or removed. You can still add new ones.",
+      "A verified application is using your documents, so your required and other documents can no longer be replaced or removed. You can still add new ones, and change the documents asked for by some intakes.",
     needProfile: "Complete your profile before you upload documents.",
     profileLink: "Go to your profile",
     done: "Done.",
@@ -161,7 +164,7 @@ export const messages = {
       empty: "That file is empty.",
       too_large: "That file is larger than 5 MB.",
       unsupported_type: "Only PDF, JPEG and PNG files are accepted.",
-      too_many: "You have reached the limit of 10 documents.",
+      too_many: "You have reached the limit of 15 documents.",
       locked: "That document is locked because it has been verified.",
     },
     size: (bytes: number) =>

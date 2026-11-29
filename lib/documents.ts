@@ -1,8 +1,21 @@
 import { DocumentKind, type Track } from "@/generated/prisma/enums";
+import { DOCUMENT_ITEM_KIND } from "@/lib/requirements";
 
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
-/** Total files one applicant may hold. */
-export const MAX_DOCUMENTS_PER_APPLICANT = 10;
+/** Total files one applicant may hold in their library (superseded files don't count). Core 3 + catalogue 6 + room for others. */
+export const MAX_DOCUMENTS_PER_APPLICANT = 15;
+
+/** Kinds asked for only by intakes that list them as a requirement, in catalogue order. */
+export const CATALOGUE_DOCUMENT_KINDS: readonly DocumentKind[] = Object.values(DOCUMENT_ITEM_KIND);
+
+/**
+ * The verified-evidence lock covers the documents recruiters read live from the profile (core kinds
+ * and "other"). Catalogue documents are copied onto each application when it is submitted, so
+ * replacing one never changes what a recruiter has already seen.
+ */
+export function lockCovers(kind: DocumentKind): boolean {
+  return !CATALOGUE_DOCUMENT_KINDS.includes(kind);
+}
 
 export type AllowedContentType = "application/pdf" | "image/jpeg" | "image/png";
 
