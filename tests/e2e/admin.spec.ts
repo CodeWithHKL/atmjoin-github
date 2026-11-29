@@ -152,27 +152,6 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   await expect(refused.getByRole("main").getByRole("alert")).toContainText("cannot log in");
 });
 
-test("the application cap can be changed and is recorded in the audit log", async ({ page }) => {
-  await logInAs(page, ADMIN);
-  await page.goto("/admin/settings");
-  const cap = page.getByLabel("Limit");
-  const original = await cap.inputValue();
-  try {
-    await cap.fill("3");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Saved.")).toBeVisible();
-
-    await page.goto("/admin/audit?action=setting.application_cap");
-    await expect(page.getByRole("cell", { name: "setting.application_cap" }).first()).toBeVisible();
-    await expect(page.getByRole("cell", { name: "intValue" }).first()).toBeVisible();
-  } finally {
-    await page.goto("/admin/settings");
-    await page.getByLabel("Limit").fill(original);
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Saved.")).toBeVisible();
-  }
-});
-
 test("a super admin looks up an application by code and sees the IC number directly", async ({
   page,
   browser,

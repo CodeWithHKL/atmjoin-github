@@ -11,9 +11,7 @@ import {
 import type { Prisma } from "@/generated/prisma/client";
 import { requireRole } from "@/lib/auth/authz";
 import { malaysiaToday, toDateOnly } from "@/lib/clock";
-import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
 import { prisma } from "@/lib/db";
-import { APPLICATION_CAP_KEY } from "@/lib/settings";
 import { ALL_TRACKS } from "@/lib/track-selection";
 import { yearRange } from "@/lib/year-selection";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
@@ -209,26 +207,6 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
     remark: row.remark,
   }));
   return buildPage(items, total, filters.page);
-}
-
-// ---- Settings -------------------------------------------------------------
-
-export interface AdminSettings {
-  applicationCap: number;
-  /** True while no super admin has set one, so the built-in default applies. */
-  applicationCapIsDefault: boolean;
-}
-
-export async function getAdminSettings(): Promise<AdminSettings> {
-  await requireRole("super_admin");
-  const row = await prisma.systemSetting.findUnique({
-    where: { key: APPLICATION_CAP_KEY },
-    select: { intValue: true },
-  });
-  return {
-    applicationCap: row?.intValue ?? MAX_ACTIVE_APPLICATIONS,
-    applicationCapIsDefault: row === null,
-  };
 }
 
 // ---- Application lookup -----------------------------------------------------

@@ -5,7 +5,6 @@ export const adminMessages = {
     metrics: "Metrics",
     recruiters: "Recruiters",
     audit: "Audit log",
-    settings: "Settings",
     lookup: "Look up",
   },
   branch: { ARMY: "Army (TDM)", NAVY: "Navy (TLDM)", AIR_FORCE: "Air Force (TUDM)" },
@@ -120,23 +119,6 @@ export const adminMessages = {
     system: "System",
     anyRole: "Any",
     roles: { applicant: "Applicant", recruiter: "Recruiter", super_admin: "Super admin" },
-  },
-  settings: {
-    title: "Settings",
-    intro:
-      "Rules ATM may change. Changes apply to the next action and are recorded in the audit log.",
-    capTitle: "Active applications per applicant",
-    capHelp:
-      "How many active applications one applicant may hold at once. Existing applications are not affected. An application is active while in progress, waitlisted, or selected with a pending or accepted offer.",
-    capDefault: "No value set yet: the built-in default applies.",
-    cap: "Limit",
-    save: "Save",
-    saving: "Saving...",
-    saved: "Saved.",
-    errors: {
-      invalid: "Enter a whole number from 1 to 10.",
-      forbidden: "Log in as a super admin to do this.",
-    } as Record<string, string>,
   },
   lookup: {
     title: "Look up an application",

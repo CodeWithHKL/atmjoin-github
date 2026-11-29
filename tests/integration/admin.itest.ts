@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createRecruiter, setApplicationCap, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
+import { createRecruiter, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
 import { postAnnouncement } from "@/app/actions/announcement";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/notification";
@@ -8,7 +8,6 @@ import { enterStageResult, finalizeStage } from "@/app/actions/stage";
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import {
-  getAdminSettings,
   getCrossBranchMetrics,
   listAuditLog,
   listRecruiters,
@@ -350,66 +349,3 @@ describe("announcements and notifications", () => {
   });
 });
 
-describe("application cap setting", () => {
-  it("is editable only by the super admin, within range, and audited without the value", async () => {
-    const admin = await createSuperAdmin();
-    const recruiter = await createRecruiterRow("ARMY");
-    for (const outsider of [null, recruiter.id, (await createApplicant("a1")).id]) {
-      signInAs(outsider);
-      expect(await setApplicationCap({ cap: 3 })).toEqual({ ok: false, error: "forbidden" });
-    }
-
-    signInAs(admin.id);
-    for (const bad of [0, -1, 11, 2.5, "3", null]) {
-      expect(await setApplicationCap({ cap: bad })).toEqual({ ok: false, error: "invalid" });
-    }
-    expect(await setApplicationCap({ cap: 3 })).toEqual({ ok: true });
-
-    const entry = await prisma.auditLog.findFirstOrThrow({ where: { action: "setting.application_cap" } });
-    expect(entry.changedFields).toEqual(["intValue"]);
-    // Ids and timestamps are random, so only the fields that could carry the value are compared.
-    const visible = { action: entry.action, changedFields: entry.changedFields, remark: entry.remark };
-    expect(JSON.stringify(visible)).not.toContain("3");
-  });
-
-  it("changes how many active applications the next apply allows", async () => {
-    const admin = await createSuperAdmin();
-    const recruiter = await createRecruiterRow("ARMY");
-    signInAs(recruiter.id);
-    const intakes: string[] = [];
-    for (const [index, track] of (["OFFICER", "SPECIALIST", "ENLISTMENT"] as const).entries()) {
-      const created = await createIntake(
-        intakeInput({ title: `Cap drive ${index}`, track, ...(track === "ENLISTMENT" ? { minEducation: "SPM", minCgpa: null } : {}) }),
-        { acknowledgeOverlap: true },
-      );
-      if (!created.ok) throw new Error("create failed");
-      await publishIntake(created.intakeId);
-      intakes.push(created.intakeId);
-    }
-
-    signInAs(admin.id);
-    expect(await setApplicationCap({ cap: 1 })).toEqual({ ok: true });
-    const applicant = await createApplicant("a1");
-    signInAs(applicant.id);
-    expect(await applyConfirmed(intakes[0])).toMatchObject({ ok: true });
-    expect(await applyConfirmed(intakes[1])).toMatchObject({ error: "cap_reached" });
-
-    signInAs(admin.id);
-    await setApplicationCap({ cap: 3 });
-    signInAs(applicant.id);
-    expect(await applyConfirmed(intakes[1])).toMatchObject({ ok: true });
-    expect(await applyConfirmed(intakes[2])).toMatchObject({ ok: true });
-  });
-});
-
-describe("admin settings", () => {
-  it("reports the default until a super admin sets the cap, then the stored value", async () => {
-    const admin = await createSuperAdmin();
-    signInAs(admin.id);
-    expect(await getAdminSettings()).toEqual({ applicationCap: 2, applicationCapIsDefault: true });
-    await setApplicationCap({ cap: 4 });
-    expect(await getAdminSettings()).toEqual({ applicationCap: 4, applicationCapIsDefault: false });
-    signInAs((await createRecruiterRow("NAVY")).id);
-    await expect(getAdminSettings()).rejects.toThrow();
-  });
-});

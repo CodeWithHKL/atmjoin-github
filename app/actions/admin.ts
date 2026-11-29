@@ -6,10 +6,8 @@ import { AuthorizationError, requireRole } from "@/lib/auth/authz";
 import { BCRYPT_ROUNDS } from "@/lib/config";
 import { prisma } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { APPLICATION_CAP_KEY } from "@/lib/settings";
 import {
   createRecruiterSchema,
-  setApplicationCapSchema,
   setRecruiterActiveSchema,
   setRecruiterBranchSchema,
 } from "@/lib/validation/admin";
@@ -114,31 +112,3 @@ export async function setRecruiterActive(input: unknown): Promise<AdminResult> {
   }
 }
 
-/** The most active applications one applicant may hold. Applies to the next apply; existing applications are untouched. */
-export async function setApplicationCap(input: unknown): Promise<AdminResult> {
-  try {
-    const admin = await requireRole("super_admin");
-    const parsed = setApplicationCapSchema.safeParse(input);
-    if (!parsed.success) return { ok: false, error: "invalid" };
-    const { cap } = parsed.data;
-
-    return await prisma.$transaction(async (tx): Promise<AdminResult> => {
-      await tx.systemSetting.upsert({
-        where: { key: APPLICATION_CAP_KEY },
-        create: { key: APPLICATION_CAP_KEY, intValue: cap, updatedById: admin.id },
-        update: { intValue: cap, updatedById: admin.id },
-      });
-      await writeAudit(tx, {
-        actorId: admin.id,
-        actorRole: "super_admin",
-        action: "setting.application_cap",
-        entityType: "SystemSetting",
-        entityId: APPLICATION_CAP_KEY,
-        changedFields: ["intValue"],
-      });
-      return { ok: true };
-    });
-  } catch (error) {
-    return guard(error);
-  }
-}

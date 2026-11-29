@@ -6,13 +6,12 @@ import { messages } from "@/lib/messages/en";
 
 const text = messages.admin;
 
-export type AdminTab = "metrics" | "recruiters" | "audit" | "settings" | "lookup";
+export type AdminTab = "metrics" | "recruiters" | "audit" | "lookup";
 
 const TABS: { id: AdminTab; label: string; href: string }[] = [
   { id: "metrics", label: text.nav.metrics, href: "/admin/metrics" },
   { id: "recruiters", label: text.nav.recruiters, href: "/admin/recruiters" },
   { id: "audit", label: text.nav.audit, href: "/admin/audit" },
-  { id: "settings", label: text.nav.settings, href: "/admin/settings" },
   { id: "lookup", label: text.nav.lookup, href: "/admin/lookup" },
 ];
 

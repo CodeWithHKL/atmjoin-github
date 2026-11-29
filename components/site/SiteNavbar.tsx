@@ -28,7 +28,7 @@ type Theme = "system" | "light" | "dark";
 const ROLES: Record<Role, string[]> = {
   applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
   recruiter: ["Intakes", "Applicants", "Analytics", "Logout"],
-  super_admin: ["Metrics", "Recruiters", "Audit log", "Settings", "Look up", "Logout"],
+  super_admin: ["Metrics", "Recruiters", "Audit log", "Look up", "Logout"],
 };
 
 // Label of the main button when it should differ from the first link (the link keeps its own name in the menu)
@@ -55,7 +55,6 @@ const LINK_HREF: Record<string, string> = {
   Metrics: "/admin/metrics",
   Recruiters: "/admin/recruiters",
   "Audit log": "/admin/audit",
-  Settings: "/admin/settings",
   "Look up": "/admin/lookup",
 };
 

@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createIntake, publishIntake } from "@/app/actions/intake";
 import type { Track } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { APPLICATION_CAP_KEY } from "@/lib/settings";
 import { currentMalaysiaYear } from "@/lib/year-selection";
 import {
   getBranchApplicant,
@@ -47,10 +46,8 @@ async function apply(userId: string, intakeId: string) {
   return applied;
 }
 
-/** Army: two intakes. Ali applied to both (withdrew from the first, then reapplied there); Siti to one. Navy: Ali once. */
+/** Army: two intakes. Ali applied to both (withdrew from the officer drive); Siti to one. Navy: Ali once. Within the cap of 2. */
 async function scenario() {
-  // Ali holds three live applications at once, above the default cap of 2
-  await prisma.systemSetting.create({ data: { key: APPLICATION_CAP_KEY, intValue: 5 } });
   const army = await createRecruiter("ARMY");
   const navy = await createRecruiter("NAVY");
   const officer = await openIntake(army.id, "Army Officer Drive");
@@ -69,7 +66,6 @@ async function scenario() {
 
   const first = await apply(ali.id, officer);
   await withdrawConfirmed(first.applicationId);
-  await apply(ali.id, officer);
   const sitiApplied = await apply(siti.id, enlistment);
   const aliEnlistment = await apply(ali.id, enlistment);
   await apply(ali.id, navyIntake);
@@ -83,7 +79,7 @@ describe("the branch applicants list", () => {
     const page = await listBranchApplicants({});
     expect(page.total).toBe(2);
     expect(page.items.map((row) => [row.name, row.applicationCount])).toEqual([
-      ["Ali bin Abu", 3],
+      ["Ali bin Abu", 2],
       ["Siti Aminah", 1],
     ]);
     expect(page.items[0]).toMatchObject({
@@ -109,7 +105,7 @@ describe("the branch applicants list", () => {
       ["Ali bin Abu"],
     );
     expect((await listBranchApplicants({ intakeId: enlistment })).total).toBe(2);
-    expect((await listBranchApplicants({ intakeId: officer })).items[0].applicationCount).toBe(3);
+    expect((await listBranchApplicants({ intakeId: officer })).items[0].applicationCount).toBe(2);
     const thisYear = currentMalaysiaYear();
     expect((await listBranchApplicants({ year: thisYear })).total).toBe(2);
     expect((await listBranchApplicants({ year: 2001 })).total).toBe(0);
@@ -170,7 +166,6 @@ describe("one applicant's page", () => {
       person?.applications.map((application) => [application.intakeTitle, application.status]),
     ).toEqual([
       ["Army Enlistment Drive", "IN_PROGRESS"],
-      ["Army Officer Drive", "IN_PROGRESS"],
       ["Army Officer Drive", "WITHDRAWN"],
     ]);
 
