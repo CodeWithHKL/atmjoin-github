@@ -35,7 +35,7 @@ test("super admin pages show only the admin menu", async ({ page }) => {
   await logInAs(page, "admin@demo.atmjoin.test");
   await page.goto("/admin/recruiters");
   const main = page.getByRole("navigation", { name: "Main" });
-  await expect(main.getByRole("link")).toHaveText(["Metrics", "Recruiters", "Applicants", "Audit log"]);
+  await expect(main.getByRole("link")).toHaveText(["Metrics", "Recruiters", "Intakes", "Applicants", "Audit log"]);
   await expect(main.getByRole("link", { name: "Recruiters" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
   await page.getByRole("button", { name: "Account menu" }).click();

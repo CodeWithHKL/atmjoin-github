@@ -25,10 +25,16 @@ test("a recruiter sees only their own branch's intakes", async ({ page }) => {
   await expect(page.getByText("Army Officer Cadet Intake 2027")).toHaveCount(0);
 });
 
-test("an applicant is told the recruiter pages are not for them", async ({ page }) => {
+test("an applicant is told the staff pages are not for them", async ({ page }) => {
   await logInAs(page, "applicant@demo.atmjoin.test");
-  await page.goto("/recruiter/intakes");
-  await expect(page.getByText("This page is for recruiter accounts.")).toBeVisible();
+  for (const path of ["/recruiter/intakes", "/recruiter/applicants"]) {
+    await page.goto(path);
+    await expect(page.getByText("This page is for recruiter accounts.")).toBeVisible();
+  }
+  for (const path of ["/admin/intakes", "/admin/applicants", "/admin/recruiters"]) {
+    await page.goto(path);
+    await expect(page.getByText("This page is for super admin accounts.")).toBeVisible();
+  }
 });
 
 test("a recruiter creates a draft, sees the form rules, and deletes the draft", async ({

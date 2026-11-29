@@ -187,6 +187,8 @@ test("a super admin finds an applicant in any branch and sees their details and 
   page,
   browser,
 }) => {
+  // Signs up, uploads three files and applies before the admin part: about 20 s alone, more under a parallel run
+  test.slow();
   const intake = createOpenIntake();
   const baseURL = test.info().project.use.baseURL;
   const applicantContext = await browser.newContext({ baseURL });
@@ -281,4 +283,36 @@ test("the temporary password for a new recruiter can be shown and hidden", async
   await expect(field).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Hide password" }).click();
   await expect(field).toHaveAttribute("type", "password");
+});
+
+test("the super admin browses every branch's intakes read-only and reaches their applicants", async ({ page }) => {
+  const intake = createOpenIntake();
+  try {
+    await logInAs(page, ADMIN);
+    await page.goto("/admin/intakes");
+    await expect(page.getByRole("heading", { level: 1, name: "Intakes" })).toBeVisible();
+    // Narrow to the Army and find the intake by its code
+    await page.getByRole("link", { name: "Army (TDM)", exact: true }).click();
+    await page.getByPlaceholder("Search by title or code").fill(intake.code);
+    await page.getByRole("button", { name: "Search" }).click();
+    const row = page.getByRole("listitem").filter({ hasText: intake.code });
+    await expect(row).toContainText("Army (TDM)");
+    await row.getByRole("link", { name: intake.title }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: intake.title })).toBeVisible();
+    await expect(page.getByText("Read-only: the branch's recruiters manage this intake.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Overview" })).toContainText(intake.code);
+    await expect(page.getByRole("region", { name: "Stages" })).toContainText("Verification");
+    await expect(page.getByRole("region", { name: "Criteria" })).toContainText("Score weights");
+    // Nothing to change here
+    for (const action of ["Publish", "Save changes", "Finalize stage", "Delete draft"]) {
+      await expect(page.getByRole("button", { name: action })).toHaveCount(0);
+    }
+
+    await page.getByRole("link", { name: "View applicants" }).click();
+    await expect(page).toHaveURL(`/admin/applicants?intakeId=${intake.id}`);
+    await expect(page.getByLabel("Intake")).toHaveValue(intake.id);
+  } finally {
+    retireIntake(intake.id);
+  }
 });

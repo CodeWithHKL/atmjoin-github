@@ -164,7 +164,7 @@ export interface ApplicantFilterOptions {
   years: number[];
 }
 
-/** The recruiter's branch's intakes with applications, and the years it received applications in. */
+/** The recruiter's branch's intakes, and the years it received applications in. */
 export async function getBranchApplicantFilterOptions(): Promise<ApplicantFilterOptions> {
   const recruiter = await requireRecruiter();
   return filterOptions({ branch: recruiter.branch });
@@ -178,7 +178,8 @@ export async function getAllApplicantFilterOptions(): Promise<ApplicantFilterOpt
 
 async function filterOptions(scope: Scope): Promise<ApplicantFilterOptions> {
   const intakes = await prisma.intake.findMany({
-    where: { ...(scope.branch ? { branch: scope.branch } : {}), applications: { some: {} } },
+    // Every intake in scope, so the one a link filters by is always in the list even before anyone applies
+    where: scope.branch ? { branch: scope.branch } : {},
     orderBy: [{ opensAt: "desc" }, { code: "desc" }],
     select: { id: true, title: true, code: true, branch: true },
   });

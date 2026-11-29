@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import type { EducationLevel, Gender, Stage } from "@/generated/prisma/enums";
 import { getCurrentUser } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaNow, toMalaysiaDateTime } from "@/lib/clock";
@@ -39,10 +40,23 @@ export async function getPublicIntakeDetail(code: string): Promise<IntakeDetail 
   if (!/^[A-Za-z0-9-]{1,64}$/.test(code)) return null;
   const row = await prisma.intake.findFirst({
     where: { code, status: "PUBLISHED" },
-    include: { benchmarks: true, stages: true, requirements: { select: { item: true, required: true } } },
+    include: INTAKE_DETAIL_INCLUDE,
   });
   if (!row) return null;
+  return toIntakeDetail(row);
+}
 
+/** What `toIntakeDetail` needs loaded with the intake. */
+export const INTAKE_DETAIL_INCLUDE = {
+  benchmarks: true,
+  stages: true,
+  requirements: { select: { item: true, required: true } },
+} as const;
+
+type IntakeWithDetail = Prisma.IntakeGetPayload<{ include: typeof INTAKE_DETAIL_INCLUDE }>;
+
+/** An intake as plain data for display: Malaysia times, numbers instead of decimals, requirements in order. */
+export function toIntakeDetail(row: IntakeWithDetail): IntakeDetail {
   const now = malaysiaNow();
   const opensAt = toMalaysiaDateTime(row.opensAt);
   const closesAt = toMalaysiaDateTime(row.closesAt);

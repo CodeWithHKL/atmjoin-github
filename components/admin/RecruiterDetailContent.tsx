@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth/authz";
 import { messages } from "@/lib/messages/en";
 import { getRecruiterDetail } from "@/lib/queries/admin";
 import { AdminPage } from "./AdminPage";
+import { FactList } from "./FactList";
 import { RecruiterAccountActions } from "./RecruiterAccountActions";
 import { RecruiterDetailsForm } from "./RecruiterDetailsForm";
 import { ResetRecruiterPasswordForm } from "./ResetRecruiterPasswordForm";
@@ -14,22 +15,6 @@ const text = messages.admin.recruiters;
 
 const sectionTitle =
   "font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight";
-
-function Facts({ rows }: { rows: { label: string; value: string }[] }) {
-  return (
-    <dl className="mt-4 border-t border-(--line)">
-      {rows.map((row) => (
-        <div
-          key={row.label}
-          className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-(--line) py-3"
-        >
-          <dt className="text-(--muted)">{row.label}</dt>
-          <dd className="font-semibold">{row.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 // One recruiter account: who they are, what can be changed, and what they have done lately
 export async function RecruiterDetailContent({ params }: { params: Promise<{ userId: string }> }) {
@@ -54,7 +39,7 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
           <h2 id="recruiter-account" className={sectionTitle}>
             {text.accountTitle}
           </h2>
-          <Facts
+          <FactList
             rows={[
               { label: text.fullName, value: recruiter.fullName },
               { label: text.serviceNumber, value: recruiter.serviceNumber },
@@ -71,7 +56,7 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
           <h2 id="recruiter-work" className={sectionTitle}>
             {text.workTitle}
           </h2>
-          <Facts
+          <FactList
             rows={[
               { label: text.intakesCreated, value: String(recruiter.intakesCreated) },
               { label: text.resultsEntered, value: String(recruiter.resultsEntered) },

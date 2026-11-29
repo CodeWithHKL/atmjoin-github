@@ -37,6 +37,7 @@ const STAFF_MENU: Record<"recruiter" | "super_admin", MenuItem[]> = {
   super_admin: [
     { label: "Metrics", href: "/admin/metrics" },
     { label: "Recruiters", href: "/admin/recruiters" },
+    { label: "Intakes", href: "/admin/intakes" },
     { label: "Applicants", href: "/admin/applicants" },
     { label: "Audit log", href: "/admin/audit" },
   ],
@@ -47,7 +48,7 @@ type Theme = "system" | "light" | "dark";
 const ROLES: Record<Role, string[]> = {
   applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
   recruiter: ["Intakes", "Applicants", "Analytics", "Logout"],
-  super_admin: ["Metrics", "Recruiters", "Applicants", "Audit log", "Logout"],
+  super_admin: ["Metrics", "Recruiters", "Intakes", "Applicants", "Audit log", "Logout"],
 };
 
 // Label of the main button when it should differ from the first link (the link keeps its own name in the menu)

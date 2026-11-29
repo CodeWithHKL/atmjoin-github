@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ResultOutcome, Stage, type DocumentKind } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { effectiveOffer } from "@/lib/application-rules";
-import { requireApplicant, requireRecruiter } from "@/lib/auth/authz";
+import { requireApplicant, requireRecruiter, requireRole } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaNow, malaysiaToday, toMalaysiaDateTime } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { missingDocumentKinds } from "@/lib/documents";
@@ -35,8 +35,19 @@ export interface StageOverview {
 /** Per-stage state for one intake of the recruiter's own branch, or null if not theirs. */
 export async function getIntakeStageOverview(intakeId: string): Promise<StageOverview[] | null> {
   const recruiter = await requireRecruiter();
+  return stageOverview({ id: intakeId, branch: recruiter.branch });
+}
+
+/** The same overview of any intake, for the super admin's read-only intake page. */
+export async function getIntakeStageOverviewForAdmin(intakeId: string): Promise<StageOverview[] | null> {
+  await requireRole("super_admin");
+  return stageOverview({ id: intakeId });
+}
+
+async function stageOverview(where: Prisma.IntakeWhereInput & { id: string }): Promise<StageOverview[] | null> {
+  const intakeId = where.id;
   const intake = await prisma.intake.findFirst({
-    where: { id: intakeId, branch: recruiter.branch },
+    where,
     select: { status: true, closesAt: true, stages: true },
   });
   if (!intake) return null;

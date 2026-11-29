@@ -22,8 +22,9 @@ export const recruiterMessages = {
     intro:
       "Every recruitment drive of your branch. Create a draft, publish it when it is ready, and run it through the five stages.",
     create: "New intake",
-    search: "Search by title",
+    search: "Search by title or code",
     searchButton: "Search",
+    branchLabel: "Branch",
     statusLabel: "Status",
     trackLabel: "Track",
     stageLabel: "Stage",

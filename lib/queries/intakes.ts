@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Branch, IntakeStatus, Stage, Track } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireRecruiter } from "@/lib/auth/authz";
+import { requireRecruiter, requireRole } from "@/lib/auth/authz";
 import { malaysiaNow, systemClock, toMalaysiaDateTime, type Clock } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { intakeVisibility, type IntakeVisibility } from "@/lib/intake-rules";
@@ -24,6 +24,8 @@ export const publicIntakeFilterSchema = z.object({
 export const INTAKE_STAGE_FILTERS = [...Object.values(Stage), "FINISHED"] as const;
 
 export const branchIntakeFilterSchema = z.object({
+  /** Only the super admin's list uses it; a recruiter is always held to their own branch. */
+  branch: z.enum(Branch).optional().catch(undefined),
   status: z.enum(IntakeStatus).optional().catch(undefined),
   stage: z.enum(INTAKE_STAGE_FILTERS).optional().catch(undefined),
   track: z.enum(Track).optional().catch(undefined),
@@ -140,14 +142,35 @@ function currentStageWhere(stage: IntakeCurrentStage): Prisma.IntakeWhereInput {
 /** Every intake of the signed-in recruiter's own branch, any status. */
 export async function listBranchIntakes(rawFilters: unknown): Promise<Page<BranchIntakeRow>> {
   const recruiter = await requireRecruiter();
+  return listIntakes(recruiter.branch, branchIntakeFilterSchema.parse(rawFilters ?? {}));
+}
+
+/** Every intake of every branch (or the one in `branch`), any status, for the super admin's read-only view. */
+export async function listAllIntakes(rawFilters: unknown): Promise<Page<BranchIntakeRow>> {
+  await requireRole("super_admin");
   const filters = branchIntakeFilterSchema.parse(rawFilters ?? {});
+  return listIntakes(filters.branch ?? null, filters);
+}
+
+async function listIntakes(
+  branch: Branch | null,
+  filters: z.infer<typeof branchIntakeFilterSchema>,
+): Promise<Page<BranchIntakeRow>> {
   const now = malaysiaNow();
 
   const where: Prisma.IntakeWhereInput = {
-    branch: recruiter.branch,
+    ...(branch ? { branch } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.track ? { track: filters.track } : {}),
-    ...(filters.q ? { title: { contains: filters.q, mode: "insensitive" } } : {}),
+    // Part of the title, or the intake code
+    ...(filters.q
+      ? {
+          OR: [
+            { title: { contains: filters.q, mode: "insensitive" } },
+            { code: { contains: filters.q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
     ...(filters.stage ? { AND: [currentStageWhere(filters.stage)] } : {}),
   };
 
