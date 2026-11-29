@@ -81,7 +81,8 @@ export const INFO_ITEM_SCHEMAS = {
     activities: z
       .array(z.object({ activity: text(2, 120), level: z.enum(ACTIVITY_LEVELS) }))
       .min(1)
-      .max(10),
+      .max(10)
+      .refine((activities) => noDuplicates(activities.map((entry) => entry.activity)), "Each activity once"),
   }),
 } satisfies Record<InfoItem, z.ZodType>;
 

@@ -5,13 +5,15 @@ Last updated: 2026-11-29
 ## Current phase
 Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Every public page now exists: Find Your Fit was the last one (2026-11-29).
 
-## Per-intake requirements, Phase B (2026-11-29, in progress)
+## Per-intake requirements, Phase B (2026-11-29, done)
 - Step 1 done: the requirements section on the intake form (`components/recruiter/IntakeRequirementFields.tsx`), saved together with the intake. Browser test `tests/e2e/intake-requirements.spec.ts`. Next and eslint-config-next upgraded to 16.4.6.
 - Step 2 done: the documents page has an "Asked for by some intakes" group for the six catalogue kinds. The verified-evidence lock now covers only core and "other" documents. The file cap is 15.
 - Step 3 done: "Additional details" on the profile page, one collapsible block per information item with its own Save and Clear. Field editors live in `components/requirements/` (reused by the apply form). `lib/requirement-drafts.ts` converts between form drafts and catalogue values (unit tested). Browser test `tests/e2e/profile-answers.spec.ts`.
 - Checks after steps 2 and 3: typecheck, lint, 201 unit, 136 integration and all 64 Playwright tests pass on Next 16.4.6.
 - Step 4 done: the intake page lists "What you'll need" (core plus the intake's extras). For an intake with extras, "Apply now" opens `/careers/intakes/[code]/apply`: read-only details from the profile, the asked-for documents with upload, the information items pre-filled from the profile, the write-back notice, and submit with a confirm dialog. Intakes without extras keep one-click apply. Browser test `tests/e2e/apply-form.spec.ts`; `tests/e2e/open-intake-cli.ts` gained `create-with-requirements`.
-- Next: step 5 (recruiter submission panel with reveal).
+- Step 5 done: the recruiter's applicant page shows "Submitted for this intake" (the snapshot): documents with View, plain answers in readable form (`components/requirements/AnswerValue.tsx`), and next of kin and declarations hidden behind an inline Reveal that asks for a reason (audited). Activities must now be unique, like SPM subjects.
+- Checks after step 5: typecheck, lint, 202 unit, 136 integration, `next build` and all 66 Playwright tests pass.
+- Phase B is complete. Open: the "Saved." message on the intake form disappears at once (pre-existing; owner not yet asked to decide); none of the catalogue answers feed eligibility (future work).
 - Test note: Next keeps the previous page hidden in the DOM after navigating (`cacheComponents`), so a test that reuses labels across pages should reload first.
 - Known since before this work: after saving changes on an intake, the "Saved." message disappears at once, because the form remounts from the stored values. Owner was asked whether to fix it.
 

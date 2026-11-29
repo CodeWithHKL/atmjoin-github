@@ -58,6 +58,16 @@ describe("catalogue", () => {
     expect(result.success).toBe(false);
   });
 
+  it("rejects the same activity twice", () => {
+    const result = INFO_ITEM_SCHEMAS.SPORTS_COCURRICULAR.safeParse({
+      activities: [
+        { activity: "Kadet Polis", level: "STATE" },
+        { activity: "kadet polis", level: "NATIONAL" },
+      ],
+    });
+    expect(result.success).toBe(false);
+  });
+
   it("rejects a requirement list that names an item twice", () => {
     expect(
       requirementsInputSchema.safeParse([

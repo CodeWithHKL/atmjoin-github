@@ -253,7 +253,7 @@ corrections after finalize. Offer response and waitlist are in scope.
 ## Where things live
 - `prisma/schema.prisma` and `prisma/migrations/` (hand-written SQL migrations hold the audit-log trigger and CHECK constraints). Generated client is in `generated/prisma` (git-ignored); pure modules import enums from `@/generated/prisma/enums`.
 - `app/actions/*.ts` Server Actions (the only writes). `app/api/auth` and `app/api/documents/[id]` are the only Route Handlers.
-- `lib/*.ts` pure rules with unit tests (`pipeline`, `outcome`, `selection`, `eligibility`, `intake-rules`, `application-rules`, `documents`, `track-rules`, `stage-entry`). `lib/queries/*.ts` read functions that enforce role and branch scope. `lib/auth/authz.ts` holds `requireRecruiter`, `requireApplicant`, `assertBranchScope`.
+- `lib/*.ts` pure rules with unit tests (`pipeline`, `outcome`, `selection`, `eligibility`, `intake-rules`, `application-rules`, `documents`, `track-rules`, `stage-entry`, `requirements` (per-intake catalogue), `requirement-drafts` (answer forms)). `lib/queries/*.ts` read functions that enforce role and branch scope. `lib/auth/authz.ts` holds `requireRecruiter`, `requireApplicant`, `assertBranchScope`.
 - `auth.ts` Auth.js config (JWT carries only the user id; role, branch and active are re-read from the database each request).
 
 ## Gotchas

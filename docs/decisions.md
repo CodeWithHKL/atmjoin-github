@@ -260,3 +260,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Intakes with extra requirements are applied to on their own page, `/careers/intakes/[code]/apply`. Intakes without extras keep the one-click "Apply now". PROPOSED (no reference; built in the profile page's style).
 - On the form, an optional item left empty is sent as "not answered" even if the profile has a saved value; the form always starts from the saved value, so this only happens when the applicant clears it. A required item left empty is stopped on the page and again by the server.
 - Identity and education are shown read-only with a link to the profile page. PROPOSED, as agreed.
+
+## 2026-11-29 (Per-intake requirements, Phase B step 5: recruiter view)
+- The recruiter sees the submitted copy on the applicant page, under the documents. Sensitive items show "Hidden" with an inline Reveal that asks for a reason (at least 10 characters); the revealed value stays only in the page until hidden or the page is left. Same audited pattern as the super admin's IC reveal. PROPOSED.
+- An activity may appear only once in sports and co-curricular activities (case-insensitive), like SPM subjects. PROPOSED.

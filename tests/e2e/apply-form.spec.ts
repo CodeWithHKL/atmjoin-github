@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { TINY_PNG, confirmDialog, signUpWithProfile } from "./helpers";
+import { DEMO_PASSWORD, TINY_PNG, confirmDialog, logInAs, signUpWithProfile } from "./helpers";
 import { createOpenIntakeWithRequirements, retireIntake } from "./open-intake";
 
 test("an applicant fills in what an intake asks for and the answers are saved to their profile", async ({ page }) => {
@@ -47,6 +47,46 @@ test("an applicant fills in what an intake asks for and the answers are saved to
     await page.goto("/profile");
     const marital = page.locator("details").filter({ hasText: "Marital status" });
     await expect(marital.locator("summary")).toContainText("Filled in");
+  } finally {
+    retireIntake(intake.id);
+  }
+});
+
+test("a recruiter sees what was submitted and reveals a sensitive answer with a reason", async ({ page, browser }) => {
+  test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruiter part");
+  const intake = createOpenIntakeWithRequirements();
+  try {
+    await signUpWithProfile(page);
+    await page.goto(`/careers/intakes/${intake.code}/apply`);
+    const spm = page.getByRole("listitem").filter({ hasText: "SPM certificate" });
+    await spm.locator('input[type="file"]').setInputFiles({ name: "spm.png", mimeType: "image/png", buffer: TINY_PNG });
+    await spm.getByRole("button", { name: "Upload" }).click();
+    await expect(spm.getByText("Uploaded: spm.png")).toBeVisible();
+    await page.getByLabel("Marital status", { exact: true }).selectOption("MARRIED");
+    await page.getByLabel("I have been declared bankrupt").check();
+    await page.getByLabel("Give details of any 'yes' answer").fill("Discharged in 2024");
+    await page.getByLabel("I confirm the information I have given is true").check();
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await confirmDialog(page, "Submit application");
+    await expect(page).toHaveURL(/\/applications$/);
+
+    // A separate browser session for the recruiter
+    const recruiterContext = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+    const recruiter = await recruiterContext.newPage();
+    await logInAs(recruiter, "recruiter.army@demo.atmjoin.test");
+    await recruiter.goto(`/recruiter/intakes/${intake.id}/applicants`);
+    await recruiter.getByRole("listitem").filter({ hasText: "E2E Person" }).getByRole("link", { name: "View documents" }).click();
+
+    const submitted = recruiter.getByRole("region", { name: "Submitted for this intake" });
+    await expect(submitted).toContainText("Married");
+    await expect(submitted).toContainText("spm.png");
+    // Declarations are sensitive: hidden until revealed with a reason
+    await expect(submitted).not.toContainText("Discharged in 2024");
+    await submitted.getByRole("button", { name: "Reveal" }).click();
+    await submitted.getByLabel("Reason for viewing").fill("Checking the bankruptcy declaration");
+    await submitted.getByRole("button", { name: "Reveal" }).click();
+    await expect(submitted).toContainText("Discharged in 2024");
+    await recruiterContext.close();
   } finally {
     retireIntake(intake.id);
   }

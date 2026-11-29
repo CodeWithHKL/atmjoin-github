@@ -5,6 +5,8 @@ import type { DocumentKind } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { listApplicationDocuments } from "@/lib/queries/documents";
 import { getApplicantSummary } from "@/lib/queries/recruiter-applicant";
+import { getApplicationSubmission } from "@/lib/queries/requirements";
+import { ApplicantSubmission } from "./ApplicantSubmission";
 import { IntakeWorkspace } from "./IntakeWorkspace";
 
 const text = messages.recruiter.applicants;
@@ -32,7 +34,8 @@ export async function ApplicantDocuments({
       {async (intake) => {
         const summary = await getApplicantSummary(intake.id, applicationId);
         const documents = await listApplicationDocuments(applicationId);
-        if (!summary || !documents) notFound();
+        const submission = await getApplicationSubmission(applicationId);
+        if (!summary || !documents || !submission) notFound();
 
         const byKind = (kind: DocumentKind) =>
           documents.documents.filter((document) => document.kind === kind);
@@ -84,6 +87,7 @@ export async function ApplicantDocuments({
                 })}
               </ul>
             )}
+            <ApplicantSubmission applicationId={applicationId} submission={submission} />
           </div>
         );
       }}

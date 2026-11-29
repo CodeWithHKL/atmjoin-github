@@ -410,7 +410,7 @@ export const messages = {
         truthful: "Tick to confirm your answers are true.",
       },
       SPORTS_COCURRICULAR: {
-        activities: "Add at least one activity. Each needs a name and a level.",
+        activities: "Add at least one activity. Each needs a name and a level, and each activity once.",
       },
     } as Record<string, Record<string, string>>,
   },
