@@ -105,9 +105,9 @@ export default function OffersAndWaitlistPage() {
             How you are told
           </h2>
           <p className="mt-3 max-w-2xl text-(--muted)">
-            Your result appears in your dashboard, and you are notified when it changes. Keep your
-            email address and phone number up to date so you do not miss it. If something looks
-            wrong,{" "}
+            Your result appears under My applications, and you get a notification in the portal
+            when it changes. The portal does not send email or text messages, so log in to check.
+            If something looks wrong,{" "}
             <Link href="/guide/contact" className="nd-sub font-semibold text-(--fg)">
               contact us
             </Link>

@@ -71,8 +71,8 @@ export default function FiveStagesPage() {
                 After the stages
               </h2>
               <p className="mt-3 max-w-xl text-(--muted)">
-                When every stage is complete, the outcome is an offer or a place on the waitlist.
-                You are told through your dashboard and notifications.
+                When every stage is complete, the outcome is an offer, a place on the waitlist, or
+                not being selected. You are told in your notifications and under My applications.
               </p>
               <Link
                 href="/guide/offers-and-waitlist"

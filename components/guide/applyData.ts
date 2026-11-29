@@ -2,8 +2,8 @@ import { ClipboardList, FileText, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { RequirementGroupData } from "../eligibility/data";
 
-// Explains a process ATM defines, so nothing binding is stated: no account rules, file types or sizes, deadlines,
-// application limits or edit rules. Anything of that kind is marked tbc ("To be confirmed by ATM"). Placeholder wording.
+// How applying works in this portal. ATM's own rules (fees, deadlines beyond the intake dates) stay marked tbc
+// ("To be confirmed by ATM"); anything the portal itself decides is stated as it works. Keep in step with the app.
 export interface BeforeItem {
   title: string;
   text: string;
@@ -46,28 +46,26 @@ export const APPLY_STEPS: ApplyStep[] = [
     link: { label: "View open intakes", href: "/careers/intakes" },
   },
   {
-    title: "Sign in or create an account",
-    text: "Whether you need an account, and how it works, is explained here once confirmed.",
-    tbc: true,
+    title: "Create an account",
+    text: "Sign up with your email address and a password. You need an account to apply.",
+    link: { label: "Create an account", href: "/signup" },
   },
   {
-    title: "Fill in your details",
-    text: "Enter your personal, education and contact details. Make sure everything is accurate and complete.",
+    title: "Fill in your profile",
+    text: "Enter your personal, education and contact details once, on your profile. Make sure everything is accurate and matches your documents.",
   },
   {
     title: "Upload your documents",
-    text: "Add the documents the intake asks for. Accepted file types and sizes are shown on the form.",
+    text: "Upload a copy of your identity card, your highest academic certificate and a photo before you apply, plus anything the intake asks for. PDF, JPEG or PNG, up to 5 MB each.",
     link: { label: "See the documents list", href: "#documents" },
-    tbc: true,
   },
   {
     title: "Review and submit",
-    text: "Check every section, then submit. Whether you can change your application afterwards is explained here once confirmed.",
-    tbc: true,
+    text: "The intake's form shows your details and the files that will be sent. Add any extra information the intake asks for, then submit. You cannot change an application once it is sent: you can withdraw it before the interview stage, and apply again while the intake is open.",
   },
   {
     title: "Track your progress",
-    text: "Follow your application in your dashboard as it moves through the five stages.",
+    text: "Follow your application under My applications as it moves through the five stages. Updates appear in your notifications.",
     link: { label: "Read the five stages", href: "/guide/five-stages" },
   },
 ];
@@ -86,8 +84,8 @@ export const TIPS: RequirementGroupData = {
     },
     { label: "Keep documents clear", text: "Use clear, readable copies of your documents." },
     {
-      label: "Keep your contact details active",
-      text: "Check your email and phone so you do not miss updates.",
+      label: "Check your notifications",
+      text: "Updates about your application appear in the portal, not by email or text message. Log in regularly.",
     },
   ],
 };

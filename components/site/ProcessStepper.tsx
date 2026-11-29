@@ -52,7 +52,7 @@ export function ProcessStepper() {
         <div className="mt-14 flex flex-col items-center gap-6 border-t border-(--line) pt-10 text-center">
           <p className="max-w-2xl text-base sm:text-lg">
             Assessments are done in person, and results are entered by recruiters. You can follow
-            your progress in your dashboard.
+            your progress under My applications.
           </p>
           <Link
             href="/guide/five-stages"

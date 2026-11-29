@@ -78,7 +78,10 @@ export const MESSAGE_CHECKLIST: RequirementGroupData = {
     { label: "Your full name", text: "As it appears on your identity card." },
     { label: "Your identity card number", text: "So the team can find your application." },
     { label: "The intake you applied for", text: "Name the service, track and intake." },
-    { label: "Your application reference", text: "If you have one." },
+    {
+      label: "Your application code",
+      text: "Shown under My applications, for example APP-ARMY-2026-0001.",
+    },
     { label: "A daytime phone number", text: "In case a call is the quickest way to help." },
   ],
 };

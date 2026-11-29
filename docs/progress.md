@@ -11,6 +11,7 @@ Backend and the UI for all three roles are built and committed. The public pages
 - Saving an intake shows an "Intake saved." toast (the inline message vanished).
 - Audited reveals removed: recruiters see every submitted answer; super admins use `/admin/lookup` (by application code: submitted name, IC number, Medical result). `app/actions/reveal.ts`, `RevealForm`, `RevealContent`, `RevealAnswer` and the reveal schemas are gone; `lookUpApplication` is in `lib/queries/admin.ts`.
 - Postponed: text catalogue for Bahasa Malaysia (see decisions); recruiter dashboard (owner: later).
+- Public pages reviewed against the system (privacy policy, guide, FAQ, eligibility, contact): contradictions fixed and portal rules filled in; see decisions 2026-11-30.
 - Super admin Intakes (`/admin/intakes`, read-only list and intake page): `listAllIntakes`, `getIntakeForAdmin` (lib/queries/admin-intake.ts), `getIntakeStageOverviewForAdmin`; shared list pieces in `components/intakes/`, `FactList` for admin detail rows. Tests: `tests/integration/admin-intakes.itest.ts`, admin and recruiter-intakes e2e.
 - Applicant email on the applicant pages (recruiter and super admin) and in the applicants search (text with an @).
 - Recruiter identity: `User.fullName` and `User.serviceNumber` (migration `20261130130000_recruiter_name_service_number`), entered at creation, editable on the recruiter page, shown in the list, account menu and audit log. Seed gives the demo recruiters fake names and `DEMO-` numbers.

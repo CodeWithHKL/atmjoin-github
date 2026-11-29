@@ -60,8 +60,9 @@ export default function HowToApplyPage() {
               After you submit
             </h2>
             <p className="mt-4 max-w-2xl text-(--muted) sm:text-lg">
-              You will be notified as your application moves forward. It goes through five stages,
-              in the same order, and ends with an offer or a place on the waitlist.
+              You will be notified in the portal as your application moves forward. It goes through
+              five stages, in the same order, and ends with an offer, a place on the waitlist, or not
+              being selected.
             </p>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold sm:text-base">
               <Link

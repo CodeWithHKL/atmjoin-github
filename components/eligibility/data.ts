@@ -44,7 +44,7 @@ export const BASICS: Basic[] = [
   {
     id: "character",
     title: "Good character",
-    text: "A background and security check is part of selection.",
+    text: "A background and security check may be part of selection (to be confirmed by ATM).",
     icon: ShieldCheck,
   },
   {
@@ -55,13 +55,12 @@ export const BASICS: Basic[] = [
   },
 ];
 
+// The first three are needed before applying to any intake; the rest only when an intake asks for them.
 export const DOCUMENTS: string[] = [
-  "Identity card (MyKad)",
-  "Academic certificates and transcripts",
-  "Recent passport-size photographs",
-  "Birth certificate",
-  "Professional certificates or licences (Specialist track)",
-  "Any other document listed in the intake you apply for",
+  "A copy of your identity card (MyKad)",
+  "Your highest academic certificate (for example your degree if you also hold a diploma)",
+  "A recent passport-size photograph",
+  "If the intake asks: SPM certificate, transcript, MUET result, driving licence, professional certificate or birth certificate",
 ];
 
 // The five Eligibility pages, in menu order (used by the side navigation)
@@ -137,7 +136,8 @@ export const REQUIREMENT_GROUPS: RequirementGroupData[] = [
     items: [
       {
         label: "Background check",
-        text: "You clear the background and security check as part of selection.",
+        text: "You clear any background and security check ATM carries out. It is not one of the portal's five stages.",
+        tbc: true,
       },
       {
         label: "Conduct",

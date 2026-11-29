@@ -26,13 +26,13 @@ export const OUTCOMES: Outcome[] = [
     id: "waitlist",
     title: "Waitlist",
     text: "You met the standard, but no place is free yet. A place may open up.",
-    action: "Keep your details up to date.",
+    action: "Check your notifications for an offer.",
     icon: Clock,
   },
   {
     id: "not-selected",
     title: "Not selected this time",
-    text: "You have not been offered a place in this intake.",
+    text: "You did not pass a stage, or you passed every stage but were not ranked high enough for a place.",
     action: "Look at other intakes and tracks.",
     icon: SearchX,
   },
@@ -45,8 +45,7 @@ export const OFFER_STEPS: ApplyStep[] = [
   },
   {
     title: "Accept or decline",
-    text: "Respond by the date shown on your offer. How you respond and how long you have is explained here once confirmed.",
-    tbc: true,
+    text: "Answer under My applications by the date shown on your offer: you have until the end of that day, Malaysia time. Accepting withdraws your other applications. Without an answer by then, the place can go to the next person on the waitlist.",
   },
   {
     title: "Complete any conditions",
@@ -66,18 +65,16 @@ export const WAITLIST_STEPS: ApplyStep[] = [
     text: "Places can open up if others decline or more places become available.",
   },
   {
-    title: "Places are offered",
-    text: "How places are offered, and in what order, is explained here once confirmed.",
-    tbc: true,
+    title: "Places are offered in ranking order",
+    text: "When a place frees up, the recruiters offer it to the highest-ranked person on the waitlist. You then get the same time to answer as everyone else.",
   },
   {
-    title: "Keep your details up to date",
-    text: "Make sure your email and phone number are active so you do not miss an offer.",
+    title: "Check your notifications",
+    text: "An offer appears in your notifications and under My applications. The portal does not send email or text messages.",
   },
   {
     title: "Tell us if you change your mind",
-    text: "How to withdraw from the waitlist is explained here once confirmed.",
-    tbc: true,
+    text: "Withdraw from the waitlist under My applications, as you would any application.",
   },
 ];
 

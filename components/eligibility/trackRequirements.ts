@@ -171,6 +171,11 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
             more: { label: "See the specialist roles", href: "/careers#specialist-roles" },
           },
           {
+            label: "Degree and minimum CGPA",
+            text: "In this portal, specialist intakes ask for a degree with a minimum CGPA, like officer intakes.",
+            tbc: true,
+          },
+          {
             label: "Registration or licence",
             text: "Where the profession requires it, you are registered or licensed to practise.",
             tbc: true,

@@ -22,7 +22,8 @@ export function DocumentsChecklist({
             Documents to prepare
           </h2>
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
-            Get these ready before you apply. The exact list depends on your track and intake.
+            Upload the first three before you apply to any intake. The rest are needed only when an
+            intake asks for them; its page lists what it needs.
           </p>
         </header>
 

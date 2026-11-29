@@ -95,17 +95,22 @@ export const FAQ_GROUPS: FaqGroupData[] = [
         id: "account",
         question: "Do I need an account to apply?",
         answer:
-          "To be confirmed by ATM. How to apply explains the steps once you have chosen an intake.",
+          "Yes. Sign up with your email address and a password, fill in your profile, then apply to an intake.",
         link: { label: "How to apply", href: "/guide/how-to-apply" },
       },
       {
         id: "documents",
         question: "What documents do I need?",
         answer:
-          "Your identity card, academic certificates and other papers. The exact list depends on your track and intake.",
+          "A copy of your identity card, your highest academic certificate and a photo, before you apply. Some intakes ask for more, such as your SPM certificate or a transcript; the intake's page lists them.",
         link: { label: "See the documents list", href: "/guide/how-to-apply#documents" },
       },
-      { id: "several-intakes", question: "Can I apply for more than one intake?", answer: TBC },
+      {
+        id: "several-intakes",
+        question: "Can I apply for more than one intake?",
+        answer:
+          "Yes, up to two active applications at a time (a proposed limit). An application stops counting once it ends, or if you withdraw it.",
+      },
       { id: "fee", question: "Is there a fee to apply?", answer: TBC },
     ],
   },
@@ -124,7 +129,7 @@ export const FAQ_GROUPS: FaqGroupData[] = [
         id: "follow",
         question: "How do I follow my application?",
         answer:
-          "After you apply you go through five stages in the same order. Progress is shown in your dashboard.",
+          "After you apply you go through five stages in the same order. Your progress is shown under My applications, and updates appear in your notifications.",
         link: { label: "Read the five stages", href: "/guide/five-stages" },
       },
       { id: "duration", question: "How long does selection take?", answer: TBC },
@@ -139,15 +144,19 @@ export const FAQ_GROUPS: FaqGroupData[] = [
         id: "result",
         question: "How will I know the result?",
         answer:
-          "You are told through your dashboard and notifications. Keep your email and phone number up to date.",
+          "In your notifications and under My applications. The portal does not send email or text messages, so log in to check.",
         link: { label: "Read the five stages", href: "/guide/five-stages" },
       },
-      { id: "several", question: "Can I accept more than one offer?", answer: TBC },
+      {
+        id: "several",
+        question: "Can I accept more than one offer?",
+        answer: "No. Accepting an offer withdraws your other applications, so their places can go to others.",
+      },
       {
         id: "waitlist-meaning",
         question: "What does a waitlist place mean?",
         answer:
-          "It means you met the standard but no place is free yet. Whether and when a place opens up is to be confirmed by ATM.",
+          "It means you passed every stage but no place is free yet. If someone declines, does not answer in time or withdraws, the recruiters offer the place to the highest-ranked person on the waitlist.",
         link: { label: "Offers and waitlist", href: "/guide/offers-and-waitlist" },
       },
       {

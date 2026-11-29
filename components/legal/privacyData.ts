@@ -3,7 +3,7 @@
 
 import type { LegalSectionContent } from "./types";
 
-export const PRIVACY_LAST_UPDATED = "29 November 2026";
+export const PRIVACY_LAST_UPDATED = "30 November 2026";
 
 export const PRIVACY_SECTIONS: LegalSectionContent[] = [
   {
@@ -27,12 +27,16 @@ export const PRIVACY_SECTIONS: LegalSectionContent[] = [
         text: "Your full name, IC number, date of birth, gender, citizenship, highest education and, for degree holders, your CGPA. Your phone number and address, if you give them.",
       },
       {
+        term: "Additional details",
+        text: "Answers that some intakes ask for, which you can also save on your profile: next of kin, marital status, SPM results, field of study, driving licence classes, declarations (such as health or criminal history) and sports or co-curricular activities.",
+      },
+      {
         term: "Your documents",
-        text: "Files you upload, such as a copy of your IC, your academic certificates and a photo.",
+        text: "Files you upload: a copy of your IC, your highest academic certificate and a photo, and any document an intake asks for, such as your SPM certificate, a transcript, a MUET result, a driving licence, a professional certificate or your birth certificate.",
       },
       {
         term: "Your applications",
-        text: "The intakes you apply to, your progress through the stages, and your answer to an offer.",
+        text: "The intakes you apply to, your progress through the stages, and your answer to an offer. Each application keeps a copy of the details, answers and files you sent with it, as they were when you applied.",
       },
       {
         term: "Your assessment results",
@@ -70,11 +74,11 @@ export const PRIVACY_SECTIONS: LegalSectionContent[] = [
       },
       {
         term: "Recruiters",
-        text: "Only recruiters of the service (Army, Navy or Air Force) you applied to. A recruiter for one service cannot see applications to another.",
+        text: "Only recruiters of the service (Army, Navy or Air Force) you applied to, and only for your applications to that service. They see what you sent with each application: your details including your IC number and email address, your answers (next of kin and declarations included) and your files. A recruiter for one service cannot see applications to another.",
       },
       {
         term: "Administrators",
-        text: "They manage recruiter accounts and see overall figures. They cannot see your IC number or medical results unless they give a reason, and every time they do, it is recorded.",
+        text: "They manage recruiter accounts and oversee every service. They can see every application, including your IC number, your details and answers, and your medical results. Their viewing is not recorded in the log; any change they make is.",
       },
     ],
     closing: [
@@ -97,7 +101,7 @@ export const PRIVACY_SECTIONS: LegalSectionContent[] = [
       "Login attempts are limited, to block password guessing.",
       "Each person sees only what their role and service allow, and this is checked on our server on every request.",
       "An account that is deactivated loses access at once.",
-      "Every change is written to an audit log that cannot be edited. It names the fields that changed, never their values.",
+      "Every change is written to an audit log that cannot be edited. It names the fields that changed, never their values. When staff open one of your files, that is recorded too.",
     ],
     closing: [
       "No system is perfectly secure. If you think your account has been misused, contact us.",
@@ -138,9 +142,9 @@ export const PRIVACY_SECTIONS: LegalSectionContent[] = [
     id: "your-choices",
     title: "Your choices",
     points: [
-      "View and update your profile at any time from your account.",
-      "Add documents at any time. Once a verified application uses your documents, they can no longer be replaced or removed.",
-      "Withdraw an application before the interview stage.",
+      "View and update your profile at any time from your account. Changes apply to your next applications; an application you have already sent keeps the details you sent with it.",
+      "Add, replace or remove documents at any time. Applications you have already sent keep the files they were sent with.",
+      "Withdraw an application before the interview stage. While the intake is still open you may apply again.",
       "Accept or decline an offer.",
     ],
     closing: [
