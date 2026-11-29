@@ -63,10 +63,10 @@ const DASHBOARD_HREF: Record<Role, string> = {
 };
 
 // Staff pages already show the role's sections in the bar; the account menu keeps the way back to the public site
-const STAFF_ACCOUNT_LINKS = ["View public site", "Logout"];
+const STAFF_ACCOUNT_LINKS = ["View Public Site", "Logout"];
 
 const LINK_HREF: Record<string, string> = {
-  "View public site": "/",
+  "View Public Site": "/",
   "My applications": "/applications",
   Documents: "/documents",
   Notifications: "/notifications",

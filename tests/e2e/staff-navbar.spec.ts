@@ -20,7 +20,7 @@ test("recruiter pages show only the recruiter's menu and no public footer", asyn
   const account = page.locator("#nd-acct-menu");
   await expect(account).toContainText("recruiter.army@demo.atmjoin.test");
   await expect(account).toContainText("Army (TDM)");
-  await account.getByRole("link", { name: "View public site" }).click();
+  await account.getByRole("link", { name: "View Public Site" }).click();
   await expect(page).toHaveURL("/");
 
   // Public pages keep the public menu and footer, with the way back to work
