@@ -38,7 +38,8 @@ test("a recruiter chooses an intake's extra requirements and they are saved with
   await page.getByLabel("Marital status").selectOption("NONE");
   await page.getByLabel("Declarations").selectOption("REQUIRED");
   await saveAndConfirmOverlap(page, "Save changes");
-  // The form remounts from the stored intake after a save, so check the stored values, not the message
+  // The confirmation is a toast, so it stays while the form restarts from the stored intake
+  await expect(page.getByText("Intake saved.")).toBeVisible();
   await expect(async () => {
     await page.reload();
     await expect(page.getByLabel("Declarations")).toHaveValue("REQUIRED", { timeout: 1000 });

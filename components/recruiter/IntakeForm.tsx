@@ -11,6 +11,7 @@ import {
 import { TextField, fieldClass } from "@/components/auth/TextField";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { Alert } from "@/components/feedback/Alert";
+import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { LockedBadge } from "./LockedBadge";
 import { IntakeRequirementFields } from "./IntakeRequirementFields";
 import type { EducationLevel, RequirementItem, Track } from "@/generated/prisma/enums";
@@ -124,6 +125,7 @@ export function IntakeForm({
   locks: IntakeFieldLocks;
 }) {
   const router = useRouter();
+  const { notify } = useFeedback();
   const [values, setValues] = useState<FormValues>(initial);
   const [requirementLevels, setRequirementLevels] = useState(() => toRequirementLevels(initialRequirements));
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues | "weights", string>>>({});
@@ -208,7 +210,9 @@ export function IntakeForm({
       const result = await updateIntake(intakeId ?? "", parsed.data, { acknowledgeOverlap, requirements });
       if (result.ok) {
         setOverlaps([]);
-        setMessage({ ok: true, text: text.saved });
+        // A toast, not the inline message: the page remounts this form from the stored values after
+        // the refresh, which would wipe an inline message at once
+        notify({ tone: "success", title: text.saved });
         router.refresh();
         return;
       }

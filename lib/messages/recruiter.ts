@@ -95,7 +95,7 @@ export const recruiterMessages = {
     saveDraft: "Save draft",
     saveChanges: "Save changes",
     saving: "Saving...",
-    saved: "Saved.",
+    saved: "Intake saved.",
     overlapTitle: "This overlaps an intake of the same branch and track:",
     overlapConfirm: "Save anyway",
     fixErrors: "Check the highlighted fields.",

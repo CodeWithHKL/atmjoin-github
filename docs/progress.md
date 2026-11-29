@@ -16,9 +16,9 @@ Applying asks with a plain confirmation that lists the intake; withdrawing also 
 - Step 4 done: the intake page lists "What you'll need" (core plus the intake's extras). For an intake with extras, "Apply now" opens `/careers/intakes/[code]/apply`: read-only details from the profile, the asked-for documents with upload, the information items pre-filled from the profile, the write-back notice, and submit with a confirm dialog. Intakes without extras keep one-click apply. Browser test `tests/e2e/apply-form.spec.ts`; `tests/e2e/open-intake-cli.ts` gained `create-with-requirements`.
 - Step 5 done: the recruiter's applicant page shows "Submitted for this intake" (the snapshot): documents with View, plain answers in readable form (`components/requirements/AnswerValue.tsx`), and next of kin and declarations hidden behind an inline Reveal that asks for a reason (audited). Activities must now be unique, like SPM subjects.
 - Checks after step 5: typecheck, lint, 202 unit, 136 integration, `next build` and all 66 Playwright tests pass.
-- Phase B is complete. Open: the "Saved." message on the intake form disappears at once (pre-existing; owner not yet asked to decide); none of the catalogue answers feed eligibility (future work).
+- Phase B is complete. Open: none of the catalogue answers feed eligibility (future work).
 - Test note: Next keeps the previous page hidden in the DOM after navigating (`cacheComponents`), so a test that reuses labels across pages should reload first.
-- Known since before this work: after saving changes on an intake, the "Saved." message disappears at once, because the form remounts from the stored values. Owner was asked whether to fix it.
+- Fixed 2026-11-30: saving changes on an intake now shows an "Intake saved." toast, which survives the form remounting from the stored values (the inline "Saved." message vanished at once).
 
 ## Per-intake requirements, Phase A: backend (2026-11-29, committed b90cf02)
 Applicants apply per intake with answers pre-filled from their profile. Recruiters pick extra requirements per intake from a catalogue. See decisions 2026-11-29 (Per-intake requirements).
