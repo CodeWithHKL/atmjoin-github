@@ -10,6 +10,7 @@ import {
 } from "react";
 import { BRANCHES } from "../branches/data";
 import { MENU, type MenuItem } from "./menu";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { flushSync } from "react-dom";
@@ -116,6 +117,9 @@ function Lbl({ children }: { children: React.ReactNode }) {
   return <span className="nd-lbl">{children}</span>;
 }
 
+// The ATM emblem in public/, with its real pixel size so the aspect ratio is kept
+const ATM_EMBLEM = { src: "/ATM_Logo.png", width: 250, height: 257 };
+
 // The recruiter's button takes their branch colour, the same colours as the branch cards
 const BRANCH_SLUG: Record<Branch, string> = { ARMY: "army", NAVY: "navy", AIR_FORCE: "air-force" };
 
@@ -141,6 +145,15 @@ export function SiteNavbar({
     role === "recruiter" && branch
       ? BRANCHES.find((b) => b.slug === BRANCH_SLUG[branch])
       : undefined;
+  // Beside the account details on staff pages: the recruiter's branch emblem, or the ATM emblem for the super admin
+  const staffEmblem =
+    variant !== "staff"
+      ? undefined
+      : role === "super_admin"
+        ? ATM_EMBLEM
+        : role === "recruiter"
+          ? branchInfo?.logo
+          : undefined;
   const buttonStyle = branchInfo
     ? ({ "--accent": branchInfo.accent, "--on-accent": branchInfo.onAccent } as CSSProperties)
     : undefined;
@@ -403,13 +416,27 @@ export function SiteNavbar({
                   </button>
                   <div id="nd-acct-menu" className="nd-acct-menu" hidden={!acctOpen}>
                     {/* Who is signed in, and for a recruiter which branch they work on */}
-                    <div className="min-w-64 border-b border-(--line) px-4 py-3 normal-case tracking-normal">
-                      {email && <p className="text-sm font-semibold [overflow-wrap:anywhere]">{email}</p>}
-                      <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-(--muted)">
-                        {staffRole === "recruiter" && branch
-                          ? `${BUTTON_LABELS.recruiter} · ${messages.admin.branch[branch]}`
-                          : BUTTON_LABELS[staffRole]}
-                      </p>
+                    <div className="flex min-w-80 items-center gap-3 border-b border-(--line) px-4 py-3 normal-case tracking-normal">
+                      {/* Decorative: the line beside it names the branch or role */}
+                      {staffEmblem && (
+                        <Image
+                          src={staffEmblem.src}
+                          alt=""
+                          width={staffEmblem.width}
+                          height={staffEmblem.height}
+                          className="h-10 w-auto shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        {email && (
+                          <p className="text-sm font-semibold [overflow-wrap:anywhere]">{email}</p>
+                        )}
+                        <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-(--muted)">
+                          {staffRole === "recruiter" && branch
+                            ? `${BUTTON_LABELS.recruiter} · ${messages.admin.branch[branch]}`
+                            : BUTTON_LABELS[staffRole]}
+                        </p>
+                      </div>
                     </div>
                     <ul>
                       {STAFF_ACCOUNT_LINKS.map((l) => (

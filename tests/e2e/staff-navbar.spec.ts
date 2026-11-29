@@ -20,6 +20,7 @@ test("recruiter pages show only the recruiter's menu and no public footer", asyn
   const account = page.locator("#nd-acct-menu");
   await expect(account).toContainText("recruiter.army@demo.atmjoin.test");
   await expect(account).toContainText("Army (TDM)");
+  await expect(account.locator("img")).toHaveAttribute("src", /TDM_Logo/);
   await account.getByRole("link", { name: "View Public Site" }).click();
   await expect(page).toHaveURL("/");
 
@@ -36,6 +37,8 @@ test("super admin pages show only the admin menu", async ({ page }) => {
   await expect(main.getByRole("link")).toHaveText(["Metrics", "Recruiters", "Audit log", "Look up"]);
   await expect(main.getByRole("link", { name: "Recruiters" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.locator("#nd-acct-menu img")).toHaveAttribute("src", /ATM_Logo/);
   // The old in-page section tabs are gone; the navbar carries them
   await expect(page.getByRole("navigation", { name: "Super admin sections" })).toHaveCount(0);
 });
