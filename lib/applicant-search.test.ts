@@ -17,6 +17,11 @@ describe("parseApplicantSearch", () => {
     expect(parseApplicantSearch("030615141234")).toEqual({ by: "ic", value: "030615141234" });
   });
 
+  it("reads anything with an @ as part of an email, in lower case", () => {
+    expect(parseApplicantSearch("Siti@Example")).toEqual({ by: "email", value: "siti@example" });
+    expect(parseApplicantSearch("@gmail.com")).toEqual({ by: "email", value: "@gmail.com" });
+  });
+
   it("treats anything else, part of an IC number included, as a name", () => {
     expect(parseApplicantSearch("Siti")).toEqual({ by: "name", value: "Siti" });
     expect(parseApplicantSearch("030615")).toEqual({ by: "name", value: "030615" });

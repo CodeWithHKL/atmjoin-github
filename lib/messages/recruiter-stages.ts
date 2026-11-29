@@ -105,6 +105,7 @@ export const recruiterStageMessages = {
     detailsTitle: "Details",
     detailsIntro: "As submitted with this application. Later changes to the applicant's profile do not change them.",
     fullName: "Full name",
+    email: "Email",
     icNumber: "IC number",
     dateOfBirth: "Date of birth",
     gender: "Gender",

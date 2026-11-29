@@ -47,8 +47,9 @@ export const recruiterMessages = {
     trackLabel: "Track",
     branchLabel: "Branch",
     all: "All",
-    search: "Name, application code or IC number",
-    searchHint: "An IC number must be typed in full.",
+    search: "Name, email, application code or IC number",
+    searchHint:
+      "Part of a name is enough. Include the @ to search by email (for example @gmail). An IC number must be typed in full.",
     searchButton: "Search",
     intake: "Intake",
     allIntakes: "All intakes",

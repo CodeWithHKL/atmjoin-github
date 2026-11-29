@@ -18,6 +18,7 @@ export function SubmittedApplicantDetails({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const rows: { label: string; value: string }[] = [
     { label: text.fullName, value: details.fullName },
+    { label: text.email, value: details.email },
     { label: text.icNumber, value: details.icNumber },
     { label: text.dateOfBirth, value: formatDate(details.dateOfBirth) },
     { label: text.gender, value: messages.gender[details.gender] },

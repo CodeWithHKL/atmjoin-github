@@ -484,6 +484,7 @@ describe("the application's copy of the profile", () => {
     signInAs(recruiter.id);
     expect(await getSubmittedApplicantDetails(intake.intakeId, applied.applicationId)).toEqual({
       fullName: "Applicant snap",
+      email: "snap@test.local",
       icNumber: applicant.profile!.icNumber,
       dateOfBirth: "2003-06-15",
       gender: "FEMALE",

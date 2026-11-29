@@ -174,7 +174,7 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   // Deactivate it from the same page
   await page.getByRole("button", { name: "Deactivate" }).click();
   await confirmDialog(page, "Deactivate");
-  await expect(page.getByText("Saved.")).toBeVisible();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
   // Takes effect on the very next request, even for the already signed-in session
   await working.goto("/recruiter/intakes");
@@ -208,7 +208,7 @@ test("a super admin finds an applicant in any branch and sees their details and 
     await page.goto("/admin/applicants");
     await expect(page.getByRole("heading", { level: 1, name: "Applicants" })).toBeVisible();
     // Search by the application code across every branch
-    await page.getByLabel("Name, application code or IC number").fill(code);
+    await page.getByLabel("Name, email, application code or IC number").fill(code);
     await page.getByRole("button", { name: "Search" }).click();
     const row = page.getByRole("listitem").filter({ hasText: code });
     await expect(row).toContainText("E2E Person");

@@ -89,6 +89,9 @@ async function listApplicants(
     ...(year ? { appliedAt: { gte: year.start, lt: year.end } } : {}),
     ...(search?.by === "code" ? { code: search.value } : {}),
     ...(search?.by === "ic" ? { icNumberAtApply: search.value } : {}),
+    ...(search?.by === "email"
+      ? { applicant: { user: { email: { contains: search.value, mode: "insensitive" } } } }
+      : {}),
     ...(search?.by === "name"
       ? { fullNameAtApply: { contains: search.value, mode: "insensitive" } }
       : {}),
@@ -223,6 +226,8 @@ export interface BranchApplicantApplication {
 /** What the applicant submitted about themselves with their latest application in scope, IC number included. */
 export interface ApplicantSubmittedDetails {
   fullName: string;
+  /** The applicant's login email, the way to contact them. Never shown in list views. */
+  email: string;
   icNumber: string;
   /** YYYY-MM-DD */
   dateOfBirth: string;
@@ -281,6 +286,7 @@ async function applicantRecord(
       educationAtApply: true,
       cgpaAtApply: true,
       intake: { select: { id: true, title: true, code: true, track: true, branch: true } },
+      applicant: { select: { user: { select: { email: true } } } },
     },
   });
   if (rows.length === 0) return null;
@@ -304,6 +310,7 @@ async function applicantRecord(
     name: latest.fullNameAtApply,
     details: {
       fullName: latest.fullNameAtApply,
+      email: latest.applicant.user.email,
       icNumber: latest.icNumberAtApply,
       dateOfBirth: dateOnlyToString(latest.dateOfBirthAtApply),
       gender: latest.genderAtApply,

@@ -131,6 +131,9 @@ describe("the branch applicants list", () => {
       (await listBranchApplicants({ q: `${ic.slice(0, 6)}-${ic.slice(6, 8)}-${ic.slice(8)}` }))
         .total,
     ).toBe(1);
+    // Part of an email, in any case, once it has the @
+    expect((await listBranchApplicants({ q: "SITI@TEST" })).items.map((row) => row.name)).toEqual(["Siti Aminah"]);
+    expect((await listBranchApplicants({ q: "@test.local" })).total).toBe(2);
     // Part of an IC number finds nothing, so the box can't be used to browse IC numbers
     expect((await listBranchApplicants({ q: ic.slice(0, 6) })).total).toBe(0);
   });
@@ -166,6 +169,9 @@ describe("one applicant's page", () => {
     signInAs(army.id);
     const person = await getBranchApplicant(ali.profile!.id);
     expect(person?.name).toBe("Ali bin Abu");
+    // The way to contact them, on their page only
+    expect(person?.details.email).toBe("ali@test.local");
+    expect(JSON.stringify(await listBranchApplicants({}))).not.toContain("@test.local");
     expect(
       person?.applications.map((application) => [application.intakeTitle, application.status]),
     ).toEqual([

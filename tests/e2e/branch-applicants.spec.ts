@@ -20,7 +20,7 @@ test("a recruiter finds an applicant across the branch and opens their applicati
     await expect(page.getByRole("heading", { level: 1, name: "Applicants" })).toBeVisible();
 
     // Search by the application code: one person, listed by name only
-    await page.getByLabel("Name, application code or IC number").fill(code.toLowerCase());
+    await page.getByLabel("Name, email, application code or IC number").fill(code.toLowerCase());
     await page.getByRole("button", { name: "Search" }).click();
     await expect(page).toHaveURL(/\/recruiter\/applicants\?q=/);
     await expect(page.getByText("Showing all 1 applicants")).toBeVisible();
@@ -33,6 +33,8 @@ test("a recruiter finds an applicant across the branch and opens their applicati
     await expect(page.getByRole("heading", { level: 1, name: "E2E Person" })).toBeVisible();
     const details = page.getByRole("region", { name: "Details" });
     await expect(details).toContainText(/IC number\s*\d{12}/);
+    // The email to reach them, on their page only
+    await expect(details).toContainText(/Email\s*e2e\.\d+@example\.test/);
     const ic = (await details.innerText()).match(/IC number\s*(\d{12})/)?.[1] ?? "";
     // The list itself never shows it
     await page.goBack();

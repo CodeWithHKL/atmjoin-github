@@ -45,6 +45,8 @@ export async function getApplicantSummary(
 /** What the applicant submitted about themselves with this application, IC number included. */
 export interface SubmittedApplicantDetails {
   fullName: string;
+  /** The applicant's login email, the way to contact them. Never shown in list views. */
+  email: string;
   icNumber: string;
   /** YYYY-MM-DD */
   dateOfBirth: string;
@@ -73,11 +75,13 @@ export async function getSubmittedApplicantDetails(
       citizenMalaysianAtApply: true,
       educationAtApply: true,
       cgpaAtApply: true,
+      applicant: { select: { user: { select: { email: true } } } },
     },
   });
   if (!row) return null;
   return {
     fullName: row.fullNameAtApply,
+    email: row.applicant.user.email,
     icNumber: row.icNumberAtApply,
     dateOfBirth: dateOnlyToString(row.dateOfBirthAtApply),
     gender: row.genderAtApply,
