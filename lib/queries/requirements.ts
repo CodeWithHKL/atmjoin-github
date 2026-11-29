@@ -5,7 +5,6 @@ import {
   DOCUMENT_ITEM_KIND,
   INFO_ITEMS,
   isDocumentItem,
-  isSensitiveItem,
   parseInfoAnswer,
   requirementsLocked,
   sortRequirements,
@@ -95,9 +94,7 @@ export async function getMyProfileAnswers(): Promise<Partial<Record<InfoItem, un
 }
 
 export type SubmittedItem =
-  | { item: InfoItem; required: boolean; kind: "info"; answered: true; sensitive: false; value: unknown }
-  /** Sensitive: the value comes only through the audited revealApplicationAnswer. */
-  | { item: InfoItem; required: boolean; kind: "info"; answered: true; sensitive: true }
+  | { item: InfoItem; required: boolean; kind: "info"; answered: true; value: unknown }
   | { item: InfoItem; required: boolean; kind: "info"; answered: false }
   | {
       item: RequirementItem;
@@ -135,7 +132,7 @@ export async function getApplicationSubmission(applicationId: string): Promise<S
     const item = rule.item as InfoItem;
     const answer = application.answers.find((entry) => entry.item === item);
     if (!answer) return { item, required: rule.required, kind: "info", answered: false };
-    if (isSensitiveItem(item)) return { item, required: rule.required, kind: "info", answered: true, sensitive: true };
-    return { item, required: rule.required, kind: "info", answered: true, sensitive: false, value: answer.value };
+    // Shown to the branch's recruiters directly, next of kin and declarations included (owner's decision 2026-11-30)
+    return { item, required: rule.required, kind: "info", answered: true, value: answer.value };
   });
 }

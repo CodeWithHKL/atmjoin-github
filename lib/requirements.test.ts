@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   INFO_ITEM_SCHEMAS,
   isDocumentItem,
-  isSensitiveItem,
   requirementsInputSchema,
   requirementsLocked,
   resolveSubmission,
@@ -31,12 +30,6 @@ describe("catalogue", () => {
   it("tells document items from information items", () => {
     expect(isDocumentItem("DOC_TRANSCRIPT")).toBe(true);
     expect(isDocumentItem("NEXT_OF_KIN")).toBe(false);
-  });
-
-  it("marks next of kin and declarations as sensitive", () => {
-    expect(isSensitiveItem("NEXT_OF_KIN")).toBe(true);
-    expect(isSensitiveItem("DECLARATIONS")).toBe(true);
-    expect(isSensitiveItem("MARITAL_STATUS")).toBe(false);
   });
 
   it("requires an explanation for any 'yes' declaration and the truthful confirmation", () => {

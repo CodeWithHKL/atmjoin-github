@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { deleteDocument, uploadDocument } from "@/app/actions/document";
 import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { saveProfileAnswers } from "@/app/actions/profile";
-import { revealApplicationAnswer } from "@/app/actions/reveal";
 import { prisma } from "@/lib/db";
 import { listMyDocuments } from "@/lib/queries/documents";
 import { getPublicIntakeDetail } from "@/lib/queries/intake-detail";
@@ -258,7 +257,7 @@ describe("documents a submitted application refers to", () => {
 });
 
 describe("the recruiter's view of a submission", () => {
-  it("masks sensitive answers until an audited reveal, and stays inside the branch", async () => {
+  it("shows every answer to the branch's recruiters, next of kin included, and nothing to other branches", async () => {
     const { recruiter, intakeId } = await intakeWithRequirements();
     await uploadSpm();
     const applied = await applyConfirmed(intakeId, { NEXT_OF_KIN: nextOfKin, MARITAL_STATUS: marital });
@@ -271,34 +270,13 @@ describe("the recruiter's view of a submission", () => {
       required: true,
       kind: "info",
       answered: true,
-      sensitive: true,
+      value: nextOfKin,
     });
-    expect(submission?.find((entry) => entry.item === "MARITAL_STATUS")).toMatchObject({ sensitive: false, value: marital });
-
-    expect(await revealApplicationAnswer({ applicationId: applied.applicationId, item: "NEXT_OF_KIN", reason: "short" })).toEqual({
-      ok: false,
-      error: "invalid",
-    });
-    const revealed = await revealApplicationAnswer({
-      applicationId: applied.applicationId,
-      item: "NEXT_OF_KIN",
-      reason: "Confirming emergency contact for the medical stage",
-    });
-    expect(revealed).toEqual({ ok: true, item: "NEXT_OF_KIN", value: nextOfKin });
-    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "reveal.answer" } });
-    expect(audit).toMatchObject({ actorId: recruiter.id, entityId: applied.applicationId, changedFields: ["NEXT_OF_KIN"] });
-    expect(JSON.stringify(audit)).not.toContain("012-345");
+    expect(submission?.find((entry) => entry.item === "MARITAL_STATUS")).toMatchObject({ value: marital });
 
     const navy = await createRecruiter("NAVY");
     signInAs(navy.id);
     expect(await getApplicationSubmission(applied.applicationId)).toBeNull();
-    expect(
-      await revealApplicationAnswer({
-        applicationId: applied.applicationId,
-        item: "NEXT_OF_KIN",
-        reason: "Trying to read another branch's data",
-      }),
-    ).toEqual({ ok: false, error: "not_found" });
   });
 });
 

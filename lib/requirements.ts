@@ -88,16 +88,6 @@ export const INFO_ITEM_SCHEMAS = {
 
 export type InfoAnswer<I extends InfoItem> = z.infer<(typeof INFO_ITEM_SCHEMAS)[I]>;
 
-/**
- * Masked in the recruiter's view until an audited reveal: next of kin holds a third person's
- * phone number, and declarations hold health and criminal history.
- */
-const SENSITIVE_ITEMS: ReadonlySet<RequirementItem> = new Set<RequirementItem>(["NEXT_OF_KIN", "DECLARATIONS"]);
-
-export function isSensitiveItem(item: RequirementItem): boolean {
-  return SENSITIVE_ITEMS.has(item);
-}
-
 export const ALL_REQUIREMENT_ITEMS: readonly RequirementItem[] = Object.values(RequirementItem);
 export const INFO_ITEMS: readonly InfoItem[] = ALL_REQUIREMENT_ITEMS.filter(
   (item): item is InfoItem => !isDocumentItem(item),

@@ -91,7 +91,7 @@ export async function ApplicantDocuments({
                 })}
               </ul>
             )}
-            <ApplicantSubmission applicationId={applicationId} submission={submission} />
+            <ApplicantSubmission submission={submission} />
           </div>
         );
       }}

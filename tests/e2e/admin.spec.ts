@@ -173,7 +173,7 @@ test("the application cap can be changed and is recorded in the audit log", asyn
   }
 });
 
-test("an IC number is revealed only with a reason, and the audit log never holds it", async ({
+test("a super admin looks up an application by code and sees the IC number directly", async ({
   page,
   browser,
 }) => {
@@ -195,26 +195,19 @@ test("an IC number is revealed only with a reason, and the audit log never holds
     expect(code).not.toBe("");
 
     await logInAs(page, ADMIN);
-    await page.goto("/admin/sensitive");
+    await page.goto("/admin/lookup");
+    // A wrong code says so and shows nothing
+    await page.getByLabel("Application code").fill("not a code");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.getByText("That is not an application code.")).toBeVisible();
+
     await page.getByLabel("Application code").fill(code);
-
-    // A short reason is refused and nothing is shown
-    await page.getByLabel("Reason").fill("short");
-    await page.getByRole("button", { name: "Reveal and record" }).click();
-    await expect(page.getByRole("main").getByRole("alert")).toContainText("at least 10 characters");
-    await expect(page.getByRole("region", { name: "Revealed" })).toHaveCount(0);
-
-    await page.getByLabel("Reason").fill("Checking a document dispute raised by the applicant");
-    await page.getByRole("button", { name: "Reveal and record" }).click();
-    const revealed = page.getByRole("region", { name: "Revealed" });
-    await expect(revealed).toBeVisible();
-    await expect(revealed.getByText(/^\d{12}$/)).toBeVisible();
-    const ic = (await revealed.getByText(/^\d{12}$/).innerText()).trim();
-
-    await page.goto("/admin/audit?action=reveal.ic");
-    await expect(page.getByRole("cell", { name: "reveal.ic" }).first()).toBeVisible();
-    await expect(page.getByText("Checking a document dispute").first()).toBeVisible();
-    await expect(page.getByText(ic)).toHaveCount(0);
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/lookup\\?code=${code}$`));
+    const submittedBy = page.getByRole("region", { name: "Applicant" });
+    await expect(submittedBy).toContainText("E2E Person");
+    await expect(submittedBy).toContainText(/IC number\s*\d{12}/);
+    await expect(page.getByRole("region", { name: "Medical result" })).toContainText("No medical result yet.");
   } finally {
     await applicantContext.close();
     retireIntake(intake.id);

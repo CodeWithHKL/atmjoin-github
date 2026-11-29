@@ -82,7 +82,7 @@ Window 3.
 2. Recruiters `/admin/recruiters`: filters, show the create form and the move/deactivate buttons. Do not submit; if a confirmation opens, cancel.
 3. Audit log `/admin/audit`: filter once.
 4. Settings `/admin/settings`: the application cap.
-5. Sensitive data `/admin/sensitive`: enter an application code and a reason (at least 10 characters, no ID number in it) and reveal an IC number; hide it again. It is fake data.
+5. Look up `/admin/lookup`: enter an application code to see the applicant's IC number and medical result. It is fake data.
 
 ## 8:45 Completion status (1 min) and 9:45 close (15 s)
 Back to the landing page or a title card. Words in the talk script.

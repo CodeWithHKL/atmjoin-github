@@ -4,14 +4,8 @@ import { SubmittedValue } from "./SubmittedValue";
 
 const text = messages.recruiter.applicants;
 
-// The copy taken at apply time. Sensitive answers arrive masked from the query and open only through an audited reveal.
-export function ApplicantSubmission({
-  applicationId,
-  submission,
-}: {
-  applicationId: string;
-  submission: readonly SubmittedItem[];
-}) {
+// The copy taken at apply time
+export function ApplicantSubmission({ submission }: { submission: readonly SubmittedItem[] }) {
   if (submission.length === 0) return null;
   return (
     <section aria-labelledby="applicant-submission" className="mt-10">
@@ -32,7 +26,7 @@ export function ApplicantSubmission({
               </span>
             </div>
             <div className="mt-2">
-              <SubmittedValue applicationId={applicationId} entry={entry} />
+              <SubmittedValue entry={entry} />
             </div>
           </li>
         ))}

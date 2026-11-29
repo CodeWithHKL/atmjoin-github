@@ -4,6 +4,7 @@ import {
   IntakeStatus,
   Role,
   type ApplicationStatus,
+  type ResultOutcome,
   type Stage,
   type Track,
 } from "@/generated/prisma/enums";
@@ -227,5 +228,95 @@ export async function getAdminSettings(): Promise<AdminSettings> {
   return {
     applicationCap: row?.intValue ?? MAX_ACTIVE_APPLICATIONS,
     applicationCapIsDefault: row === null,
+  };
+}
+
+// ---- Application lookup -----------------------------------------------------
+
+// Application codes are system generated, e.g. APP-ARMY-2026-0009
+const applicationCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^APP-[A-Z_]+-\d{4}-\d{4,}$/);
+
+export interface ApplicationLookup {
+  code: string;
+  branch: Branch;
+  intakeTitle: string;
+  status: ApplicationStatus;
+  currentStage: Stage;
+  /** As submitted with the application. */
+  applicantName: string;
+  icNumber: string;
+  medical: {
+    outcome: ResultOutcome;
+    heightCm: number | null;
+    weightKg: number | null;
+    fitForService: boolean | null;
+    doctorNote: string | null;
+  } | null;
+}
+
+export type ApplicationLookupResult =
+  | { state: "empty" }
+  | { state: "invalid" }
+  | { state: "not_found" }
+  | { state: "found"; application: ApplicationLookup };
+
+/**
+ * One application by its code, with the IC number and Medical result shown directly (owner's
+ * decision 2026-11-30: no audited reveal). Only for a single code typed by a super admin; these
+ * values never appear in any list.
+ */
+export async function lookUpApplication(rawCode: unknown): Promise<ApplicationLookupResult> {
+  await requireRole("super_admin");
+  if (rawCode === undefined || rawCode === "") return { state: "empty" };
+  const code = applicationCodeSchema.safeParse(rawCode);
+  if (!code.success) return { state: "invalid" };
+
+  const row = await prisma.application.findUnique({
+    where: { code: code.data },
+    select: {
+      code: true,
+      status: true,
+      currentStage: true,
+      fullNameAtApply: true,
+      icNumberAtApply: true,
+      intake: { select: { title: true, branch: true } },
+      results: {
+        where: { stage: "MEDICAL" },
+        select: {
+          outcome: true,
+          heightCm: true,
+          weightKg: true,
+          fitForService: true,
+          doctorNote: true,
+        },
+      },
+    },
+  });
+  if (!row) return { state: "not_found" };
+  const medical = row.results[0];
+  return {
+    state: "found",
+    application: {
+      code: row.code,
+      branch: row.intake.branch,
+      intakeTitle: row.intake.title,
+      status: row.status,
+      currentStage: row.currentStage,
+      applicantName: row.fullNameAtApply,
+      icNumber: row.icNumberAtApply,
+      medical: medical
+        ? {
+            outcome: medical.outcome,
+            heightCm: medical.heightCm,
+            weightKg: medical.weightKg ? medical.weightKg.toNumber() : null,
+            fitForService: medical.fitForService,
+            doctorNote: medical.doctorNote,
+          }
+        : null,
+    },
   };
 }

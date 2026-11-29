@@ -4,11 +4,16 @@ import { createRecruiter, setApplicationCap, setRecruiterActive, setRecruiterBra
 import { postAnnouncement } from "@/app/actions/announcement";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/notification";
-import { revealApplicantIc, revealApplicantMedical, revealByCode } from "@/app/actions/reveal";
 import { enterStageResult, finalizeStage } from "@/app/actions/stage";
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
-import { getAdminSettings, getCrossBranchMetrics, listAuditLog, listRecruiters } from "@/lib/queries/admin";
+import {
+  getAdminSettings,
+  getCrossBranchMetrics,
+  listAuditLog,
+  listRecruiters,
+  lookUpApplication,
+} from "@/lib/queries/admin";
 import { listIntakeAnnouncements, listMyAnnouncements } from "@/lib/queries/announcements";
 import { countMyUnreadNotifications, listMyNotifications } from "@/lib/queries/notifications";
 import { applyConfirmed, createApplicant, createRecruiter as createRecruiterRow, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
@@ -17,7 +22,6 @@ beforeEach(async () => {
   await resetDatabase();
 });
 
-const REASON = "Verifying identity for a document dispute";
 
 async function intakeWithApplicants(recruiterId: string, count: number, title = "Admin drive") {
   signInAs(recruiterId);
@@ -120,46 +124,39 @@ describe("recruiter account management", () => {
   });
 });
 
-describe("audited reveal", () => {
-  it("shows an IC number only through a reveal that is audited without the value", async () => {
+describe("looking up an application", () => {
+  it("shows a super admin the submitted IC number directly, by code, and refuses everyone else", async () => {
     const admin = await createSuperAdmin();
     const recruiter = await createRecruiterRow("ARMY");
-    const { people } = await intakeWithApplicants(recruiter.id, 1);
-    const profile = await prisma.applicantProfile.findFirstOrThrow({ where: { user: { id: people[0].userId } } });
+    const { people } = await intakeWithApplicants(recruiter.id, 1, "Code drive");
+    const application = await prisma.application.findUniqueOrThrow({ where: { id: people[0].applicationId } });
+    const profile = await prisma.applicantProfile.findFirstOrThrow({ where: { userId: people[0].userId } });
 
     signInAs(admin.id);
-    expect(await revealApplicantIc({ applicationId: people[0].applicationId, reason: "short" })).toEqual({ ok: false, error: "invalid" });
-    expect(
-      await revealApplicantIc({ applicationId: people[0].applicationId, reason: `Check ${profile.icNumber} against record` }),
-    ).toEqual({ ok: false, error: "invalid" });
-    expect(await prisma.auditLog.count({ where: { action: "reveal.ic" } })).toBe(0);
-
-    expect(await revealApplicantIc({ applicationId: people[0].applicationId, reason: REASON })).toEqual({
-      ok: true,
-      icNumber: profile.icNumber,
+    expect(await lookUpApplication("")).toEqual({ state: "empty" });
+    expect(await lookUpApplication("not a code")).toEqual({ state: "invalid" });
+    expect(await lookUpApplication("APP-ARMY-2000-9999")).toEqual({ state: "not_found" });
+    const found = await lookUpApplication(application.code.toLowerCase());
+    expect(found).toMatchObject({
+      state: "found",
+      application: { code: application.code, icNumber: profile.icNumber, branch: "ARMY", medical: null },
     });
-    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "reveal.ic" } });
-    expect(audit).toMatchObject({ actorId: admin.id, actorRole: "super_admin", entityId: profile.id, remark: REASON });
-    expect(JSON.stringify(audit)).not.toContain(profile.icNumber);
-    expect(await revealApplicantIc({ applicationId: "missing", reason: REASON })).toEqual({ ok: false, error: "not_found" });
+    // No reason asked and nothing written: the reveal step was removed (owner's decision 2026-11-30)
+    expect(await prisma.auditLog.count({ where: { action: { startsWith: "reveal" } } })).toBe(0);
 
     for (const outsider of [recruiter.id, people[0].userId, null]) {
       signInAs(outsider);
-      expect(await revealApplicantIc({ applicationId: people[0].applicationId, reason: REASON })).toEqual({ ok: false, error: "forbidden" });
+      await expect(lookUpApplication(application.code)).rejects.toThrow();
     }
-    expect(await prisma.auditLog.count({ where: { action: "reveal.ic" } })).toBe(1);
   });
 
-  it("reveals medical values behind the same audit, and nothing when there is no medical result", async () => {
+  it("shows the medical values once the Medical result is entered", async () => {
     const admin = await createSuperAdmin();
     const recruiter = await createRecruiterRow("ARMY");
     const { intakeId, people } = await intakeWithApplicants(recruiter.id, 1);
     const { applicationId } = people[0];
+    const { code } = await prisma.application.findUniqueOrThrow({ where: { id: applicationId } });
 
-    signInAs(admin.id);
-    expect(await revealApplicantMedical({ applicationId, reason: REASON })).toEqual({ ok: false, error: "not_found" });
-
-    // Take the applicant to the Medical stage and enter values.
     signInAs(recruiter.id);
     await updateIntake(intakeId, intakeInput({ title: "Admin drive", closesAt: `${addDays(malaysiaToday(), -1)}T23:59` }));
     await enterStageResult({ applicationId, stage: "VERIFICATION", outcome: "PASSED" });
@@ -169,20 +166,12 @@ describe("audited reveal", () => {
     await enterStageResult({ applicationId, stage: "MEDICAL", heightCm: 175, weightKg: 68.4, fitForService: true, doctorNote: "Mild asthma noted" });
 
     signInAs(admin.id);
-    expect(await revealApplicantMedical({ applicationId, reason: REASON })).toEqual({
-      ok: true,
-      outcome: "PASSED",
-      heightCm: 175,
-      weightKg: 68.4,
-      fitForService: true,
-      doctorNote: "Mild asthma noted",
+    expect(await lookUpApplication(code)).toMatchObject({
+      state: "found",
+      application: {
+        medical: { outcome: "PASSED", heightCm: 175, weightKg: 68.4, fitForService: true, doctorNote: "Mild asthma noted" },
+      },
     });
-    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "reveal.medical" } });
-    expect(audit.remark).toBe(REASON);
-    expect(JSON.stringify(audit)).not.toMatch(/68\.4|175|asthma/i);
-
-    signInAs(recruiter.id);
-    expect(await revealApplicantMedical({ applicationId, reason: REASON })).toEqual({ ok: false, error: "forbidden" });
   });
 });
 
@@ -410,34 +399,6 @@ describe("application cap setting", () => {
     signInAs(applicant.id);
     expect(await applyConfirmed(intakes[1])).toMatchObject({ ok: true });
     expect(await applyConfirmed(intakes[2])).toMatchObject({ ok: true });
-  });
-});
-
-describe("reveal by application code", () => {
-  it("finds the application by its code, audits the reveal, and refuses everyone else", async () => {
-    const admin = await createSuperAdmin();
-    const recruiter = await createRecruiterRow("ARMY");
-    const { people } = await intakeWithApplicants(recruiter.id, 1, "Code drive");
-    const application = await prisma.application.findUniqueOrThrow({ where: { id: people[0].applicationId } });
-    const profile = await prisma.applicantProfile.findFirstOrThrow({ where: { userId: people[0].userId } });
-
-    signInAs(admin.id);
-    expect(await revealByCode({ code: "not a code", kind: "IC", reason: REASON })).toEqual({ ok: false, error: "invalid" });
-    expect(await revealByCode({ code: "APP-ARMY-2000-9999", kind: "IC", reason: REASON })).toEqual({ ok: false, error: "not_found" });
-    expect(await revealByCode({ code: application.code.toLowerCase(), kind: "IC", reason: "short" })).toEqual({ ok: false, error: "invalid" });
-    expect(await prisma.auditLog.count({ where: { action: "reveal.ic" } })).toBe(0);
-
-    expect(await revealByCode({ code: application.code.toLowerCase(), kind: "IC", reason: REASON })).toEqual({
-      ok: true,
-      kind: "IC",
-      icNumber: profile.icNumber,
-    });
-    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "reveal.ic" } });
-    expect(audit.remark).toBe(REASON);
-    expect(JSON.stringify({ remark: audit.remark, fields: audit.changedFields })).not.toContain(profile.icNumber);
-
-    signInAs(recruiter.id);
-    expect(await revealByCode({ code: application.code, kind: "IC", reason: REASON })).toEqual({ ok: false, error: "forbidden" });
   });
 });
 

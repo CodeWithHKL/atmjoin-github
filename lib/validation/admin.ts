@@ -20,36 +20,9 @@ export const setApplicationCapSchema = z.object({
 
 export const setRecruiterActiveSchema = z.object({ userId: idField, active: z.boolean() });
 
-/**
- * A reveal needs a stated reason, kept in the audit log. The reason must not itself
- * carry the data being protected, so anything shaped like an IC number is refused.
- */
-export const revealReasonSchema = z
-  .string()
-  .trim()
-  .min(10, "Give a reason of at least 10 characters")
-  .max(300)
-  .refine(
-    (value) => !/\d{6}-?\d{2}-?\d{4}/.test(value),
-    "The reason must not contain an IC number",
-  );
-
-export const revealSchema = z.object({ applicationId: idField, reason: revealReasonSchema });
-
 export const announcementSchema = z.object({
   intakeId: idField,
   title: z.string().trim().min(3).max(120),
   // Plain text: it is rendered escaped, never as HTML.
   body: z.string().trim().min(1).max(2000),
-});
-
-// Application codes are system generated, e.g. APP-ARMY-2026-0009
-export const revealByCodeSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^APP-[A-Z_]+-\d{4}-\d{4,}$/),
-  kind: z.enum(["IC", "MEDICAL"]),
-  reason: revealReasonSchema,
 });

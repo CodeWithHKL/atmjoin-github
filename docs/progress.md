@@ -9,6 +9,8 @@ Backend and the UI for all three roles are built and committed. The public pages
 - Accepting or declining an offer asks for the typed six-digit number.
 - The documents page and apply form say to upload only the highest qualification.
 - Saving an intake shows an "Intake saved." toast (the inline message vanished).
+- Audited reveals removed: recruiters see every submitted answer; super admins use `/admin/lookup` (by application code: submitted name, IC number, Medical result). `app/actions/reveal.ts`, `RevealForm`, `RevealContent`, `RevealAnswer` and the reveal schemas are gone; `lookUpApplication` is in `lib/queries/admin.ts`.
+- Postponed: text catalogue for Bahasa Malaysia (see decisions); recruiter dashboard (owner: later).
 - Migration `20261129175201_application_profile_snapshot`: each application keeps the submitted name, IC, date of birth, gender and citizenship; a trigger blocks changes. Recruiter lists, gender benchmarks and the super admin IC reveal read the copy. The recruiter's applicant page shows a "Details" section with the IC number (`components/recruiter/SubmittedApplicantDetails.tsx`, `getSubmittedApplicantDetails`).
 - Migration `20261130000000_application_core_documents`: applications keep their core and "other" files too (`ApplicationDocument.kind`, `item` only for catalogue files). Applying requires the three core documents; the apply form lists them with upload and is now the only way to apply. The verified-evidence lock was removed. Recruiter document lists, the Verification worklist's missing-documents note and the file route read what was sent. Test applicants (`createApplicant`) get three document rows by default; e2e helpers `signUpReadyToApply` and `applyThroughForm`. The demo-data script gives its applicants placeholder files.
 
@@ -148,7 +150,7 @@ Re-applying after a withdrawal while the intake is open (partial unique index); 
 
 1. Owner review of the screens built without references (see the 7b to 7g reports below); collect changes.
 2. Owner review of Find Your Fit (questions and scores are PROPOSED drafts) and the new strip backgrounds.
-3. Open questions that still need the owner: should super admins be able to open documents (audited reveal)? Confirm the PROPOSED assumptions in `docs/decisions.md`. Answered 2026-11-30: recruiters see the IC number directly; applicants may edit their profile after applying, and each application keeps its own copy.
+3. Open questions that still need the owner: should super admins be able to open document files? Confirm the PROPOSED assumptions in `docs/decisions.md`. Answered 2026-11-30: recruiters see the IC number directly; applicants may edit their profile after applying, and each application keeps its own copy.
 4. Consolidate the UI text that still lives in per-section data files into the message catalogue before adding Bahasa Malaysia.
 5. Local setup if starting fresh: `.env` needs `DATABASE_URL` and `AUTH_SECRET` (copy `.env.example`); then `npx prisma migrate dev`, `npm run db:seed`. E2E: `DEMO_PASSWORD` set to the seed password, then `npx playwright test`.
 

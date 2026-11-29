@@ -52,7 +52,7 @@ test("an applicant fills in what an intake asks for and the answers are saved to
   }
 });
 
-test("a recruiter sees what was submitted and reveals a sensitive answer with a reason", async ({ page, browser }) => {
+test("a recruiter sees everything that was submitted, declarations included", async ({ page, browser }) => {
   test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruiter part");
   const intake = createOpenIntakeWithRequirements();
   try {
@@ -92,12 +92,9 @@ test("a recruiter sees what was submitted and reveals a sensitive answer with a 
     const submitted = recruiter.getByRole("region", { name: "Submitted for this intake" });
     await expect(submitted).toContainText("Married");
     await expect(submitted).toContainText("spm.png");
-    // Declarations are sensitive: hidden until revealed with a reason
-    await expect(submitted).not.toContainText("Discharged in 2024");
-    await submitted.getByRole("button", { name: "Reveal" }).click();
-    await submitted.getByLabel("Reason for viewing").fill("Checking the bankruptcy declaration");
-    await submitted.getByRole("button", { name: "Reveal" }).click();
+    // Declarations and next of kin are shown directly, with no reveal step
     await expect(submitted).toContainText("Discharged in 2024");
+    await expect(submitted.getByRole("button", { name: "Reveal" })).toHaveCount(0);
     await recruiterContext.close();
   } finally {
     retireIntake(intake.id);
