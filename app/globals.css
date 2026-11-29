@@ -256,8 +256,9 @@ dialog.feedback-dialog::backdrop {
 .auth-reveal:focus-visible {
   outline-offset: -2px;
 }
-/* Edge draws its own reveal button inside password fields; the cards have their own, so hide the browser's */
-.auth-glass input::-ms-reveal {
+/* Edge draws its own reveal button inside password fields; ours (PasswordField) replaces it, so hide the browser's */
+.auth-glass input::-ms-reveal,
+input[data-reveal]::-ms-reveal {
   display: none;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

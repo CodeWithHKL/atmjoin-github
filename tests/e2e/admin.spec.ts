@@ -240,3 +240,15 @@ test("the audit log searches actor, action and entity from one box", async ({ pa
   await expect(search).toHaveValue("publish");
   await expect(page.getByRole("cell", { name: /publish/ }).first()).toBeVisible();
 });
+
+test("the temporary password for a new recruiter can be shown and hidden", async ({ page }) => {
+  await logInAs(page, ADMIN);
+  await page.goto("/admin/recruiters");
+  const field = page.getByLabel("Temporary password");
+  await field.fill("Temporary-Pass-1");
+  await expect(field).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(field).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(field).toHaveAttribute("type", "password");
+});

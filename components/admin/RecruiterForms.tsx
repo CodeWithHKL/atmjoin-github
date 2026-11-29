@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createRecruiter, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
+import { PasswordField } from "@/components/auth/PasswordField";
 import { TextField, fieldClass } from "@/components/auth/TextField";
 import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
 import { questionOptions } from "@/components/feedback/ask";
@@ -55,9 +56,8 @@ export function CreateRecruiterForm() {
         onChange={(event) => setEmail(event.target.value)}
         required
       />
-      <TextField
+      <PasswordField
         id="recruiter-password"
-        type="password"
         label={text.password}
         hint={text.passwordHint(PASSWORD_MIN_LENGTH)}
         autoComplete="new-password"
