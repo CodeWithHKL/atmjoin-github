@@ -13,7 +13,7 @@ Backend and the UI for all three roles are built and committed. The public pages
 - `/privacy` built (see decisions 2026-11-29): `app/(public)/privacy/page.tsx`, `components/legal/LegalPage.tsx` and `LegalSection.tsx`, content in `components/legal/privacyData.ts`, e2e in `tests/e2e/legal.spec.ts`.
 - `/accessibility` built on the same `LegalPage` component (see decisions 2026-11-29).
 - `/sitemap` built (see decisions 2026-11-29); the navbar menu data now lives in `components/site/menu.ts`. The e2e test opens every sitemap link.
-- Found, not fixed: the "Read their stories" button on the People Stories cards (`components/life/StoryCard.tsx`) links to `/life-in-atm/stories/<slug>`, which does not exist (404). Needs a story detail page or a different target.
+- `/life-in-atm/stories/[slug]`: a page for each of the 12 people stories, so the "Read their stories" buttons no longer 404 (see decisions 2026-11-29). Placeholder content, marked "Sample story" on each page.
 - "Skip to main content" link on every page (see decisions 2026-11-29); removed from the accessibility statement's known issues.
 
 ## Login and signup layout (2026-11-29, committed)
