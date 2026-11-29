@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_PASSWORD, logInAs, signUpWithProfile } from "./helpers";
+import { DEMO_PASSWORD, logInAs, signUpWithProfile, confirmDialog } from "./helpers";
 import { createOpenIntake, retireIntake } from "./open-intake";
 
 test.skip(!DEMO_PASSWORD, "Set DEMO_PASSWORD to the seed password to run the recruiter tests");
@@ -11,6 +11,7 @@ test("a recruiter sees an intake's analytics once someone has applied", async ({
     await signUpWithProfile(page);
     await page.goto(`/careers/intakes/${intake.code}`);
     await page.getByRole("button", { name: "Apply now" }).click();
+    await confirmDialog(page, "Apply", intake.code);
     await expect(page.getByText("Your application was submitted.")).toBeVisible();
 
     const recruiter = await recruiterContext.newPage();

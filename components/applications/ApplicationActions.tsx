@@ -6,6 +6,7 @@ import { withdrawApplication } from "@/app/actions/application";
 import { respondToOffer } from "@/app/actions/selection";
 import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
 import { questionOptions } from "@/components/feedback/ask";
+import { withdrawConfirmOptions, type IntakeConfirmFacts } from "@/components/feedback/intake-confirm";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { messages } from "@/lib/messages/en";
 
@@ -71,19 +72,26 @@ export function OfferActions({ applicationId }: { applicationId: string }) {
   );
 }
 
-export function WithdrawButton({ applicationId }: { applicationId: string }) {
+export function WithdrawButton({
+  applicationId,
+  applicationCode,
+  intake,
+}: {
+  applicationId: string;
+  applicationCode: string;
+  intake: IntakeConfirmFacts;
+}) {
   const router = useRouter();
   const { confirm, notify } = useFeedback();
   const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
 
   const withdraw = async () => {
-    const confirmed = await confirm(
-      questionOptions(text.confirmWithdraw, { confirmLabel: text.withdraw, tone: "danger" }),
-    );
+    const confirmed = await confirm(withdrawConfirmOptions({ ...intake, applicationCode }));
     if (!confirmed) return;
     startTransition(async () => {
-      const result = await withdrawApplication(applicationId);
+      // The dialog only confirms once the typed code matches; the server checks the same code
+      const result = await withdrawApplication(applicationId, intake.code);
       if (result.ok) {
         setMessage(null);
         notify({ tone: "success", title: text.withdrawnDone });

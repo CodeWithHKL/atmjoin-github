@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { applyToIntake, type ApplyResult } from "@/app/actions/application";
 import { Alert } from "@/components/feedback/Alert";
-import { questionOptions } from "@/components/feedback/ask";
+import { applyConfirmOptions, type IntakeConfirmFacts } from "@/components/feedback/intake-confirm";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { AnswerFields } from "@/components/requirements/AnswerFields";
 import type { RequirementItem } from "@/generated/prisma/enums";
@@ -35,7 +35,15 @@ function describeFailure(result: Exclude<ApplyResult, { ok: true }>): string[] {
 }
 
 // Pre-filled from the profile. The server rechecks everything, including the documents above this form.
-export function ApplyForm({ intakeId, items }: { intakeId: string; items: readonly ApplyFormItem[] }) {
+export function ApplyForm({
+  intakeId,
+  intake,
+  items,
+}: {
+  intakeId: string;
+  intake: IntakeConfirmFacts;
+  items: readonly ApplyFormItem[];
+}) {
   const router = useRouter();
   const { confirm, notify } = useFeedback();
   const alertRef = useRef<HTMLDivElement>(null);
@@ -79,10 +87,11 @@ export function ApplyForm({ intakeId, items }: { intakeId: string; items: readon
     }
     setProblem(null);
 
-    const confirmed = await confirm(questionOptions(text.confirmSubmit, { confirmLabel: text.submit }));
+    const confirmed = await confirm(applyConfirmOptions(intake, text.confirmSubmit, text.submit));
     if (!confirmed) return;
     startTransition(async () => {
-      const result = await applyToIntake(intakeId, answers);
+      // The dialog only confirms once the typed code matches; the server checks the same code
+      const result = await applyToIntake(intakeId, answers, intake.code);
       if (result.ok) {
         notify({ tone: "success", title: text.submitted });
         router.push("/applications");

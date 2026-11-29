@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyToIntake } from "@/app/actions/application";
 import { completeIntake, createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { enterStageResult, finalizeStage, flagStageResult } from "@/app/actions/stage";
 import { malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { getMyProgress, getStageResultDetail, listStageWorklist } from "@/lib/queries/stages";
-import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -34,7 +33,7 @@ async function cohortAtAptitude(genders: ("MALE" | "FEMALE")[]) {
   for (const [index, gender] of genders.entries()) {
     const user = await createApplicant(`p${index}`, { gender });
     signInAs(user.id);
-    const applied = await applyToIntake(created.intakeId);
+    const applied = await applyConfirmed(created.intakeId);
     if (!applied.ok) throw new Error(`apply failed: ${applied.error}`);
     people.push({ userId: user.id, applicationId: applied.applicationId });
   }

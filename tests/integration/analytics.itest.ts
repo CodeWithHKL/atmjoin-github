@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyToIntake } from "@/app/actions/application";
 import { createIntake, publishIntake } from "@/app/actions/intake";
 import { prisma } from "@/lib/db";
 import { getBranchAnalytics, getIntakeAnalytics } from "@/lib/queries/analytics";
-import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -20,7 +19,7 @@ async function publishedIntake(recruiterId: string, title: string) {
 async function applyAs(tag: string, intakeId: string) {
   const applicant = await createApplicant(tag);
   signInAs(applicant.id);
-  const result = await applyToIntake(intakeId);
+  const result = await applyConfirmed(intakeId);
   if (!result.ok) throw new Error(`apply failed: ${result.error}`);
   return result.applicationId;
 }

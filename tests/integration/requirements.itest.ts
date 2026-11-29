@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { deleteDocument, uploadDocument } from "@/app/actions/document";
 import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { saveProfileAnswers } from "@/app/actions/profile";
@@ -14,7 +13,7 @@ import {
   getMyProfileAnswers,
 } from "@/lib/queries/requirements";
 import { fileExists } from "@/lib/storage";
-import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs, withdrawConfirmed } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -102,7 +101,7 @@ describe("setting an intake's requirements", () => {
   it("freezes the list once anyone has applied, but an unchanged list is still accepted", async () => {
     const { recruiter, intakeId } = await intakeWithRequirements();
     await uploadSpm();
-    expect(await applyToIntake(intakeId, { NEXT_OF_KIN: nextOfKin })).toMatchObject({ ok: true });
+    expect(await applyConfirmed(intakeId, { NEXT_OF_KIN: nextOfKin })).toMatchObject({ ok: true });
 
     signInAs(recruiter.id);
     expect(await updateIntake(intakeId, intakeInput(), { requirements: [] })).toEqual({ ok: false, error: "requirements_locked" });
@@ -128,24 +127,24 @@ describe("setting an intake's requirements", () => {
 describe("applying with requirements", () => {
   it("lists what is missing, by item name only", async () => {
     const { intakeId } = await intakeWithRequirements();
-    expect(await applyToIntake(intakeId)).toEqual({
+    expect(await applyConfirmed(intakeId)).toEqual({
       ok: false,
       error: "requirements_missing",
       items: ["DOC_SPM_CERTIFICATE", "NEXT_OF_KIN"],
     });
-    expect(await applyToIntake(intakeId, { MARITAL_STATUS: { status: "ENGAGED" } })).toEqual({
+    expect(await applyConfirmed(intakeId, { MARITAL_STATUS: { status: "ENGAGED" } })).toEqual({
       ok: false,
       error: "answers_invalid",
       items: ["MARITAL_STATUS"],
     });
-    expect(await applyToIntake(intakeId, { DECLARATIONS: {} })).toEqual({ ok: false, error: "invalid" });
+    expect(await applyConfirmed(intakeId, { DECLARATIONS: {} })).toEqual({ ok: false, error: "invalid" });
     expect(await prisma.application.count()).toBe(0);
   });
 
   it("stores a snapshot, links the document and writes the answers back to the profile", async () => {
     const { applicant, intakeId } = await intakeWithRequirements();
     const documentId = await uploadSpm();
-    const applied = await applyToIntake(intakeId, { NEXT_OF_KIN: nextOfKin, MARITAL_STATUS: marital });
+    const applied = await applyConfirmed(intakeId, { NEXT_OF_KIN: nextOfKin, MARITAL_STATUS: marital });
     expect(applied).toMatchObject({ ok: true });
     if (!applied.ok) return;
 
@@ -177,7 +176,7 @@ describe("applying with requirements", () => {
     expect(form?.find((entry) => entry.item === "NEXT_OF_KIN")).toMatchObject({ kind: "info", prefill: nextOfKin });
     expect(form?.find((entry) => entry.item === "DOC_SPM_CERTIFICATE")).toMatchObject({ kind: "document", uploaded: { fileName: "spm.pdf" } });
 
-    const applied = await applyToIntake(intakeId);
+    const applied = await applyConfirmed(intakeId);
     expect(applied).toMatchObject({ ok: true });
     // Nothing differed from the profile, so there is no write-back entry.
     expect(await prisma.auditLog.count({ where: { action: "profile.answers" } })).toBe(1);
@@ -186,16 +185,16 @@ describe("applying with requirements", () => {
   it("never changes a submitted answer; withdrawing and applying again makes a new snapshot", async () => {
     const { intakeId } = await intakeWithRequirements();
     await uploadSpm();
-    const first = await applyToIntake(intakeId, { NEXT_OF_KIN: nextOfKin });
+    const first = await applyConfirmed(intakeId, { NEXT_OF_KIN: nextOfKin });
     if (!first.ok) throw new Error("apply failed");
 
     const answer = await prisma.applicationAnswer.findFirstOrThrow({ where: { applicationId: first.applicationId } });
     await expect(prisma.applicationAnswer.update({ where: { id: answer.id }, data: { value: marital } })).rejects.toThrow();
     await expect(prisma.applicationAnswer.delete({ where: { id: answer.id } })).rejects.toThrow();
 
-    expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
+    expect(await withdrawConfirmed(first.applicationId)).toEqual({ ok: true });
     const changed = { ...nextOfKin, name: "Ahmad Faiz", relationship: "SIBLING" };
-    const second = await applyToIntake(intakeId, { NEXT_OF_KIN: changed });
+    const second = await applyConfirmed(intakeId, { NEXT_OF_KIN: changed });
     if (!second.ok) throw new Error("reapply failed");
 
     const value = async (applicationId: string) =>
@@ -212,8 +211,8 @@ describe("applying with requirements", () => {
     await publishIntake(created.intakeId);
     const applicant = await createApplicant("plain");
     signInAs(applicant.id);
-    expect(await applyToIntake(created.intakeId, { NEXT_OF_KIN: nextOfKin })).toEqual({ ok: false, error: "invalid" });
-    expect(await applyToIntake(created.intakeId)).toMatchObject({ ok: true });
+    expect(await applyConfirmed(created.intakeId, { NEXT_OF_KIN: nextOfKin })).toEqual({ ok: false, error: "invalid" });
+    expect(await applyConfirmed(created.intakeId)).toMatchObject({ ok: true });
   });
 });
 
@@ -221,7 +220,7 @@ describe("documents a submitted application refers to", () => {
   it("are superseded, not deleted, when replaced or removed: the application keeps its file", async () => {
     const { recruiter, intakeId } = await intakeWithRequirements();
     const original = await uploadSpm("original.pdf");
-    const applied = await applyToIntake(intakeId, { NEXT_OF_KIN: nextOfKin });
+    const applied = await applyConfirmed(intakeId, { NEXT_OF_KIN: nextOfKin });
     if (!applied.ok) throw new Error("apply failed");
 
     const replacement = await uploadSpm("newer.pdf");
@@ -247,7 +246,7 @@ describe("documents a submitted application refers to", () => {
   it("supersedes a linked document on removal", async () => {
     const { intakeId } = await intakeWithRequirements();
     const documentId = await uploadSpm();
-    expect(await applyToIntake(intakeId, { NEXT_OF_KIN: nextOfKin })).toMatchObject({ ok: true });
+    expect(await applyConfirmed(intakeId, { NEXT_OF_KIN: nextOfKin })).toMatchObject({ ok: true });
     expect(await deleteDocument(documentId)).toMatchObject({ ok: true });
     expect((await prisma.document.findUniqueOrThrow({ where: { id: documentId } })).supersededAt).not.toBeNull();
     await expect(prisma.document.delete({ where: { id: documentId } })).rejects.toThrow();
@@ -258,7 +257,7 @@ describe("the recruiter's view of a submission", () => {
   it("masks sensitive answers until an audited reveal, and stays inside the branch", async () => {
     const { recruiter, intakeId } = await intakeWithRequirements();
     await uploadSpm();
-    const applied = await applyToIntake(intakeId, { NEXT_OF_KIN: nextOfKin, MARITAL_STATUS: marital });
+    const applied = await applyConfirmed(intakeId, { NEXT_OF_KIN: nextOfKin, MARITAL_STATUS: marital });
     if (!applied.ok) throw new Error("apply failed");
 
     signInAs(recruiter.id);

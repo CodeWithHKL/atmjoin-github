@@ -24,6 +24,8 @@ export const messages = {
     cancel: "Cancel",
     confirm: "Confirm",
     areYouSure: "Please check before you continue.",
+    typeToConfirm: (code: string) => `Type ${code} to confirm`,
+    typeToConfirmHint: "Upper or lower case is fine.",
   },
   logout: {
     title: "Log out?",
@@ -99,7 +101,6 @@ export const messages = {
     confirmDecline: "Decline this offer? This cannot be undone.",
     confirmAccept: "Accept this offer? Your other applications will be withdrawn.",
     withdraw: "Withdraw application",
-    confirmWithdraw: "Withdraw this application? This cannot be undone.",
     working: "Please wait...",
     acceptedOthers: (n: number) =>
       n === 0
@@ -112,6 +113,7 @@ export const messages = {
       forbidden: "Log in as an applicant to do this.",
       not_found: "This application could not be found.",
       not_allowed: "You can no longer withdraw this application.",
+      not_confirmed: "The intake code you typed does not match. Please try again.",
       not_selected: "This application has no offer to answer.",
       already_responded: "You have already answered this offer.",
       deadline_passed: "The offer deadline has passed.",
@@ -318,6 +320,7 @@ export const messages = {
       cap_reached:
         "You have reached the limit of active applications. Withdraw one, or wait for a result, before you apply again.",
       not_eligible: "You do not meet the requirements for this intake:",
+      not_confirmed: "The intake code you typed does not match. Please try again.",
       requirements_missing: "This intake needs these before you apply:",
       answers_invalid: "Check these answers:",
     },
@@ -413,6 +416,19 @@ export const messages = {
         activities: "Add at least one activity. Each needs a name and a level, and each activity once.",
       },
     } as Record<string, Record<string, string>>,
+  },
+  // Typed confirmation for applying and withdrawing (components/feedback/intake-confirm.ts)
+  intakeConfirm: {
+    applyQuestion: "Apply to this intake? Check that it is the one you mean.",
+    applyLabel: "Apply",
+    withdrawQuestion:
+      "Withdraw this application? Once the intake closes you cannot apply to it again. If you apply again while it is open, you join the back of the queue.",
+    intake: "Intake",
+    branch: "Branch",
+    track: "Track",
+    location: "Location",
+    closes: "Closes",
+    application: "Application",
   },
   applyForm: {
     title: (intake: string) => `Apply: ${intake}`,

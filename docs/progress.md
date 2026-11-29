@@ -5,6 +5,9 @@ Last updated: 2026-11-29
 ## Current phase
 Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Every public page now exists: Find Your Fit was the last one (2026-11-29).
 
+## Typed confirmation (2026-11-29)
+Applying and withdrawing ask for the intake code to be typed, in the dialog and again on the server (see decisions). `ConfirmDialog` gained `details` and `typeToConfirm`; builders in `components/feedback/intake-confirm.ts`; rule in `lib/confirmation.ts`. Integration tests call `applyConfirmed` / `withdrawConfirmed` from `tests/integration/helpers.ts`; e2e tests pass the code to `confirmDialog(page, label, code)`. Checks: typecheck, lint, 204 unit, 137 integration, 66 Playwright pass.
+
 ## Per-intake requirements, Phase B (2026-11-29, done)
 - Step 1 done: the requirements section on the intake form (`components/recruiter/IntakeRequirementFields.tsx`), saved together with the intake. Browser test `tests/e2e/intake-requirements.spec.ts`. Next and eslint-config-next upgraded to 16.4.6.
 - Step 2 done: the documents page has an "Asked for by some intakes" group for the six catalogue kinds. The verified-evidence lock now covers only core and "other" documents. The file cap is 15.

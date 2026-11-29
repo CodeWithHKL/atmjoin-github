@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { GET } from "@/app/api/documents/[id]/route";
-import { applyToIntake } from "@/app/actions/application";
 import { deleteDocument, uploadDocument } from "@/app/actions/document";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { enterStageResult, finalizeStage } from "@/app/actions/stage";
@@ -10,7 +9,7 @@ import { MAX_DOCUMENTS_PER_APPLICANT, MAX_DOCUMENT_BYTES } from "@/lib/documents
 import { listApplicationDocuments, listMyDocuments } from "@/lib/queries/documents";
 import { listStageWorklist } from "@/lib/queries/stages";
 import { fileExists } from "@/lib/storage";
-import { createApplicant, createRecruiter, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -46,7 +45,7 @@ async function applicantWhoApplied() {
   await publishIntake(created.intakeId);
   const applicant = await createApplicant("doc-applicant");
   signInAs(applicant.id);
-  const applied = await applyToIntake(created.intakeId);
+  const applied = await applyConfirmed(created.intakeId);
   if (!applied.ok) throw new Error("apply failed");
   return { recruiter, applicant, intakeId: created.intakeId, applicationId: applied.applicationId };
 }

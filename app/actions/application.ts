@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { canApplyUnderCap, canWithdraw, type ApplicationFacts } from "@/lib/application-rules";
 import { writeAudit } from "@/lib/audit";
+import { matchesConfirmCode } from "@/lib/confirmation";
 import { AuthorizationError, requireApplicant } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaNow, malaysiaToday, toMalaysiaDateTime } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
@@ -22,7 +23,10 @@ const answersSchema = z
 
 export type ApplyResult =
   | { ok: true; applicationId: string; code: string }
-  | { ok: false; error: "invalid" | "forbidden" | "profile_required" | "not_found" | "not_open" | "already_applied" | "cap_reached" }
+  | {
+      ok: false;
+      error: "invalid" | "forbidden" | "profile_required" | "not_found" | "not_open" | "already_applied" | "cap_reached" | "not_confirmed";
+    }
   | { ok: false; error: "not_eligible"; failures: EligibilityFailure[] }
   /** Items are catalogue keys only, never the values that failed. */
   | { ok: false; error: "answers_invalid" | "requirements_missing"; items: RequirementItem[] };
@@ -32,8 +36,9 @@ export type ApplyResult =
  * An item left out is taken from the applicant's saved profile answers; null leaves an optional
  * item blank. Catalogue documents are the applicant's current upload of each kind. Submitted
  * answers that differ from the profile are written back to it, so the next form is pre-filled.
+ * `confirmCode` is the intake code the applicant typed to confirm; it must match this intake.
  */
-export async function applyToIntake(intakeId: unknown, answers: unknown = {}): Promise<ApplyResult> {
+export async function applyToIntake(intakeId: unknown, answers: unknown, confirmCode: unknown): Promise<ApplyResult> {
   try {
     const applicant = await requireApplicant();
     const parsedId = idSchema.safeParse(intakeId);
@@ -57,6 +62,7 @@ export async function applyToIntake(intakeId: unknown, answers: unknown = {}): P
           include: { requirements: { select: { item: true, required: true } } },
         });
         if (!intake || intake.status === "DRAFT") return { ok: false, error: "not_found" };
+        if (!matchesConfirmCode(confirmCode, intake.code)) return { ok: false, error: "not_confirmed" };
 
         const opensAt = toMalaysiaDateTime(intake.opensAt);
         const closesAt = toMalaysiaDateTime(intake.closesAt);
@@ -184,9 +190,12 @@ async function writeBackAnswers(
   });
 }
 
-export type WithdrawResult = { ok: true } | { ok: false; error: "invalid" | "forbidden" | "not_found" | "not_allowed" };
+export type WithdrawResult =
+  | { ok: true }
+  | { ok: false; error: "invalid" | "forbidden" | "not_found" | "not_allowed" | "not_confirmed" };
 
-export async function withdrawApplication(applicationId: unknown): Promise<WithdrawResult> {
+/** `confirmCode` is the intake code the applicant typed to confirm; it must match the application's intake. */
+export async function withdrawApplication(applicationId: unknown, confirmCode: unknown): Promise<WithdrawResult> {
   try {
     const applicant = await requireApplicant();
     const parsedId = idSchema.safeParse(applicationId);
@@ -195,9 +204,10 @@ export async function withdrawApplication(applicationId: unknown): Promise<Withd
 
     const application = await prisma.application.findFirst({
       where: { id: parsedId.data, applicantId: applicant.profileId },
-      select: { id: true, status: true, currentStage: true },
+      select: { id: true, status: true, currentStage: true, intake: { select: { code: true } } },
     });
     if (!application) return { ok: false, error: "not_found" };
+    if (!matchesConfirmCode(confirmCode, application.intake.code)) return { ok: false, error: "not_confirmed" };
     if (!canWithdraw(application)) return { ok: false, error: "not_allowed" };
 
     const withdrawn = await prisma.$transaction(async (tx) => {

@@ -77,7 +77,18 @@ export async function ApplyFormContent({ params }: { params: Promise<{ code: str
             </ul>
           </section>
         )}
-        <ApplyForm intakeId={detail.id} items={information} />
+        <ApplyForm
+          intakeId={detail.id}
+          intake={{
+            code: detail.code,
+            title: detail.title,
+            branch: detail.branch,
+            track: detail.track,
+            location: detail.location,
+            closesAt: detail.closesAt,
+          }}
+          items={information}
+        />
       </div>
     );
   }

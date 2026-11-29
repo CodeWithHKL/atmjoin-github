@@ -1,7 +1,9 @@
 "use client";
 
 import { CircleHelp, Trash2, TriangleAlert, type LucideIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fieldClass } from "@/components/auth/TextField";
+import { matchesConfirmCode } from "@/lib/confirmation";
 import { messages } from "@/lib/messages/en";
 
 export interface ConfirmOptions {
@@ -12,6 +14,13 @@ export interface ConfirmOptions {
   /** "danger" is for actions that cannot be undone; it shows a red confirm button. */
   tone?: "danger" | "default";
   icon?: "trash" | "warning" | "help";
+  /** Facts about what is being acted on, shown as a short list (for example the intake's title and dates). */
+  details?: { label: string; value: string }[];
+  /**
+   * The person must type this text before the confirm button works, so they read which item they are
+   * acting on. Case and surrounding spaces are ignored. The server checks the same text again.
+   */
+  typeToConfirm?: string;
 }
 
 const ICONS: Record<NonNullable<ConfirmOptions["icon"]>, LucideIcon> = {
@@ -33,6 +42,9 @@ export function ConfirmDialog({
   const text = messages.feedback;
   const danger = (options?.tone ?? "default") === "danger";
   const Icon = ICONS[options?.icon ?? (danger ? "warning" : "help")];
+  const [typed, setTyped] = useState("");
+  const expected = options?.typeToConfirm;
+  const unlocked = expected === undefined || matchesConfirmCode(typed, expected);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -40,6 +52,13 @@ export function ConfirmDialog({
     if (options && !dialog.open) dialog.showModal();
     if (!options && dialog.open) dialog.close();
   }, [options]);
+
+  // Every question starts with an empty box, so a code typed for one item never confirms another
+  const [shownFor, setShownFor] = useState(options);
+  if (shownFor !== options) {
+    setShownFor(options);
+    setTyped("");
+  }
 
   return (
     <dialog
@@ -71,10 +90,48 @@ export function ConfirmDialog({
           <p id="feedback-dialog-description" className="mt-2 text-center text-sm text-(--muted)">
             {options.description}
           </p>
+          {options.details && options.details.length > 0 && (
+            <dl className="mt-4 w-full rounded-md border border-(--line) px-4 py-2 text-sm">
+              {options.details.map((detail) => (
+                <div key={detail.label} className="flex justify-between gap-4 py-1">
+                  <dt className="text-(--muted)">{detail.label}</dt>
+                  <dd className="text-right font-semibold">{detail.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {expected !== undefined && (
+            <form
+              className="mt-4 w-full"
+              onSubmit={(event) => {
+                // Enter in the box confirms only once the text matches
+                event.preventDefault();
+                if (unlocked) onResolve(true);
+              }}
+            >
+              <label htmlFor="feedback-dialog-typed" className="block text-sm font-semibold">
+                {text.typeToConfirm(expected)}
+              </label>
+              <input
+                id="feedback-dialog-typed"
+                autoFocus
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                value={typed}
+                onChange={(event) => setTyped(event.target.value)}
+                aria-describedby="feedback-dialog-typed-hint"
+                className={fieldClass}
+              />
+              <p id="feedback-dialog-typed-hint" className="mt-1 text-xs text-(--muted)">
+                {text.typeToConfirmHint}
+              </p>
+            </form>
+          )}
           <div className="mt-5 flex w-full flex-col-reverse items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <button
               type="button"
-              autoFocus
+              autoFocus={expected === undefined}
               onClick={() => onResolve(false)}
               className="h-10 w-full rounded-md border border-(--line) text-sm font-medium transition hover:bg-(--sub) active:scale-95 sm:w-36"
             >
@@ -82,8 +139,9 @@ export function ConfirmDialog({
             </button>
             <button
               type="button"
+              disabled={!unlocked}
               onClick={() => onResolve(true)}
-              className={`h-10 w-full rounded-md text-sm font-medium transition hover:opacity-90 active:scale-95 sm:w-36 ${
+              className={`h-10 w-full rounded-md text-sm font-medium transition hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:w-36 ${
                 danger ? "bg-(--alert-error) text-(--on-dark)" : "bg-(--accent) text-(--on-accent)"
               }`}
             >

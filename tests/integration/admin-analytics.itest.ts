@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyToIntake } from "@/app/actions/application";
 import { createIntake, publishIntake } from "@/app/actions/intake";
 import type { Branch } from "@/generated/prisma/enums";
 import { fromMalaysiaDateTime } from "@/lib/clock";
@@ -8,7 +7,7 @@ import { getCrossBranchMetrics } from "@/lib/queries/admin";
 import { getAdminAnalytics } from "@/lib/queries/admin-analytics";
 import { yearRange } from "@/lib/year-selection";
 import type { IntakeInput } from "@/lib/validation/intake";
-import { createApplicant, createRecruiter, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -23,7 +22,7 @@ async function branchWithApplicants(branch: Branch, applicants: number, quota: n
   for (let index = 1; index <= applicants; index += 1) {
     const applicant = await createApplicant(`${branch.toLowerCase()}${index}`);
     signInAs(applicant.id);
-    const result = await applyToIntake(created.intakeId);
+    const result = await applyConfirmed(created.intakeId);
     if (!result.ok) throw new Error(`apply failed: ${result.error}`);
   }
   return created.intakeId;
@@ -94,7 +93,7 @@ describe("super admin analytics by year", () => {
     for (let index = 1; index <= applicants; index += 1) {
       const applicant = await createApplicant(`${title}-${index}`.replaceAll(" ", ""));
       signInAs(applicant.id);
-      const result = await applyToIntake(created.intakeId);
+      const result = await applyConfirmed(created.intakeId);
       if (!result.ok) throw new Error(`apply failed: ${result.error}`);
     }
     await prisma.intake.update({
@@ -166,7 +165,7 @@ describe("super admin analytics by track", () => {
       for (let index = 1; index <= applicants; index += 1) {
         const applicant = await createApplicant(`${title}-${index}`.replaceAll(" ", ""));
         signInAs(applicant.id);
-        const result = await applyToIntake(created.intakeId);
+        const result = await applyConfirmed(created.intakeId);
         if (!result.ok) throw new Error(`apply failed: ${result.error}`);
       }
       signInAs(recruiter.id);

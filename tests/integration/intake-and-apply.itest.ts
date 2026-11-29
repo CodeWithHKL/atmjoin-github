@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { getApplyPanelState, getPublicIntakeDetail, listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { getBranchIntake } from "@/lib/queries/recruiter-intake";
 import { listPublicIntakes } from "@/lib/queries/intakes";
-import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs, withdrawConfirmed } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -90,7 +90,7 @@ describe("intake lifecycle", () => {
     const created = await publishedIntake(recruiter.id, "Frozen drive");
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    expect(await applyToIntake(created.intakeId)).toMatchObject({ ok: true });
+    expect(await applyConfirmed(created.intakeId)).toMatchObject({ ok: true });
 
     signInAs(recruiter.id);
     expect(await updateIntake(created.intakeId, intakeInput({ title: "Frozen drive", ageMax: 35 }))).toEqual({
@@ -177,7 +177,7 @@ describe("intake detail", () => {
 
     signInAs(applicant.id);
     expect(await listAppliedIntakeIds(ids)).toEqual(new Set());
-    const applied = await applyToIntake(a.intakeId);
+    const applied = await applyConfirmed(a.intakeId);
     if (!applied.ok) throw new Error("apply failed");
     expect(await listAppliedIntakeIds(ids)).toEqual(new Set([a.intakeId]));
     expect(await listAppliedIntakeIds([])).toEqual(new Set());
@@ -192,7 +192,7 @@ describe("intake detail", () => {
 
     // A withdrawn application is no longer marked
     signInAs(applicant.id);
-    await withdrawApplication(applied.applicationId);
+    await withdrawConfirmed(applied.applicationId);
     expect(await listAppliedIntakeIds(ids)).toEqual(new Set());
   });
 
@@ -207,10 +207,10 @@ describe("intake detail", () => {
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "staff" });
     signInAs(applicant.id);
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: false });
-    await applyToIntake(intake.intakeId);
+    await applyConfirmed(intake.intakeId);
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: true, withdrew: false });
     const mine = await prisma.application.findFirstOrThrow({ where: { intakeId: intake.intakeId } });
-    await withdrawApplication(mine.id);
+    await withdrawConfirmed(mine.id);
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: true });
   });
 });
@@ -243,7 +243,7 @@ describe("applying", () => {
     const intake = await publishedIntake(recruiter.id, "Apply drive");
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    const result = await applyToIntake(intake.intakeId);
+    const result = await applyConfirmed(intake.intakeId);
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
     expect(result.code).toMatch(/^APP-ARMY-\d{4}-0001$/);
@@ -260,7 +260,7 @@ describe("applying", () => {
     const intake = await publishedIntake(recruiter.id, "Dup drive");
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    const results = await Promise.all([applyToIntake(intake.intakeId), applyToIntake(intake.intakeId)]);
+    const results = await Promise.all([applyConfirmed(intake.intakeId), applyConfirmed(intake.intakeId)]);
     expect(results.filter((result) => result.ok)).toHaveLength(1);
     expect(results.find((result) => !result.ok)).toMatchObject({ error: "already_applied" });
   });
@@ -272,7 +272,7 @@ describe("applying", () => {
     const c = await publishedIntake(recruiter.id, "Drive C", { track: "ENLISTMENT", minEducation: "SPM", minCgpa: null });
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    const results = await Promise.all([a, b, c].map((intake) => applyToIntake(intake.intakeId)));
+    const results = await Promise.all([a, b, c].map((intake) => applyConfirmed(intake.intakeId)));
     expect(results.filter((result) => result.ok)).toHaveLength(2);
     expect(results.find((result) => !result.ok)).toMatchObject({ error: "cap_reached" });
   });
@@ -283,13 +283,13 @@ describe("applying", () => {
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
 
-    const first = await applyToIntake(intake.intakeId);
+    const first = await applyConfirmed(intake.intakeId);
     if (!first.ok) throw new Error("first apply failed");
     // A live application still blocks a second one
-    expect(await applyToIntake(intake.intakeId)).toMatchObject({ error: "already_applied" });
+    expect(await applyConfirmed(intake.intakeId)).toMatchObject({ error: "already_applied" });
 
-    expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
-    const second = await applyToIntake(intake.intakeId);
+    expect(await withdrawConfirmed(first.applicationId)).toEqual({ ok: true });
+    const second = await applyConfirmed(intake.intakeId);
     expect(second).toMatchObject({ ok: true });
     if (!second.ok) return;
     expect(second.applicationId).not.toBe(first.applicationId);
@@ -301,8 +301,8 @@ describe("applying", () => {
     expect(all[1].orderNo).toBeGreaterThan(all[0].orderNo);
 
     // Withdrawing a second time and applying a third time works the same way
-    expect(await withdrawApplication(second.applicationId)).toEqual({ ok: true });
-    expect(await applyToIntake(intake.intakeId)).toMatchObject({ ok: true });
+    expect(await withdrawConfirmed(second.applicationId)).toEqual({ ok: true });
+    expect(await applyConfirmed(intake.intakeId)).toMatchObject({ ok: true });
   });
 
   it("does not let a withdrawn applicant re-apply once the intake has closed", async () => {
@@ -310,13 +310,13 @@ describe("applying", () => {
     const intake = await publishedIntake(recruiter.id, "Closing drive");
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    const first = await applyToIntake(intake.intakeId);
+    const first = await applyConfirmed(intake.intakeId);
     if (!first.ok) throw new Error("first apply failed");
-    expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
+    expect(await withdrawConfirmed(first.applicationId)).toEqual({ ok: true });
 
     // The close time passes (set directly: an applied-to intake's dates are edited through the recruiter screens)
     await prisma.intake.update({ where: { id: intake.intakeId }, data: { closesAt: new Date("2000-01-01T00:00:00Z") } });
-    expect(await applyToIntake(intake.intakeId)).toMatchObject({ ok: false, error: "not_open" });
+    expect(await applyConfirmed(intake.intakeId)).toMatchObject({ ok: false, error: "not_open" });
   });
 
   it("keeps the database to one live application per applicant and intake", async () => {
@@ -324,7 +324,7 @@ describe("applying", () => {
     const intake = await publishedIntake(recruiter.id, "Index drive");
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    const first = await applyToIntake(intake.intakeId);
+    const first = await applyConfirmed(intake.intakeId);
     if (!first.ok) throw new Error("first apply failed");
 
     const duplicate = prisma.application.create({
@@ -347,12 +347,12 @@ describe("applying", () => {
     const c = await publishedIntake(recruiter.id, "Drive C", { track: "ENLISTMENT", minEducation: "SPM", minCgpa: null });
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    const first = await applyToIntake(a.intakeId);
-    await applyToIntake(b.intakeId);
-    expect(await applyToIntake(c.intakeId)).toMatchObject({ error: "cap_reached" });
+    const first = await applyConfirmed(a.intakeId);
+    await applyConfirmed(b.intakeId);
+    expect(await applyConfirmed(c.intakeId)).toMatchObject({ error: "cap_reached" });
     if (!first.ok) throw new Error("setup failed");
-    expect(await withdrawApplication(first.applicationId)).toEqual({ ok: true });
-    expect(await applyToIntake(c.intakeId)).toMatchObject({ ok: true });
+    expect(await withdrawConfirmed(first.applicationId)).toEqual({ ok: true });
+    expect(await applyConfirmed(c.intakeId)).toMatchObject({ ok: true });
   });
 
   it("rechecks eligibility on the server", async () => {
@@ -360,10 +360,10 @@ describe("applying", () => {
     const intake = await publishedIntake(recruiter.id, "Strict drive");
     const lowCgpa = await createApplicant("low", { cgpa: "2.00" });
     signInAs(lowCgpa.id);
-    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "not_eligible", failures: ["CGPA"] });
+    expect(await applyConfirmed(intake.intakeId)).toEqual({ ok: false, error: "not_eligible", failures: ["CGPA"] });
     const tooOld = await createApplicant("old", { dateOfBirth: "1970-01-01" });
     signInAs(tooOld.id);
-    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "not_eligible", failures: ["TOO_OLD"] });
+    expect(await applyConfirmed(intake.intakeId)).toEqual({ ok: false, error: "not_eligible", failures: ["TOO_OLD"] });
   });
 
   it("refuses closed, upcoming and draft intakes", async () => {
@@ -381,21 +381,21 @@ describe("applying", () => {
     if (!draft.ok) throw new Error("setup failed");
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    expect(await applyToIntake(closed.intakeId)).toEqual({ ok: false, error: "not_open" });
-    expect(await applyToIntake(upcoming.intakeId)).toEqual({ ok: false, error: "not_open" });
-    expect(await applyToIntake(draft.intakeId)).toEqual({ ok: false, error: "not_found" });
+    expect(await applyConfirmed(closed.intakeId)).toEqual({ ok: false, error: "not_open" });
+    expect(await applyConfirmed(upcoming.intakeId)).toEqual({ ok: false, error: "not_open" });
+    expect(await applyConfirmed(draft.intakeId)).toEqual({ ok: false, error: "not_found" });
   });
 
   it("needs a profile, and recruiters cannot apply", async () => {
     const recruiter = await createRecruiter("ARMY");
     const intake = await publishedIntake(recruiter.id, "Any drive");
     signInAs(recruiter.id);
-    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "forbidden" });
+    expect(await applyConfirmed(intake.intakeId)).toEqual({ ok: false, error: "forbidden" });
     const bare = await prisma.user.create({
       data: { email: "bare@test.local", passwordHash: "x", role: "applicant" },
     });
     signInAs(bare.id);
-    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "profile_required" });
+    expect(await applyConfirmed(intake.intakeId)).toEqual({ ok: false, error: "profile_required" });
   });
 
   it("only lets the owner withdraw, and not from the interview stage", async () => {
@@ -404,15 +404,15 @@ describe("applying", () => {
     const owner = await createApplicant("owner");
     const other = await createApplicant("other");
     signInAs(owner.id);
-    const applied = await applyToIntake(intake.intakeId);
+    const applied = await applyConfirmed(intake.intakeId);
     if (!applied.ok) throw new Error("setup failed");
 
     signInAs(other.id);
-    expect(await withdrawApplication(applied.applicationId)).toEqual({ ok: false, error: "not_found" });
+    expect(await withdrawConfirmed(applied.applicationId)).toEqual({ ok: false, error: "not_found" });
 
     await prisma.application.update({ where: { id: applied.applicationId }, data: { currentStage: "INTERVIEW" } });
     signInAs(owner.id);
-    expect(await withdrawApplication(applied.applicationId)).toEqual({ ok: false, error: "not_allowed" });
+    expect(await withdrawConfirmed(applied.applicationId)).toEqual({ ok: false, error: "not_allowed" });
   });
 
   it("takes effect immediately when an account is deactivated", async () => {
@@ -421,6 +421,29 @@ describe("applying", () => {
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
     await prisma.user.update({ where: { id: applicant.id }, data: { active: false } });
-    expect(await applyToIntake(intake.intakeId)).toEqual({ ok: false, error: "forbidden" });
+    expect(await applyConfirmed(intake.intakeId)).toEqual({ ok: false, error: "forbidden" });
+  });
+});
+
+describe("typed confirmation", () => {
+  it("refuses to apply or withdraw unless the intake's own code was typed", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Confirm drive");
+    const other = await publishedIntake(recruiter.id, "Other drive");
+    const applicant = await createApplicant("confirmer");
+    signInAs(applicant.id);
+
+    expect(await applyToIntake(intake.intakeId, {}, undefined)).toEqual({ ok: false, error: "not_confirmed" });
+    expect(await applyToIntake(intake.intakeId, {}, other.code)).toEqual({ ok: false, error: "not_confirmed" });
+    expect(await prisma.application.count()).toBe(0);
+
+    const applied = await applyToIntake(intake.intakeId, {}, ` ${intake.code.toLowerCase()} `);
+    expect(applied).toMatchObject({ ok: true });
+    if (!applied.ok) return;
+
+    expect(await withdrawApplication(applied.applicationId, "")).toEqual({ ok: false, error: "not_confirmed" });
+    expect(await withdrawApplication(applied.applicationId, other.code)).toEqual({ ok: false, error: "not_confirmed" });
+    expect((await prisma.application.findUniqueOrThrow({ where: { id: applied.applicationId } })).status).toBe("IN_PROGRESS");
+    expect(await withdrawApplication(applied.applicationId, intake.code)).toEqual({ ok: true });
   });
 });

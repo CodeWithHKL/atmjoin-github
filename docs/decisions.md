@@ -264,3 +264,9 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 ## 2026-11-29 (Per-intake requirements, Phase B step 5: recruiter view)
 - The recruiter sees the submitted copy on the applicant page, under the documents. Sensitive items show "Hidden" with an inline Reveal that asks for a reason (at least 10 characters); the revealed value stays only in the page until hidden or the page is left. Same audited pattern as the super admin's IC reveal. PROPOSED.
 - An activity may appear only once in sports and co-curricular activities (case-insensitive), like SPM subjects. PROPOSED.
+
+## 2026-11-29 (Typed confirmation for applying and withdrawing)
+- Applying (one-click and the apply form) and withdrawing open a confirmation that lists the intake (title, branch, track, and for applying also location and closing time) and stays locked until the applicant types the intake code. Case and surrounding spaces are ignored; pasting is allowed (blocking paste hurts accessibility). CONFIRMED by owner, who chose this over a random 6-digit number because it makes the applicant read which intake they are acting on.
+- The server checks the same code: `applyToIntake(intakeId, answers, confirmCode)` and `withdrawApplication(applicationId, confirmCode)` return `not_confirmed` unless it matches the target intake. It catches a request aimed at the wrong intake; it is not a defence against scripts, which can read the code from the page.
+- One-click apply had no confirmation before; it now has the same one.
+- Not done (offered, owner did not choose it): a server-side limit on how often an applicant can reapply to the same intake.

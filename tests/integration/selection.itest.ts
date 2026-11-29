@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyToIntake } from "@/app/actions/application";
 import { completeIntake, createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { finalizeInterview, promoteNextWaitlisted, respondToOffer } from "@/app/actions/selection";
 import { enterStageResult, finalizeStage } from "@/app/actions/stage";
@@ -7,7 +6,7 @@ import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { getSelectionSummary, listSelection, previewFinalSelection } from "@/lib/queries/selection";
 import { getMyProgress } from "@/lib/queries/stages";
-import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -36,7 +35,7 @@ async function cohortAtInterview(count: number, quota: number, title = "Selectio
   for (let index = 0; index < count; index += 1) {
     const user = await createApplicant(`${title.replace(/\s/g, "")}-${index}`);
     signInAs(user.id);
-    const applied = await applyToIntake(created.intakeId);
+    const applied = await applyConfirmed(created.intakeId);
     if (!applied.ok) throw new Error(`apply failed: ${applied.error}`);
     people.push({ userId: user.id, applicationId: applied.applicationId });
   }

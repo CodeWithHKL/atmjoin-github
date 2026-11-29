@@ -1,7 +1,6 @@
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createRecruiter, setApplicationCap, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
-import { applyToIntake } from "@/app/actions/application";
 import { postAnnouncement } from "@/app/actions/announcement";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/notification";
@@ -12,14 +11,7 @@ import { prisma } from "@/lib/db";
 import { getAdminSettings, getCrossBranchMetrics, listAuditLog, listRecruiters } from "@/lib/queries/admin";
 import { listIntakeAnnouncements, listMyAnnouncements } from "@/lib/queries/announcements";
 import { countMyUnreadNotifications, listMyNotifications } from "@/lib/queries/notifications";
-import {
-  createApplicant,
-  createRecruiter as createRecruiterRow,
-  createSuperAdmin,
-  intakeInput,
-  resetDatabase,
-  signInAs,
-} from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter as createRecruiterRow, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -36,7 +28,7 @@ async function intakeWithApplicants(recruiterId: string, count: number, title = 
   for (let index = 0; index < count; index += 1) {
     const user = await createApplicant(`${title.replace(/\s/g, "")}-${index}`);
     signInAs(user.id);
-    const applied = await applyToIntake(created.intakeId);
+    const applied = await applyConfirmed(created.intakeId);
     if (!applied.ok) throw new Error(`apply failed: ${applied.error}`);
     people.push({ userId: user.id, applicationId: applied.applicationId });
   }
@@ -410,14 +402,14 @@ describe("application cap setting", () => {
     expect(await setApplicationCap({ cap: 1 })).toEqual({ ok: true });
     const applicant = await createApplicant("a1");
     signInAs(applicant.id);
-    expect(await applyToIntake(intakes[0])).toMatchObject({ ok: true });
-    expect(await applyToIntake(intakes[1])).toMatchObject({ error: "cap_reached" });
+    expect(await applyConfirmed(intakes[0])).toMatchObject({ ok: true });
+    expect(await applyConfirmed(intakes[1])).toMatchObject({ error: "cap_reached" });
 
     signInAs(admin.id);
     await setApplicationCap({ cap: 3 });
     signInAs(applicant.id);
-    expect(await applyToIntake(intakes[1])).toMatchObject({ ok: true });
-    expect(await applyToIntake(intakes[2])).toMatchObject({ ok: true });
+    expect(await applyConfirmed(intakes[1])).toMatchObject({ ok: true });
+    expect(await applyConfirmed(intakes[2])).toMatchObject({ ok: true });
   });
 });
 

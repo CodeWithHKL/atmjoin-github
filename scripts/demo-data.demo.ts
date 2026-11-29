@@ -114,7 +114,7 @@ async function openAndFillIntake(recruiterId: string, title: string, quota: numb
   const applicationIds: string[] = [];
   for (const userId of applicantIds) {
     signInAs(userId);
-    const applied = await applyToIntake(created.intakeId);
+    const applied = await applyToIntake(created.intakeId, {}, created.code);
     if (!applied.ok) throw new Error(`apply failed: ${applied.error}`);
     applicationIds.push(applied.applicationId);
   }

@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { applyToIntake, type ApplyResult } from "@/app/actions/application";
 import { Alert } from "@/components/feedback/Alert";
+import { useFeedback } from "@/components/feedback/FeedbackProvider";
+import { applyConfirmOptions, type IntakeConfirmFacts } from "@/components/feedback/intake-confirm";
 import { messages } from "@/lib/messages/en";
 
 const text = messages.intakeDetail;
@@ -33,14 +35,21 @@ function describe(result: ApplyResult): ApplyOutcome {
 }
 
 // The server decides everything; this only shows its answer
-export function ApplyButton({ intakeId }: { intakeId: string }) {
+export function ApplyButton({ intakeId, intake }: { intakeId: string; intake: IntakeConfirmFacts }) {
+  const { confirm } = useFeedback();
   const [outcome, setOutcome] = useState<ApplyOutcome | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const apply = () =>
+  const apply = async () => {
+    const confirmed = await confirm(
+      applyConfirmOptions(intake, messages.intakeConfirm.applyQuestion, messages.intakeConfirm.applyLabel),
+    );
+    if (!confirmed) return;
     startTransition(async () => {
-      setOutcome(describe(await applyToIntake(intakeId)));
+      // The dialog only confirms once the typed code matches; the server checks the same code
+      setOutcome(describe(await applyToIntake(intakeId, {}, intake.code)));
     });
+  };
 
   if (outcome?.ok) return <Alert tone="success">{outcome.lines[0]}</Alert>;
 

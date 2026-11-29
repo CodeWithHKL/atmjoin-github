@@ -71,7 +71,13 @@ export function ApplicationCard({
           {canWithdraw({
             status: row.status,
             currentStage: row.currentStage as MyProgress["currentStage"],
-          }) && <WithdrawButton applicationId={row.id} />}
+          }) && (
+            <WithdrawButton
+              applicationId={row.id}
+              applicationCode={row.code}
+              intake={{ code: row.intakeCode, title: row.intakeTitle, branch: row.branch, track: row.track }}
+            />
+          )}
         </div>
       </div>
     </li>

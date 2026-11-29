@@ -38,9 +38,11 @@ export async function logInAs(page: Page, email: string): Promise<void> {
 }
 
 // The app asks before anything irreversible, in a modal. Answers it by pressing its confirm button.
-export async function confirmDialog(page: Page, confirmLabel: string): Promise<void> {
+// Applying and withdrawing also ask for the intake code to be typed first: pass it as `typed`.
+export async function confirmDialog(page: Page, confirmLabel: string, typed?: string): Promise<void> {
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  if (typed !== undefined) await dialog.getByLabel(`Type ${typed} to confirm`).fill(typed);
   await dialog.getByRole("button", { name: confirmLabel, exact: true }).click();
   await expect(dialog).toBeHidden();
 }

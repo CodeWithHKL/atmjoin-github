@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { enterStageResult, finalizeStage, setStageSchedule } from "@/app/actions/stage";
 import { malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { getIntakeStageOverview, getMyProgress, listStageWorklist } from "@/lib/queries/stages";
-import { createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
+import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs, withdrawConfirmed } from "./helpers";
 
 beforeEach(async () => {
   await resetDatabase();
@@ -35,7 +34,7 @@ async function openCohort(count: number, branch: "ARMY" | "NAVY" = "ARMY"): Prom
   for (let index = 0; index < count; index += 1) {
     const user = await createApplicant(`app${index}`);
     signInAs(user.id);
-    const applied = await applyToIntake(created.intakeId);
+    const applied = await applyConfirmed(created.intakeId);
     if (!applied.ok) throw new Error(`apply failed: ${applied.error}`);
     applicants.push({ userId: user.id, applicationId: applied.applicationId });
   }
@@ -167,7 +166,7 @@ describe("Verification stage end to end", () => {
   it("ignores withdrawn applicants in the gate and the transition", async () => {
     const { recruiterId, intakeId, applicants } = await openCohort(2);
     signInAs(applicants[1].userId);
-    expect(await withdrawApplication(applicants[1].applicationId)).toEqual({ ok: true });
+    expect(await withdrawConfirmed(applicants[1].applicationId)).toEqual({ ok: true });
     signInAs(recruiterId);
     await closeIntake(intakeId);
     await verify(applicants[0].applicationId, "PASSED");

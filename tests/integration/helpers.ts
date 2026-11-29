@@ -1,3 +1,4 @@
+import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { prisma } from "@/lib/db";
 import type { Branch } from "@/generated/prisma/client";
 import type { IntakeInput } from "@/lib/validation/intake";
@@ -81,4 +82,19 @@ export async function createSuperAdmin(tag = "admin") {
   return prisma.user.create({
     data: { email: `${tag}@test.local`, passwordHash: "x", role: "super_admin" },
   });
+}
+
+/** Applies the way the UI does: with the intake's own code as the typed confirmation. */
+export async function applyConfirmed(intakeId: string, answers: unknown = {}) {
+  const intake = await prisma.intake.findUnique({ where: { id: intakeId }, select: { code: true } });
+  return applyToIntake(intakeId, answers, intake?.code ?? "");
+}
+
+/** Withdraws the way the UI does: with the intake's own code as the typed confirmation. */
+export async function withdrawConfirmed(applicationId: string) {
+  const application = await prisma.application.findUnique({
+    where: { id: applicationId },
+    select: { intake: { select: { code: true } } },
+  });
+  return withdrawApplication(applicationId, application?.intake.code ?? "");
 }
