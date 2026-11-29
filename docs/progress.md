@@ -7,7 +7,10 @@ Backend and the UI for all three roles are built and committed. The public pages
 
 ## Per-intake requirements, Phase B (2026-11-29, in progress)
 - Step 1 done: the requirements section on the intake form (`components/recruiter/IntakeRequirementFields.tsx`), saved together with the intake. Browser test `tests/e2e/intake-requirements.spec.ts`. Next and eslint-config-next upgraded to 16.4.6.
-- Next: step 2 (documents page: upload the six new kinds), step 3 (profile: additional details), step 4 (apply form at `/careers/[code]/apply`), step 5 (recruiter submission panel with reveal).
+- Step 2 done: the documents page has an "Asked for by some intakes" group for the six catalogue kinds. The verified-evidence lock now covers only core and "other" documents. The file cap is 15.
+- Step 3 done: "Additional details" on the profile page, one collapsible block per information item with its own Save and Clear. Field editors live in `components/requirements/` (reused by the apply form). `lib/requirement-drafts.ts` converts between form drafts and catalogue values (unit tested). Browser test `tests/e2e/profile-answers.spec.ts`.
+- Checks after steps 2 and 3: typecheck, lint, 201 unit, 136 integration and all 64 Playwright tests pass on Next 16.4.6.
+- Next: step 4 (apply form at `/careers/[code]/apply`), step 5 (recruiter submission panel with reveal).
 - Test note: Next keeps the previous page hidden in the DOM after navigating (`cacheComponents`), so a test that reuses labels across pages should reload first.
 - Known since before this work: after saving changes on an intake, the "Saved." message disappears at once, because the form remounts from the stored values. Owner was asked whether to fix it.
 

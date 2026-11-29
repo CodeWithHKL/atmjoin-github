@@ -250,3 +250,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Requirements are edited in a "What applicants must provide" section at the end of the intake form (no reference; built in the form's own style). One dropdown per catalogue item: Not needed / Optional / Required, grouped as extra documents and extra information. The intro lists what every intake already needs. Owner approved the approach.
 - Requirements are saved with the intake in the same transaction (`createIntake` / `updateIntake` take `options.requirements`). The separate `setIntakeRequirements` action from Phase A was removed. Leaving requirements out of an update keeps the stored list. The form leaves them out while they are locked, which is the same condition as the criteria lock.
 - Next.js and eslint-config-next upgraded from 16.4.2 to 16.4.6 (patch release that fixes the security advisory). CONFIRMED by owner.
+
+## 2026-11-29 (Per-intake requirements, Phase B steps 2 and 3)
+- The verified-evidence document lock (no replacing or removing once a live application passed Verification) now covers only the core documents and "other" uploads. Catalogue documents stay changeable, because each submitted application keeps its own copy. PROPOSED.
+- The per-applicant file limit rose from 10 to 15 (3 core + 6 catalogue kinds left room for only one "other" upload). Superseded files do not count. PROPOSED.
+- Profile "Additional details": each item saves on its own. The declarations' "I confirm this is true" box is never pre-ticked, so the applicant confirms each time they give or change the answers. PROPOSED.
