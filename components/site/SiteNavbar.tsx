@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTran
 import { BRANCHES } from "../branches/data";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { flushSync } from "react-dom";
 import { ChevronDown, Moon, Sun, User } from "lucide-react";
 import { logOut } from "@/app/actions/auth";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
@@ -200,13 +201,32 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
     LINK_HREF[l] ?? (l === "Dashboard" && role ? DASHBOARD_HREF[role] : "#");
   const mode = theme === "system" ? (deviceDark ? "dark" : "light") : theme;
 
-  const toggleTheme = () => {
+  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const next: Theme = mode === "dark" ? "light" : "dark";
-    try {
-      localStorage.setItem(THEME_KEY, next);
-    } catch {}
-    document.documentElement.dataset.theme = next;
-    themeListeners.forEach((cb) => cb());
+    const apply = () => {
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {}
+      document.documentElement.dataset.theme = next;
+      // flushSync so the icon swap lands in the same snapshot as the new colours
+      flushSync(() => themeListeners.forEach((cb) => cb()));
+    };
+    // Plays even with reduced motion on (owner's choice): a single short reveal the user triggers themselves
+    if (!document.startViewTransition) {
+      apply();
+      return;
+    }
+    // The new theme grows as a circle from the button until it covers the farthest corner
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
+      );
+    });
   };
 
   const closeAcct = useCallback((refocus: boolean) => {

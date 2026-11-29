@@ -436,3 +436,10 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
+
+/* Theme toggle: the circle reveal is drawn by JS on the new snapshot, so drop the default cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
