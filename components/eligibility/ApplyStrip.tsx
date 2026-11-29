@@ -10,10 +10,10 @@ const BUTTON_VARS = { "--fg": "var(--on-dark)", "--bg": "var(--on-light)" } as C
 
 export function ApplyStrip() {
   return (
-    // Dark digital camo, the same in both themes, with a yellow edge so the strip reads as a call to action
+    // Dark digital camo, the same in both themes, with yellow edges above and below so the strip reads as a call to action
     <section
       style={BUTTON_VARS}
-      className="relative isolate overflow-hidden border-t-4 border-(--accent) px-6 py-14 text-(--on-dark) sm:px-8 lg:px-12"
+      className="relative isolate overflow-hidden border-y-4 border-(--accent) px-6 py-14 text-(--on-dark) sm:px-8 lg:px-12"
     >
       <CamoBackground />
       <div className="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
