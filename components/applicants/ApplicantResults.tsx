@@ -6,17 +6,22 @@ import { ResultCount } from "@/components/portal/ResultCount";
 import { messages } from "@/lib/messages/en";
 import type { Page } from "@/lib/pagination";
 import type { BranchApplicantRow } from "@/lib/queries/branch-applicants";
-import { branchApplicantsHref, type BranchApplicantFilters } from "./branch-applicant-filters";
+import { applicantsHref, type ApplicantFilters } from "./applicant-filters";
 
 const text = messages.recruiter.branchApplicants;
 
-// One row per person: their name, how often they applied here, and their latest matching application
-export function BranchApplicantResults({
+// One row per person: their name, how often they applied, and their latest matching application
+export function ApplicantResults({
+  basePath,
   filters,
   result,
+  allBranches,
 }: {
-  filters: BranchApplicantFilters;
+  basePath: string;
+  filters: ApplicantFilters;
   result: Page<BranchApplicantRow>;
+  /** The super admin's list: counts every branch and names the branch of each application. */
+  allBranches: boolean;
 }) {
   return (
     <>
@@ -32,17 +37,21 @@ export function BranchApplicantResults({
             >
               <div>
                 <Link
-                  href={`/recruiter/applicants/${row.applicantId}`}
+                  href={`${basePath}/${row.applicantId}`}
                   className="nd-sub font-(family-name:--font-rajdhani) text-xl font-bold uppercase tracking-tight"
                 >
                   {row.name}
                 </Link>
                 <p className="mt-1 text-sm text-(--muted)">
-                  {text.applications(row.applicationCount)}
+                  {allBranches
+                    ? messages.admin.applicants.applications(row.applicationCount)
+                    : text.applications(row.applicationCount)}
                 </p>
                 <p className="mt-1 text-sm">
-                  <span className="font-semibold">{text.latest}:</span> {row.latest.intakeTitle} ·{" "}
-                  {row.latest.code} · {text.applied(formatDate(row.latest.appliedOn))} ·{" "}
+                  <span className="font-semibold">{text.latest}:</span>{" "}
+                  {allBranches && `${messages.admin.branch[row.latest.branch]} · `}
+                  {row.latest.intakeTitle} · {row.latest.code} ·{" "}
+                  {text.applied(formatDate(row.latest.appliedOn))} ·{" "}
                   {text.stage(messages.stage[row.latest.currentStage])}
                 </p>
               </div>
@@ -54,7 +63,7 @@ export function BranchApplicantResults({
       <PageNav
         page={result.page}
         pageCount={result.pageCount}
-        hrefFor={(next) => branchApplicantsHref(filters, next)}
+        hrefFor={(next) => applicantsHref(basePath, filters, next)}
       />
     </>
   );

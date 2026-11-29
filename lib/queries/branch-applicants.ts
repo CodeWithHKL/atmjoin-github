@@ -1,14 +1,26 @@
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
-import { ApplicationStatus, Track, type OfferResponse, type Stage } from "@/generated/prisma/enums";
+import {
+  ApplicationStatus,
+  Branch,
+  Track,
+  type EducationLevel,
+  type Gender,
+  type OfferResponse,
+  type ResultOutcome,
+  type Stage,
+} from "@/generated/prisma/enums";
 import { parseApplicantSearch } from "@/lib/applicant-search";
 import { effectiveOffer } from "@/lib/application-rules";
-import { requireRecruiter } from "@/lib/auth/authz";
+import { requireRecruiter, requireRole } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaToday, toMalaysiaDateTime } from "@/lib/clock";
 import { TIME_ZONE } from "@/lib/config";
 import { prisma } from "@/lib/db";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 import { yearRange } from "@/lib/year-selection";
+
+// Recruiters see one branch, always their own. The super admin sees every branch and may narrow to one.
+type Scope = { branch: Branch } | { branch: null };
 
 const filterSchema = z.object({
   q: z.string().trim().max(80).optional().catch(undefined),
@@ -16,6 +28,8 @@ const filterSchema = z.object({
   track: z.enum(Track).optional().catch(undefined),
   intakeId: z.string().min(1).max(64).optional().catch(undefined),
   year: z.coerce.number().int().min(2000).max(2100).optional().catch(undefined),
+  /** Only the super admin's list uses it; a recruiter is always held to their own branch. */
+  branch: z.enum(Branch).optional().catch(undefined),
   page: pageParamSchema,
 });
 
@@ -23,12 +37,13 @@ export interface BranchApplicantRow {
   applicantId: string;
   /** As submitted with the application shown. */
   name: string;
-  /** Every application this person made to the branch, whatever the filters. */
+  /** Every application this person made within the scope (their branch, or all), whatever the filters. */
   applicationCount: number;
   /** Their latest application that matches the filters. */
   latest: {
     applicationId: string;
     code: string;
+    branch: Branch;
     intakeId: string;
     intakeTitle: string;
     track: Track;
@@ -46,12 +61,29 @@ export interface BranchApplicantRow {
  */
 export async function listBranchApplicants(rawFilters: unknown): Promise<Page<BranchApplicantRow>> {
   const recruiter = await requireRecruiter();
+  return listApplicants(
+    { branch: recruiter.branch },
+    { ...filterSchema.parse(rawFilters ?? {}), branch: undefined },
+  );
+}
+
+/** The same list for the super admin, across every branch (or the one in `branch`). */
+export async function listAllApplicants(rawFilters: unknown): Promise<Page<BranchApplicantRow>> {
+  await requireRole("super_admin");
   const filters = filterSchema.parse(rawFilters ?? {});
+  return listApplicants({ branch: filters.branch ?? null }, filters);
+}
+
+async function listApplicants(
+  scope: Scope,
+  filters: z.infer<typeof filterSchema>,
+): Promise<Page<BranchApplicantRow>> {
   const search = parseApplicantSearch(filters.q);
   const year = filters.year ? yearRange(filters.year) : null;
+  const inScope: Prisma.IntakeWhereInput = scope.branch ? { branch: scope.branch } : {};
 
   const where: Prisma.ApplicationWhereInput = {
-    intake: { branch: recruiter.branch, ...(filters.track ? { track: filters.track } : {}) },
+    intake: { ...inScope, ...(filters.track ? { track: filters.track } : {}) },
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.intakeId ? { intakeId: filters.intakeId } : {}),
     ...(year ? { appliedAt: { gte: year.start, lt: year.end } } : {}),
@@ -88,15 +120,12 @@ export async function listBranchApplicants(rawFilters: unknown): Promise<Page<Br
         currentStage: true,
         appliedAt: true,
         fullNameAtApply: true,
-        intake: { select: { id: true, title: true, track: true } },
+        intake: { select: { id: true, title: true, track: true, branch: true } },
       },
     }),
     prisma.application.groupBy({
       by: ["applicantId"],
-      where: {
-        applicantId: { in: people.map((person) => person.applicantId) },
-        intake: { branch: recruiter.branch },
-      },
+      where: { applicantId: { in: people.map((person) => person.applicantId) }, intake: inScope },
       _count: { _all: true },
     }),
   ]);
@@ -113,6 +142,7 @@ export async function listBranchApplicants(rawFilters: unknown): Promise<Page<Br
         latest: {
           applicationId: row.id,
           code: row.code,
+          branch: row.intake.branch,
           intakeId: row.intake.id,
           intakeTitle: row.intake.title,
           track: row.intake.track,
@@ -126,28 +156,55 @@ export async function listBranchApplicants(rawFilters: unknown): Promise<Page<Br
   return buildPage(items, matching.length, filters.page);
 }
 
-/** The branch's intakes and the years it received applications in, for the filter dropdowns. */
-export async function getBranchApplicantFilterOptions(): Promise<{
-  intakes: { id: string; title: string; code: string }[];
+export interface ApplicantFilterOptions {
+  intakes: { id: string; title: string; code: string; branch: Branch }[];
   years: number[];
-}> {
+}
+
+/** The recruiter's branch's intakes with applications, and the years it received applications in. */
+export async function getBranchApplicantFilterOptions(): Promise<ApplicantFilterOptions> {
   const recruiter = await requireRecruiter();
+  return filterOptions({ branch: recruiter.branch });
+}
+
+/** The same choices across every branch, for the super admin. */
+export async function getAllApplicantFilterOptions(): Promise<ApplicantFilterOptions> {
+  await requireRole("super_admin");
+  return filterOptions({ branch: null });
+}
+
+async function filterOptions(scope: Scope): Promise<ApplicantFilterOptions> {
   const intakes = await prisma.intake.findMany({
-    where: { branch: recruiter.branch, applications: { some: {} } },
+    where: { ...(scope.branch ? { branch: scope.branch } : {}), applications: { some: {} } },
     orderBy: [{ opensAt: "desc" }, { code: "desc" }],
-    select: { id: true, title: true, code: true },
+    select: { id: true, title: true, code: true, branch: true },
   });
-  const years = await prisma.$queryRaw<{ year: number }[]>`
-    SELECT DISTINCT EXTRACT(YEAR FROM (a."appliedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::int AS year
-    FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
-    WHERE i.branch::text = ${recruiter.branch}
-    ORDER BY year DESC`;
+  // appliedAt is stored in UTC without a zone, so it is read as UTC first, then as Malaysia time
+  const years = scope.branch
+    ? await prisma.$queryRaw<{ year: number }[]>`
+        SELECT DISTINCT EXTRACT(YEAR FROM (a."appliedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::int AS year
+        FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
+        WHERE i.branch::text = ${scope.branch}
+        ORDER BY year DESC`
+    : await prisma.$queryRaw<{ year: number }[]>`
+        SELECT DISTINCT EXTRACT(YEAR FROM (a."appliedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::int AS year
+        FROM "Application" a
+        ORDER BY year DESC`;
   return { intakes, years: years.map((row) => row.year) };
+}
+
+export interface ApplicantMedical {
+  outcome: ResultOutcome;
+  heightCm: number | null;
+  weightKg: number | null;
+  fitForService: boolean | null;
+  doctorNote: string | null;
 }
 
 export interface BranchApplicantApplication {
   applicationId: string;
   code: string;
+  branch: Branch;
   intakeId: string;
   intakeTitle: string;
   intakeCode: string;
@@ -159,18 +216,53 @@ export interface BranchApplicantApplication {
   offer: OfferResponse | "NO_RESPONSE" | null;
   /** YYYY-MM-DD, Malaysia time. */
   appliedOn: string;
+  /** Only on the super admin's page, which has no per-intake page to open; null until it is entered. */
+  medical?: ApplicantMedical | null;
+}
+
+/** What the applicant submitted about themselves with their latest application in scope, IC number included. */
+export interface ApplicantSubmittedDetails {
+  fullName: string;
+  icNumber: string;
+  /** YYYY-MM-DD */
+  dateOfBirth: string;
+  gender: Gender;
+  citizenMalaysian: boolean;
+  education: EducationLevel;
+  cgpa: number | null;
+}
+
+export interface ApplicantRecord {
+  name: string;
+  details: ApplicantSubmittedDetails;
+  applications: BranchApplicantApplication[];
 }
 
 /**
  * One person's applications to the recruiter's branch, newest first, or null when they have none here.
  * Applications to other branches are left out entirely.
  */
-export async function getBranchApplicant(
-  applicantId: string,
-): Promise<{ applications: BranchApplicantApplication[]; name: string } | null> {
+export async function getBranchApplicant(applicantId: string): Promise<ApplicantRecord | null> {
   const recruiter = await requireRecruiter();
+  return applicantRecord({ branch: recruiter.branch }, applicantId, false);
+}
+
+/** One person's applications to every branch, with each Medical result, for the super admin. */
+export async function getApplicantForAdmin(applicantId: string): Promise<ApplicantRecord | null> {
+  await requireRole("super_admin");
+  return applicantRecord({ branch: null }, applicantId, true);
+}
+
+async function applicantRecord(
+  scope: Scope,
+  applicantId: string,
+  withMedical: boolean,
+): Promise<ApplicantRecord | null> {
   const rows = await prisma.application.findMany({
-    where: { applicantId: applicantId.slice(0, 64), intake: { branch: recruiter.branch } },
+    where: {
+      applicantId: applicantId.slice(0, 64),
+      ...(scope.branch ? { intake: { branch: scope.branch } } : {}),
+    },
     orderBy: { orderNo: "desc" },
     select: {
       id: true,
@@ -182,36 +274,83 @@ export async function getBranchApplicant(
       offerDeadline: true,
       appliedAt: true,
       fullNameAtApply: true,
-      intake: { select: { id: true, title: true, code: true, track: true } },
+      icNumberAtApply: true,
+      dateOfBirthAtApply: true,
+      genderAtApply: true,
+      citizenMalaysianAtApply: true,
+      educationAtApply: true,
+      cgpaAtApply: true,
+      intake: { select: { id: true, title: true, code: true, track: true, branch: true } },
     },
   });
   if (rows.length === 0) return null;
-  const today = malaysiaToday();
-  return {
-    name: rows[0].fullNameAtApply,
-    applications: rows.map((row) => ({
-      applicationId: row.id,
-      code: row.code,
-      intakeId: row.intake.id,
-      intakeTitle: row.intake.title,
-      intakeCode: row.intake.code,
-      track: row.intake.track,
-      status: row.status,
-      currentStage: row.currentStage,
-      rejectedAtStage: row.rejectedAtStage,
-      offer: effectiveOffer(
-        {
-          offerResponse: row.offerResponse,
-          offerDeadline: row.offerDeadline ? dateOnlyToString(row.offerDeadline) : null,
+  // Only the super admin's page reads Medical values here; recruiters read them on the stage pages
+  const medicals = withMedical
+    ? await prisma.stageResult.findMany({
+        where: { applicationId: { in: rows.map((row) => row.id) }, stage: "MEDICAL" },
+        select: {
+          applicationId: true,
+          outcome: true,
+          heightCm: true,
+          weightKg: true,
+          fitForService: true,
+          doctorNote: true,
         },
-        today,
-      ),
-      appliedOn: malaysiaDay(row.appliedAt),
-    })),
+      })
+    : [];
+  const today = malaysiaToday();
+  const [latest] = rows;
+  return {
+    name: latest.fullNameAtApply,
+    details: {
+      fullName: latest.fullNameAtApply,
+      icNumber: latest.icNumberAtApply,
+      dateOfBirth: dateOnlyToString(latest.dateOfBirthAtApply),
+      gender: latest.genderAtApply,
+      citizenMalaysian: latest.citizenMalaysianAtApply,
+      education: latest.educationAtApply,
+      cgpa: latest.cgpaAtApply ? latest.cgpaAtApply.toNumber() : null,
+    },
+    applications: rows.map((row): BranchApplicantApplication => {
+      const medical = medicals.find((result) => result.applicationId === row.id);
+      return {
+        applicationId: row.id,
+        code: row.code,
+        branch: row.intake.branch,
+        intakeId: row.intake.id,
+        intakeTitle: row.intake.title,
+        intakeCode: row.intake.code,
+        track: row.intake.track,
+        status: row.status,
+        currentStage: row.currentStage,
+        rejectedAtStage: row.rejectedAtStage,
+        offer: effectiveOffer(
+          {
+            offerResponse: row.offerResponse,
+            offerDeadline: row.offerDeadline ? dateOnlyToString(row.offerDeadline) : null,
+          },
+          today,
+        ),
+        appliedOn: malaysiaDay(row.appliedAt),
+        ...(withMedical
+          ? {
+              medical: medical
+                ? {
+                    outcome: medical.outcome,
+                    heightCm: medical.heightCm,
+                    weightKg: medical.weightKg ? medical.weightKg.toNumber() : null,
+                    fitForService: medical.fitForService,
+                    doctorNote: medical.doctorNote,
+                  }
+                : null,
+            }
+          : {}),
+      };
+    }),
   };
 }
 
-/** appliedAt is stored in UTC; recruiters read the Malaysia date. */
+/** appliedAt is stored in UTC; staff read the Malaysia date. */
 function malaysiaDay(instant: Date): string {
   return toMalaysiaDateTime(instant).slice(0, 10);
 }

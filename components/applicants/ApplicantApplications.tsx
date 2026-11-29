@@ -3,6 +3,7 @@ import { ApplicationStatusBadge } from "@/components/applications/ApplicationSta
 import { formatDate } from "@/components/careers/intakes";
 import { messages } from "@/lib/messages/en";
 import type { BranchApplicantApplication } from "@/lib/queries/branch-applicants";
+import { ApplicantMedicalLine } from "./ApplicantMedicalLine";
 
 const text = messages.recruiter.branchApplicants;
 
@@ -17,21 +18,27 @@ function outcomeLine(application: BranchApplicantApplication): string {
   return text.stage(messages.stage[application.currentStage]);
 }
 
-// Every application this person made to the branch, newest first, each linking to its own applicant page
-export function BranchApplicantApplications({
+// Every application in scope, newest first. Recruiters open each one's own page; the super admin, who has no
+// per-intake pages, sees the branch and the Medical result in the row instead.
+export function ApplicantApplications({
   applications,
+  allBranches,
 }: {
   applications: readonly BranchApplicantApplication[];
+  allBranches: boolean;
 }) {
+  const admin = messages.admin.applicants;
   return (
-    <section aria-labelledby="branch-applications" className="mt-10">
+    <section aria-labelledby="applicant-applications" className="mt-10">
       <h2
-        id="branch-applications"
+        id="applicant-applications"
         className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight"
       >
-        {text.applicationsTitle}
+        {allBranches ? admin.applicationsTitle : text.applicationsTitle}
       </h2>
-      <p className="mt-1 text-sm text-(--muted)">{text.applicationsIntro}</p>
+      <p className="mt-1 text-sm text-(--muted)">
+        {allBranches ? admin.applicationsIntro : text.applicationsIntro}
+      </p>
       <ul className="mt-4 divide-y divide-(--line) border-y border-(--line)">
         {applications.map((application) => (
           <li
@@ -43,19 +50,25 @@ export function BranchApplicantApplications({
                 {application.intakeTitle}
               </p>
               <p className="mt-1 text-sm text-(--muted)">
+                {allBranches && `${messages.admin.branch[application.branch]} · `}
                 {application.code} · {messages.recruiter.track[application.track]} ·{" "}
                 {text.applied(formatDate(application.appliedOn))}
               </p>
               <p className="mt-1 text-sm">{outcomeLine(application)}</p>
+              {application.medical !== undefined && (
+                <ApplicantMedicalLine medical={application.medical} />
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <ApplicationStatusBadge status={application.status} />
-              <Link
-                href={`/recruiter/intakes/${application.intakeId}/applicants/${application.applicationId}`}
-                className="nd-sub text-sm font-semibold"
-              >
-                {text.open}
-              </Link>
+              {!allBranches && (
+                <Link
+                  href={`/recruiter/intakes/${application.intakeId}/applicants/${application.applicationId}`}
+                  className="nd-sub text-sm font-semibold"
+                >
+                  {text.open}
+                </Link>
+              )}
             </div>
           </li>
         ))}

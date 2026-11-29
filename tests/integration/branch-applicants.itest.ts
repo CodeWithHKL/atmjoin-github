@@ -4,14 +4,18 @@ import type { Track } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { currentMalaysiaYear } from "@/lib/year-selection";
 import {
+  getAllApplicantFilterOptions,
+  getApplicantForAdmin,
   getBranchApplicant,
   getBranchApplicantFilterOptions,
+  listAllApplicants,
   listBranchApplicants,
 } from "@/lib/queries/branch-applicants";
 import {
   applyConfirmed,
   createApplicant,
   createRecruiter,
+  createSuperAdmin,
   intakeInput,
   resetDatabase,
   signInAs,
@@ -187,5 +191,30 @@ describe("one applicant's page", () => {
     signInAs(ali.id);
     await expect(listBranchApplicants({})).rejects.toThrow();
     await expect(getBranchApplicant(ali.profile!.id)).rejects.toThrow();
+  });
+});
+
+describe("the super admin's list across every branch", () => {
+  it("counts each person's applications to every branch and narrows to one branch on request", async () => {
+    const { ali } = await scenario();
+    const admin = await createSuperAdmin();
+    signInAs(admin.id);
+    const everyone = await listAllApplicants({});
+    expect(everyone.items.map((row) => [row.name, row.applicationCount, row.latest.branch])).toEqual([
+      ["Ali bin Abu", 3, "NAVY"],
+      ["Siti Aminah", 1, "ARMY"],
+    ]);
+    // Narrowed to the Army, Ali's latest there is shown, but the count still covers every branch
+    const army = await listAllApplicants({ branch: "ARMY" });
+    expect(army.items.map((row) => [row.name, row.latest.branch, row.latest.intakeTitle])).toEqual([
+      ["Ali bin Abu", "ARMY", "Army Enlistment Drive"],
+      ["Siti Aminah", "ARMY", "Army Enlistment Drive"],
+    ]);
+    expect((await listAllApplicants({ branch: "AIR_FORCE" })).total).toBe(0);
+
+    const person = await getApplicantForAdmin(ali.profile!.id);
+    expect(person?.applications.map((application) => application.branch)).toEqual(["NAVY", "ARMY", "ARMY"]);
+    const options = await getAllApplicantFilterOptions();
+    expect(options.intakes.map((intake) => intake.branch).sort()).toEqual(["ARMY", "ARMY", "NAVY"]);
   });
 });

@@ -1,8 +1,8 @@
 import { FilterChips } from "@/components/portal/FilterChips";
-import { ApplicationStatus, Track } from "@/generated/prisma/enums";
+import { ApplicationStatus, Branch, Track } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
-import { getBranchApplicantFilterOptions } from "@/lib/queries/branch-applicants";
-import { branchApplicantsHref, type BranchApplicantFilters } from "./branch-applicant-filters";
+import type { ApplicantFilterOptions } from "@/lib/queries/branch-applicants";
+import { applicantsHref, type ApplicantFilters } from "./applicant-filters";
 
 const text = messages.recruiter.branchApplicants;
 
@@ -17,30 +17,54 @@ const TRACK_OPTIONS = [
   { id: "", label: text.all },
   ...Object.values(Track).map((track) => ({ id: track, label: messages.recruiter.track[track] })),
 ];
+const BRANCH_OPTIONS = [
+  { id: "", label: text.all },
+  ...Object.values(Branch).map((branch) => ({ id: branch, label: messages.admin.branch[branch] })),
+];
 
 const control = "mt-1.5 w-full border border-(--line) bg-(--bg) px-3 py-2 text-base";
 
-// Status and track as chips; search, intake and year in one plain GET form, so every view has a shareable URL
-export async function BranchApplicantFiltersBar({ filters }: { filters: BranchApplicantFilters }) {
-  const options = await getBranchApplicantFilterOptions();
+// Branch (super admin only), status and track as chips; search, intake and year in one plain GET form, so every
+// view has a shareable URL
+export function ApplicantFiltersBar({
+  basePath,
+  filters,
+  options,
+  allBranches,
+}: {
+  basePath: string;
+  filters: ApplicantFilters;
+  options: ApplicantFilterOptions;
+  /** The super admin's list: adds the branch filter and names each intake's branch. */
+  allBranches: boolean;
+}) {
   return (
     <div className="space-y-4">
+      {allBranches && (
+        <FilterChips
+          label={text.branchLabel}
+          options={BRANCH_OPTIONS}
+          activeId={filters.branch}
+          hrefFor={(id) => applicantsHref(basePath, { ...filters, branch: id }, 1)}
+        />
+      )}
       <FilterChips
         label={text.statusLabel}
         options={STATUS_OPTIONS}
         activeId={filters.status}
-        hrefFor={(id) => branchApplicantsHref({ ...filters, status: id }, 1)}
+        hrefFor={(id) => applicantsHref(basePath, { ...filters, status: id }, 1)}
       />
       <FilterChips
         label={text.trackLabel}
         options={TRACK_OPTIONS}
         activeId={filters.track}
-        hrefFor={(id) => branchApplicantsHref({ ...filters, track: id }, 1)}
+        hrefFor={(id) => applicantsHref(basePath, { ...filters, track: id }, 1)}
       />
       <form
-        action="/recruiter/applicants"
+        action={basePath}
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1fr_auto] lg:items-start"
       >
+        {filters.branch && <input type="hidden" name="branch" value={filters.branch} />}
         {filters.status && <input type="hidden" name="status" value={filters.status} />}
         {filters.track && <input type="hidden" name="track" value={filters.track} />}
         <div>
@@ -68,6 +92,7 @@ export async function BranchApplicantFiltersBar({ filters }: { filters: BranchAp
             <option value="">{text.allIntakes}</option>
             {options.intakes.map((intake) => (
               <option key={intake.id} value={intake.id}>
+                {allBranches ? `${messages.admin.branch[intake.branch]}: ` : ""}
                 {intake.title} ({intake.code})
               </option>
             ))}

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { Breadcrumbs, type Crumb } from "@/components/portal/Breadcrumbs";
 import { getCurrentUser } from "@/lib/auth/authz";
 import { messages } from "@/lib/messages/en";
 
@@ -10,10 +11,12 @@ const text = messages.admin;
 export async function AdminPage({
   title,
   intro,
+  breadcrumbs,
   children,
 }: {
   title: string;
   intro?: string;
+  breadcrumbs?: Crumb[];
   children: ReactNode;
 }) {
   const user = await getCurrentUser();
@@ -24,6 +27,11 @@ export async function AdminPage({
       <div className="mx-auto max-w-6xl">
         {user.role === "super_admin" ? (
           <>
+            {breadcrumbs && (
+              <div className="mb-4">
+                <Breadcrumbs crumbs={breadcrumbs} />
+              </div>
+            )}
             <h1 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl">
               {title}
             </h1>

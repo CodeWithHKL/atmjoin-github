@@ -28,8 +28,9 @@ Tracking docs: `docs/decisions.md` (resolved unknowns, dated) and
 - super_admin: manages recruiter accounts and branch assignment, views
   cross-branch metrics and the audit log. Does not enter recruitment results and
   cannot correct finalized stages (no corrections in v1). Build after the core
-  flow works. Sees an application's IC number and medical result directly by
-  looking it up by code (no audited reveal; owner's decision 2026-11-30).
+  flow works. Has an Applicants page across every branch (search by name, code or
+  IC number) showing submitted details, IC number and medical results directly
+  (no audited reveal; owner's decision 2026-11-30).
   Recruiters see their branch's applicants' submitted details directly too.
 Visitors are unauthenticated and are NOT a role. They can browse public pages
 (landing, branches, careers, eligibility, guide).

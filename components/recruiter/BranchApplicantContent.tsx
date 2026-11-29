@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { ApplicantApplications } from "@/components/applicants/ApplicantApplications";
 import { messages } from "@/lib/messages/en";
 import { getBranchApplicant } from "@/lib/queries/branch-applicants";
-import { getSubmittedApplicantDetails } from "@/lib/queries/recruiter-applicant";
-import { BranchApplicantApplications } from "./BranchApplicantApplications";
 import { RecruiterPage } from "./RecruiterPage";
 import { SubmittedApplicantDetails } from "./SubmittedApplicantDetails";
 
@@ -19,9 +18,6 @@ export async function BranchApplicantContent({
   const { applicantId } = await params;
   const applicant = await getBranchApplicant(applicantId);
   if (!applicant) notFound();
-  const latest = applicant.applications[0];
-  const details = await getSubmittedApplicantDetails(latest.intakeId, latest.applicationId);
-  if (!details) notFound();
 
   return (
     <RecruiterPage
@@ -31,8 +27,12 @@ export async function BranchApplicantContent({
         { label: applicant.name },
       ]}
     >
-      <SubmittedApplicantDetails details={details} headingLevel={2} intro={text.detailsIntro} />
-      <BranchApplicantApplications applications={applicant.applications} />
+      <SubmittedApplicantDetails
+        details={applicant.details}
+        headingLevel={2}
+        intro={text.detailsIntro}
+      />
+      <ApplicantApplications applications={applicant.applications} allBranches={false} />
     </RecruiterPage>
   );
 }

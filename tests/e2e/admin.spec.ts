@@ -153,7 +153,7 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   await expect(refused.getByRole("main").getByRole("alert")).toContainText("cannot log in");
 });
 
-test("a super admin looks up an application by code and sees the IC number directly", async ({
+test("a super admin finds an applicant in any branch and sees their details and applications", async ({
   page,
   browser,
 }) => {
@@ -175,19 +175,22 @@ test("a super admin looks up an application by code and sees the IC number direc
     expect(code).not.toBe("");
 
     await logInAs(page, ADMIN);
-    await page.goto("/admin/lookup");
-    // A wrong code says so and shows nothing
-    await page.getByLabel("Application code").fill("not a code");
-    await page.getByRole("button", { name: "Look up" }).click();
-    await expect(page.getByText("That is not an application code.")).toBeVisible();
+    await page.goto("/admin/applicants");
+    await expect(page.getByRole("heading", { level: 1, name: "Applicants" })).toBeVisible();
+    // Search by the application code across every branch
+    await page.getByLabel("Name, application code or IC number").fill(code);
+    await page.getByRole("button", { name: "Search" }).click();
+    const row = page.getByRole("listitem").filter({ hasText: code });
+    await expect(row).toContainText("E2E Person");
+    await expect(row).toContainText("Army (TDM)");
 
-    await page.getByLabel("Application code").fill(code);
-    await page.getByRole("button", { name: "Look up" }).click();
-    await expect(page).toHaveURL(new RegExp(`/admin/lookup\\?code=${code}$`));
-    const submittedBy = page.getByRole("region", { name: "Applicant" });
-    await expect(submittedBy).toContainText("E2E Person");
-    await expect(submittedBy).toContainText(/IC number\s*\d{12}/);
-    await expect(page.getByRole("region", { name: "Medical result" })).toContainText("No medical result yet.");
+    // Their page: submitted details with the IC number, and each application with its Medical line
+    await row.getByRole("link", { name: "E2E Person" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "E2E Person" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Details" })).toContainText(/IC number\s*\d{12}/);
+    const applications = page.getByRole("region", { name: "Applications" });
+    await expect(applications).toContainText(intake.title);
+    await expect(applications).toContainText("Medical: No medical result yet.");
   } finally {
     await applicantContext.close();
     retireIntake(intake.id);

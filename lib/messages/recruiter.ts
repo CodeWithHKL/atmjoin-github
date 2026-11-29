@@ -45,6 +45,7 @@ export const recruiterMessages = {
     intro: "Everyone who has applied to your branch, newest first, with every application they made here.",
     statusLabel: "Status",
     trackLabel: "Track",
+    branchLabel: "Branch",
     all: "All",
     search: "Name, application code or IC number",
     searchHint: "An IC number must be typed in full.",

@@ -37,8 +37,8 @@ const STAFF_MENU: Record<"recruiter" | "super_admin", MenuItem[]> = {
   super_admin: [
     { label: "Metrics", href: "/admin/metrics" },
     { label: "Recruiters", href: "/admin/recruiters" },
+    { label: "Applicants", href: "/admin/applicants" },
     { label: "Audit log", href: "/admin/audit" },
-    { label: "Look up", href: "/admin/lookup" },
   ],
 };
 type Theme = "system" | "light" | "dark";
@@ -47,7 +47,7 @@ type Theme = "system" | "light" | "dark";
 const ROLES: Record<Role, string[]> = {
   applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
   recruiter: ["Intakes", "Applicants", "Analytics", "Logout"],
-  super_admin: ["Metrics", "Recruiters", "Audit log", "Look up", "Logout"],
+  super_admin: ["Metrics", "Recruiters", "Applicants", "Audit log", "Logout"],
 };
 
 // Label of the main button when it should differ from the first link (the link keeps its own name in the menu)
@@ -78,7 +78,6 @@ const LINK_HREF: Record<string, string> = {
   Metrics: "/admin/metrics",
   Recruiters: "/admin/recruiters",
   "Audit log": "/admin/audit",
-  "Look up": "/admin/lookup",
 };
 
 const THEME_KEY = "theme";
@@ -197,8 +196,13 @@ export function SiteNavbar({
   }, [mobileOpen]);
 
   const links = role ? ROLES[role] : [];
+  // A staff role's own sections first: recruiters and the super admin both have an "Applicants" page
   const linkHref = (l: string) =>
-    LINK_HREF[l] ?? (l === "Dashboard" && role ? DASHBOARD_HREF[role] : "#");
+    (role === "recruiter" || role === "super_admin"
+      ? STAFF_MENU[role].find((item) => item.label === l)?.href
+      : undefined) ??
+    LINK_HREF[l] ??
+    (l === "Dashboard" && role ? DASHBOARD_HREF[role] : "#");
   const mode = theme === "system" ? (deviceDark ? "dark" : "light") : theme;
 
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {

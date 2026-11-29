@@ -11,9 +11,9 @@ import {
   getCrossBranchMetrics,
   listAuditLog,
   listRecruiters,
-  lookUpApplication,
 } from "@/lib/queries/admin";
 import { listIntakeAnnouncements, listMyAnnouncements } from "@/lib/queries/announcements";
+import { getApplicantForAdmin, listAllApplicants } from "@/lib/queries/branch-applicants";
 import { countMyUnreadNotifications, listMyNotifications } from "@/lib/queries/notifications";
 import { applyConfirmed, createApplicant, createRecruiter as createRecruiterRow, createSuperAdmin, intakeInput, resetDatabase, signInAs } from "./helpers";
 
@@ -123,8 +123,8 @@ describe("recruiter account management", () => {
   });
 });
 
-describe("looking up an application", () => {
-  it("shows a super admin the submitted IC number directly, by code, and refuses everyone else", async () => {
+describe("the super admin's applicants", () => {
+  it("finds an applicant by code and shows the submitted IC number directly, to the super admin only", async () => {
     const admin = await createSuperAdmin();
     const recruiter = await createRecruiterRow("ARMY");
     const { people } = await intakeWithApplicants(recruiter.id, 1, "Code drive");
@@ -132,20 +132,19 @@ describe("looking up an application", () => {
     const profile = await prisma.applicantProfile.findFirstOrThrow({ where: { userId: people[0].userId } });
 
     signInAs(admin.id);
-    expect(await lookUpApplication("")).toEqual({ state: "empty" });
-    expect(await lookUpApplication("not a code")).toEqual({ state: "invalid" });
-    expect(await lookUpApplication("APP-ARMY-2000-9999")).toEqual({ state: "not_found" });
-    const found = await lookUpApplication(application.code.toLowerCase());
-    expect(found).toMatchObject({
-      state: "found",
-      application: { code: application.code, icNumber: profile.icNumber, branch: "ARMY", medical: null },
-    });
-    // No reason asked and nothing written: the reveal step was removed (owner's decision 2026-11-30)
+    const found = await listAllApplicants({ q: application.code.toLowerCase() });
+    expect(found.items.map((row) => [row.latest.code, row.latest.branch])).toEqual([[application.code, "ARMY"]]);
+    expect((await listAllApplicants({ q: "APP-ARMY-2000-9999" })).total).toBe(0);
+    const person = await getApplicantForAdmin(profile.id);
+    expect(person?.details.icNumber).toBe(profile.icNumber);
+    expect(person?.applications[0]).toMatchObject({ code: application.code, branch: "ARMY", medical: null });
+    // Nothing is written for looking (the audited reveal was removed, owner's decision 2026-11-30)
     expect(await prisma.auditLog.count({ where: { action: { startsWith: "reveal" } } })).toBe(0);
 
     for (const outsider of [recruiter.id, people[0].userId, null]) {
       signInAs(outsider);
-      await expect(lookUpApplication(application.code)).rejects.toThrow();
+      await expect(listAllApplicants({})).rejects.toThrow();
+      await expect(getApplicantForAdmin(profile.id)).rejects.toThrow();
     }
   });
 
@@ -154,7 +153,7 @@ describe("looking up an application", () => {
     const recruiter = await createRecruiterRow("ARMY");
     const { intakeId, people } = await intakeWithApplicants(recruiter.id, 1);
     const { applicationId } = people[0];
-    const { code } = await prisma.application.findUniqueOrThrow({ where: { id: applicationId } });
+    const { applicantId } = await prisma.application.findUniqueOrThrow({ where: { id: applicationId } });
 
     signInAs(recruiter.id);
     await updateIntake(intakeId, intakeInput({ title: "Admin drive", closesAt: `${addDays(malaysiaToday(), -1)}T23:59` }));
@@ -165,11 +164,12 @@ describe("looking up an application", () => {
     await enterStageResult({ applicationId, stage: "MEDICAL", heightCm: 175, weightKg: 68.4, fitForService: true, doctorNote: "Mild asthma noted" });
 
     signInAs(admin.id);
-    expect(await lookUpApplication(code)).toMatchObject({
-      state: "found",
-      application: {
-        medical: { outcome: "PASSED", heightCm: 175, weightKg: 68.4, fitForService: true, doctorNote: "Mild asthma noted" },
-      },
+    expect((await getApplicantForAdmin(applicantId))?.applications[0].medical).toEqual({
+      outcome: "PASSED",
+      heightCm: 175,
+      weightKg: 68.4,
+      fitForService: true,
+      doctorNote: "Mild asthma noted",
     });
   });
 });
@@ -226,13 +226,27 @@ describe("audit log view", () => {
     expect(all.total).toBe(29);
     expect(all.items[0].at.getTime()).toBeGreaterThanOrEqual(all.items[all.items.length - 1].at.getTime());
 
-    const applies = await listAuditLog({ action: "application." });
-    expect(applies.items.every((row) => row.action.startsWith("application."))).toBe(true);
+    // One search box: part of the action, in any case
+    const applies = await listAuditLog({ q: "APPLICATION.CR" });
+    expect(applies.total).toBe(2);
+    expect(applies.items.every((row) => row.action === "application.create")).toBe(true);
     expect(applies.items.every((row) => row.actorRole === "applicant")).toBe(true);
     expect(applies.items[0].actorEmail).toMatch(/@test\.local$/);
-
+    // ...part of the actor's email
+    const byRecruiter = await listAuditLog({ q: recruiter.email.slice(0, 6) });
+    expect(byRecruiter.total).toBeGreaterThan(25);
+    expect(byRecruiter.items.every((row) => row.actorEmail === recruiter.email)).toBe(true);
+    // ...the entity type
+    expect((await listAuditLog({ q: "intake" })).items.some((row) => row.entityType === "Intake")).toBe(true);
+    // ...or the start of the entity id
+    expect((await listAuditLog({ q: "fill" })).total).toBe(25);
+    const intakeEntry = (await listAuditLog({ q: "intake" })).items.find((row) => row.entityType === "Intake");
+    expect((await listAuditLog({ q: intakeEntry!.entityId.slice(0, 10) })).items.map((row) => row.entityId)).toContain(
+      intakeEntry!.entityId,
+    );
+    // Combined with the other filters
+    expect((await listAuditLog({ q: "filler", actorRole: "applicant" })).total).toBe(0);
     expect((await listAuditLog({ actorRole: "recruiter" })).items.every((row) => row.actorRole === "recruiter")).toBe(true);
-    expect((await listAuditLog({ entityType: "Intake" })).items.every((row) => row.entityType === "Intake")).toBe(true);
 
     const today = malaysiaToday();
     expect((await listAuditLog({ from: today, to: today })).total).toBe(all.total);

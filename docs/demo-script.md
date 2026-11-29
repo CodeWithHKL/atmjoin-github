@@ -81,7 +81,7 @@ Window 3.
 1. Metrics `/admin/metrics`: charts, branch and track filters once.
 2. Recruiters `/admin/recruiters`: filters, show the create form and the move/deactivate buttons. Do not submit; if a confirmation opens, cancel.
 3. Audit log `/admin/audit`: filter once.
-4. Look up `/admin/lookup`: enter an application code to see the applicant's IC number and medical result. It is fake data.
+4. Applicants `/admin/applicants`: filter by branch, search an application code, open the person to see their IC number, applications and medical result. It is fake data.
 
 ## 8:45 Completion status (1 min) and 9:45 close (15 s)
 Back to the landing page or a title card. Words in the talk script.
