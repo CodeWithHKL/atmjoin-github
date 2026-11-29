@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { formatWhen } from "@/components/notifications/describe";
+import { getCurrentUser } from "@/lib/auth/authz";
 import { messages } from "@/lib/messages/en";
 import { getRecruiterDetail } from "@/lib/queries/admin";
 import { AdminPage } from "./AdminPage";
@@ -33,6 +34,9 @@ function Facts({ rows }: { rows: { label: string; value: string }[] }) {
 // One recruiter account: who they are, what can be changed, and what they have done lately
 export async function RecruiterDetailContent({ params }: { params: Promise<{ userId: string }> }) {
   await connection();
+  // The frame turns away anyone else (log in, or "not for you"); load nothing for them
+  const viewer = await getCurrentUser();
+  if (viewer?.role !== "super_admin") return <AdminPage title={text.title}>{null}</AdminPage>;
   const { userId } = await params;
   const recruiter = await getRecruiterDetail(userId);
   if (!recruiter) notFound();

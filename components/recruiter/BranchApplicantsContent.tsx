@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { applicantQuery, readApplicantFilters } from "@/components/applicants/applicant-filters";
 import { ApplicantFiltersBar } from "@/components/applicants/ApplicantFiltersBar";
 import { ApplicantResults } from "@/components/applicants/ApplicantResults";
+import { getCurrentUser } from "@/lib/auth/authz";
 import { messages } from "@/lib/messages/en";
 import {
   getBranchApplicantFilterOptions,
@@ -17,6 +18,9 @@ type Params = { [key: string]: string | string[] | undefined };
 // Everyone who applied to the branch; the queries check the recruiter and branch again
 export async function BranchApplicantsContent({ searchParams }: { searchParams: Promise<Params> }) {
   await connection();
+  // The frame turns away anyone else (log in, or "not for you"); load nothing for them
+  const viewer = await getCurrentUser();
+  if (viewer?.role !== "recruiter") return <RecruiterPage title={text.title}>{null}</RecruiterPage>;
   const params = await searchParams;
   // A recruiter has no branch filter: the list is always their own branch
   const filters = { ...readApplicantFilters(params), branch: "" };
