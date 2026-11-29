@@ -20,6 +20,11 @@
   --band: #111;
   --band-navy: #14213d;
   --footer: #181818;
+  /* Dark digital camo for the "Ready to apply?" strip: close olive tones so white text stays readable on every patch */
+  --camo-1: #161a12;
+  --camo-2: #1f2519;
+  --camo-3: #2a2f20;
+  --camo-4: #363626;
   --on-dark: #fff;
   --on-light: #000;
   --danger: #dc2626;
@@ -68,6 +73,8 @@
      (and System on a dark device): a dark tint with light ink, below. Each meter segment keeps 3:1 against its glass
      and every level also has a written label. */
   --glass-scrim: rgba(8, 8, 8, 0.2);
+  /* Faint topographic contour lines behind the "Need help?" strip */
+  --topo-line: rgba(0, 0, 0, 0.15);
   --glass-bg: rgba(255, 255, 255, 0.45);
   --glass-bg-solid: #f4f4f4;
   --glass-bg-reduced: rgba(255, 255, 255, 0.62);
@@ -111,6 +118,7 @@
   --viz-navy: #7570e6;
   --viz-air: #1ba1cc;
   --glass-scrim: rgba(8, 8, 8, 0.45);
+  --topo-line: rgba(255, 255, 255, 0.1);
   --glass-bg: rgba(18, 18, 18, 0.35);
   --glass-bg-solid: #161616;
   --glass-bg-reduced: rgba(18, 18, 18, 0.58);
@@ -151,6 +159,7 @@
     --viz-navy: #7570e6;
     --viz-air: #1ba1cc;
     --glass-scrim: rgba(8, 8, 8, 0.45);
+  --topo-line: rgba(255, 255, 255, 0.1);
     --glass-bg: rgba(18, 18, 18, 0.35);
     --glass-bg-solid: #161616;
     --glass-bg-reduced: rgba(18, 18, 18, 0.58);

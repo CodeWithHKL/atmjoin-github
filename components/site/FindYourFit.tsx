@@ -9,12 +9,9 @@ const FACTS: { label: string; icon: LucideIcon }[] = [
   { label: "Not an assessment", icon: Info },
 ];
 
-// Outline button colours for the navy band: white outline, yellow wipe on hover
-const BUTTON_VARS = {
-  "--fg": "var(--on-dark)",
-  "--accent": "var(--accent)",
-  "--on-accent": "var(--on-accent)",
-} as CSSProperties;
+// Outline button colours for the navy band: white outline, yellow wipe on hover. Only --fg changes; the yellow
+// comes from the page. Setting a variable to itself ("--accent: var(--accent)") makes it invalid.
+const BUTTON_VARS = { "--fg": "var(--on-dark)" } as CSSProperties;
 
 // Full-bleed navy band, the same in light and dark mode so it stands out from the card sections around it
 export function FindYourFit() {

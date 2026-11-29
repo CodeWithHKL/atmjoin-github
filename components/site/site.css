@@ -254,6 +254,15 @@
 :is(.nd-track-card, .nd-intake-card):hover .nd-btn-wipe span {
   color: var(--on-accent);
 }
+/* An icon beside the label follows it onto the yellow; without this a white arrow on a dark band stays white */
+.nd-btn-wipe:not(.nd-btn-solid) > svg {
+  transition: color 0.5s;
+}
+.nd-btn-wipe:not(.nd-btn-solid):hover > svg,
+.nd-btn-wipe:not(.nd-btn-solid):focus-visible > svg,
+:is(.nd-track-card, .nd-intake-card):hover .nd-btn-wipe:not(.nd-btn-solid) > svg {
+  color: var(--on-accent);
+}
 
 /* Navbar button: always yellow; on hover the opposite colour (black in light mode, white in dark mode) wipes in */
 .nd-btn-solid {

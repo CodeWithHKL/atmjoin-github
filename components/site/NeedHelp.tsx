@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CircleHelp, ListChecks, Mail, MapPin, Phone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { CONTACT } from "../guide/contactData";
+import { TopoBackground } from "./TopoBackground";
 
 const LINKS: { title: string; text: string; href: string; icon: LucideIcon }[] = [
   { title: "FAQ", text: "Common questions about applying", href: "/guide/faq", icon: CircleHelp },
@@ -16,7 +17,8 @@ const LINKS: { title: string; text: string; href: string; icon: LucideIcon }[] =
 
 export function NeedHelp() {
   return (
-    <section className="border-t border-(--line) bg-(--sub) px-6 py-14 sm:px-8 lg:px-12">
+    <section className="relative isolate overflow-hidden border-t border-(--line) bg-(--sub) px-6 py-14 sm:px-8 lg:px-12">
+      <TopoBackground />
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 max-w-3xl">
           <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl">
