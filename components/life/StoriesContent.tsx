@@ -31,7 +31,7 @@ export async function StoriesContent({ searchParams }: { searchParams: Promise<P
 
   return (
     <>
-      <section className="bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+      <section className="border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Breadcrumb" className="text-sm text-(--on-dark)/70">
             <ol className="flex flex-wrap items-center gap-2">

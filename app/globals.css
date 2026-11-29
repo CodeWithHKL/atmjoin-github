@@ -18,6 +18,8 @@
   --shadow-menu: 0 20px 30px rgba(0, 0, 0, 0.15);
   /* Same in both themes: dark hero bands, footer and white-on-dark text */
   --band: #111;
+  /* Line under the title bands: the band and the dark page share #111, so dark mode needs an edge; light does not */
+  --band-edge: transparent;
   --band-navy: #14213d;
   --footer: #181818;
   /* Dark digital camo for the "Ready to apply?" strip: close olive tones so white text stays readable on every patch */
@@ -107,6 +109,7 @@
   --bg: #111;
   --fg: #fff;
   --line: #333;
+  --band-edge: #333;
   --muted: #9a9a9a;
   --sub: rgba(255, 255, 255, 0.06);
   --alert-error-text: #fca5a5;
@@ -149,6 +152,7 @@
     --bg: #111;
     --fg: #fff;
     --line: #333;
+    --band-edge: #333;
     --muted: #9a9a9a;
     --sub: rgba(255, 255, 255, 0.06);
     --alert-error-text: #fca5a5;

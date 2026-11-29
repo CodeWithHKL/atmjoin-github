@@ -8,6 +8,9 @@ Backend and the UI for all three roles are built and committed. The public pages
 ## Demo data for the supervisor demo (2026-11-01)
 `npx vitest run --config vitest.demo.config.ts` runs `scripts/demo-data.demo.ts` against the DEV database through the real Server Actions (auth stubbed by `tests/integration/setup.ts`). It is rerunnable: an intake that already exists is skipped. It added two Army enlistment intakes and fake applicants (`live.applicant@` and `demo.a2..a15@demo.atmjoin.test`, seed password): "Army Enlistment Drive Nov 2026" (9 applicants, four stages finalized, interview results entered, selection preview not yet confirmed; quota 3, so 3 selected and 2 waitlisted) and "Army Enlistment Drive Dec 2026" (closed, 6 applicants, Verification: 2 passed, 1 flagged, 3 pending). `DEMO_SET=2` loads a spare copy (Jan/Feb 2027 intakes, `live.applicant2@`, `demo.b2..b15@`) for retaking a recording after the irreversible steps; set 1 is untouched. Nothing was deleted; the leftover `E2E ...` intakes are still in the recruiter list. Committed 2026-11-28 (the demo document images in the project root are not). Once the Nov intake is confirmed it cannot be undone (no corrections in v1), so rerunning needs a fresh database or new titles.
 
+## More changes 2026-11-29 (committed)
+- Title bands get a bottom line in dark mode: `--band-edge` token (transparent in light, `#333` in dark), on all 16 bands.
+
 ## Login and signup layout (2026-11-29, committed)
 - The yellow edge on the "Ready to apply?" strip is now on top and bottom (`border-y-4`).
 - `/login` and `/signup` moved to the `app/(auth)` route group (same URLs): navbar kept, no footer. The navbar's Suspense setup is now `components/site/SiteHeader.tsx`, used by both layouts.
