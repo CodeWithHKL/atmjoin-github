@@ -28,6 +28,7 @@ export const ACCESSIBILITY_SECTIONS: LegalSectionContent[] = [
       "Choose light, dark or system mode. Your choice is remembered on your device.",
       "Use the site on a phone, tablet or computer. The layout adapts to narrow screens.",
       "Move through every page with a keyboard. The item in focus always has a visible outline.",
+      'Skip the menu. Press Tab at the top of any page and choose "Skip to main content".',
       "Use a screen reader. Pages have headings and landmarks, every form field has a label, and messages such as errors and search results are read out when they appear.",
       "Pause the slideshow on the home page.",
       "Show or hide what you type in a password field.",
@@ -40,7 +41,6 @@ export const ACCESSIBILITY_SECTIONS: LegalSectionContent[] = [
     id: "known-issues",
     title: "Known issues",
     points: [
-      'There is no "Skip to main content" link yet, so keyboard users move through the menu on every page before reaching the content.',
       "Two short animations still play when your device asks for less motion: the circle that spreads when you switch the theme, and the menu bar sliding away as you scroll.",
       "The login and signup forms sit over a photo. Over the darkest parts of it, a few field borders and the password strength bar are fainter than they should be. Each strength level also has a written label.",
       "Documents that applicants upload, such as scanned certificates, are images. A screen reader cannot read their contents.",

@@ -70,3 +70,17 @@ test("the sitemap lists the menu's pages and the footer pages, and every link op
     expect(response.status(), href).toBe(200);
   }
 });
+
+test("the first Tab shows a skip link that moves focus past the navbar", async ({ page }) => {
+  for (const path of ["/", "/login"]) {
+    await page.goto(path);
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    await page.keyboard.press("Tab");
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+    await expect(skip).not.toBeInViewport();
+  }
+});

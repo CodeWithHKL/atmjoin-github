@@ -221,3 +221,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Built from the navbar menu, which moved from `SiteNavbar.tsx` to `components/site/menu.ts` (a plain module, so a Server Component can read it). Every menu section with subpages is a group with a linked heading; then "Your account" (log in, sign up) and "This site" (home, privacy policy, accessibility, sitemap). Home sits under "This site" because it has no subpages.
 - Signed-in pages and intake detail pages are left out: visitors cannot open the first, and the second change all the time (they are reached from the intake list).
 - No `sitemap.xml` for search engines: the prototype is not meant to be indexed.
+
+## 2026-11-29 (Skip link)
+- "Skip to main content" (WCAG 2.4.1, level A) is the first Tab stop on every page: `components/site/SkipLink.tsx`, rendered by `SiteFrame`, text in `lib/messages/en.ts`. Hidden until focused, then a yellow button (`--accent` / `--on-accent`) in the top-left corner above the fixed navbar. Nothing changes for mouse and touch users.
+- Both layouts give `<main>` the id `main-content` and `tabIndex={-1}`, so following the link moves keyboard focus into the content, not only the scroll position. `site.css` drops the focus outline on that element only, so no frame appears around the page body after the jump.
+- Removed from the accessibility statement's known issues, and listed under "What you can do".

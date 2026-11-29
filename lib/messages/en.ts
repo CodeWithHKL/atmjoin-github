@@ -11,6 +11,7 @@ export const messages = {
   recruiter: recruiterMessages,
   admin: adminMessages,
   findYourFit: findYourFitMessages,
+  skipToContent: "Skip to main content",
   notApplicant: "This page is for applicant accounts.",
   pagination: {
     showing: (from: number, to: number, total: number, noun: string) =>

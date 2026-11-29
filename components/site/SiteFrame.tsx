@@ -1,6 +1,7 @@
 "use client";
 
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { SkipLink } from "./SkipLink";
 import "./site.css";
 
 const WIPE_TARGETS =
@@ -20,6 +21,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen" onPointerOver={setWipeOrigin} onPointerOut={setWipeOrigin}>
+      <SkipLink />
       {children}
     </div>
   );

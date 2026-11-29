@@ -2,6 +2,11 @@
   outline: 2px solid var(--fg);
   outline-offset: 2px;
 }
+/* The skip link focuses <main> (tabindex -1) so the next Tab starts in the content. An outline around the whole
+   page body there would only look like a glitch. */
+#main-content:focus-visible {
+  outline: none;
+}
 
 /* Tabs: label is a real link, the chevron is a separate toggle button */
 .nd-tab-item {
