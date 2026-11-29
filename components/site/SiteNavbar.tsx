@@ -9,7 +9,7 @@ import {
   useTransition,
 } from "react";
 import { BRANCHES } from "../branches/data";
-import { MENU } from "./menu";
+import { MENU, type MenuItem } from "./menu";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { flushSync } from "react-dom";
@@ -22,6 +22,24 @@ import type { CSSProperties } from "react";
 import "./site.css";
 
 type Role = "applicant" | "recruiter" | "super_admin";
+
+/** "staff" is the recruiter and super admin pages: the bar shows the role's own menu instead of the public one. */
+export type NavbarVariant = "public" | "staff";
+
+// The role's own sections, shown in the bar on staff pages
+const STAFF_MENU: Record<"recruiter" | "super_admin", MenuItem[]> = {
+  recruiter: [
+    { label: "Intakes", href: "/recruiter/intakes" },
+    { label: "Applicants", href: "/recruiter/applicants" },
+    { label: "Analytics", href: "/recruiter/analytics" },
+  ],
+  super_admin: [
+    { label: "Metrics", href: "/admin/metrics" },
+    { label: "Recruiters", href: "/admin/recruiters" },
+    { label: "Audit log", href: "/admin/audit" },
+    { label: "Look up", href: "/admin/lookup" },
+  ],
+};
 type Theme = "system" | "light" | "dark";
 
 // Links per role. The first signed-in link becomes the main button.
@@ -44,7 +62,11 @@ const DASHBOARD_HREF: Record<Role, string> = {
   super_admin: "/admin/metrics",
 };
 
+// Staff pages already show the role's sections in the bar; the account menu keeps the way back to the public site
+const STAFF_ACCOUNT_LINKS = ["View public site", "Logout"];
+
 const LINK_HREF: Record<string, string> = {
+  "View public site": "/",
   "My applications": "/applications",
   Documents: "/documents",
   Notifications: "/notifications",
@@ -97,7 +119,24 @@ function Lbl({ children }: { children: React.ReactNode }) {
 // The recruiter's button takes their branch colour, the same colours as the branch cards
 const BRANCH_SLUG: Record<Branch, string> = { ARMY: "army", NAVY: "navy", AIR_FORCE: "air-force" };
 
-export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?: Branch | null }) {
+export function SiteNavbar({
+  role,
+  branch = null,
+  email = null,
+  variant = "public",
+}: {
+  role: Role | null;
+  branch?: Branch | null;
+  /** Shown in the account menu on staff pages. */
+  email?: string | null;
+  variant?: NavbarVariant;
+}) {
+  const staffRole =
+    variant === "staff" && (role === "recruiter" || role === "super_admin") ? role : null;
+  // While the session loads on a staff page: only the logo and the theme, so the public menu never flashes
+  const bare = variant === "staff" && role === null;
+  const menu: MenuItem[] = staffRole ? STAFF_MENU[staffRole] : bare ? [] : MENU;
+  const homeHref = staffRole ? DASHBOARD_HREF[staffRole] : "/";
   const branchInfo =
     role === "recruiter" && branch
       ? BRANCHES.find((b) => b.slug === BRANCH_SLUG[branch])
@@ -239,7 +278,7 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
         <div className="relative z-50 border-b border-(--line) bg-(--bg)">
           <div className="flex h-16 xl:h-[88px]">
             <Link
-              href="/"
+              href={homeHref}
               className="flex flex-1 items-center pl-4 pr-3 text-xl font-bold uppercase tracking-wider sm:pl-6 lg:flex-none lg:border-r lg:border-(--line) lg:px-8"
             >
               ATM<span className="text-(--accent)">JOIN</span>
@@ -250,7 +289,7 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                 className="flex h-full"
                 onPointerLeave={(e) => e.pointerType === "mouse" && setOpenTab(null)}
               >
-                {MENU.map((m, i) => {
+                {menu.map((m, i) => {
                   const active = openTab === i;
                   const current = inSection(pathname, m.href);
                   return (
@@ -349,7 +388,49 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                 )}
               </button>
 
-              {links.length ? (
+              {bare ? null : staffRole ? (
+                <div ref={acctRef} className="relative flex self-stretch">
+                  <button
+                    ref={acctBtnRef}
+                    type="button"
+                    className="nd-icon-btn"
+                    aria-expanded={acctOpen}
+                    aria-controls="nd-acct-menu"
+                    aria-label="Account menu"
+                    onClick={() => setAcctOpen((o) => !o)}
+                  >
+                    <User size={22} aria-hidden />
+                  </button>
+                  <div id="nd-acct-menu" className="nd-acct-menu" hidden={!acctOpen}>
+                    {/* Who is signed in, and for a recruiter which branch they work on */}
+                    <div className="min-w-64 border-b border-(--line) px-4 py-3 normal-case tracking-normal">
+                      {email && <p className="text-sm font-semibold [overflow-wrap:anywhere]">{email}</p>}
+                      <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-(--muted)">
+                        {staffRole === "recruiter" && branch
+                          ? `${BUTTON_LABELS.recruiter} · ${messages.admin.branch[branch]}`
+                          : BUTTON_LABELS[staffRole]}
+                      </p>
+                    </div>
+                    <ul>
+                      {STAFF_ACCOUNT_LINKS.map((l) => (
+                        <li key={l}>
+                          {l === "Logout" ? (
+                            <button
+                              type="button"
+                              className="nd-logout w-full text-left"
+                              onClick={confirmLogout}
+                            >
+                              {l}
+                            </button>
+                          ) : (
+                            <a href={linkHref(l)}>{l}</a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : links.length ? (
                 <>
                   <div ref={acctRef} className="relative flex self-stretch">
                     <button
@@ -414,28 +495,30 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                 </>
               )}
 
-              <button
-                type="button"
-                className="nd-burger flex w-14 items-center justify-center border-l border-(--line) sm:w-16 lg:hidden"
-                aria-label="Menu"
-                aria-expanded={mobileOpen}
-                aria-controls="nd-mobile"
-                onClick={() => setMobileOpen((o) => !o)}
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
+              {!bare && (
+                <button
+                  type="button"
+                  className="nd-burger flex w-14 items-center justify-center border-l border-(--line) sm:w-16 lg:hidden"
+                  aria-label="Menu"
+                  aria-expanded={mobileOpen}
+                  aria-controls="nd-mobile"
+                  onClick={() => setMobileOpen((o) => !o)}
                 >
-                  <path className="nd-bar-top" d="M4 7h16" />
-                  <path className="nd-bar-mid" d="M4 12h16" />
-                  <path className="nd-bar-bot" d="M4 17h16" />
-                </svg>
-              </button>
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path className="nd-bar-top" d="M4 7h16" />
+                    <path className="nd-bar-mid" d="M4 12h16" />
+                    <path className="nd-bar-bot" d="M4 17h16" />
+                  </svg>
+                </button>
+              )}
             </div>
           </div>
 
@@ -445,7 +528,7 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
             className="nd-mobile max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-(--line) bg-(--bg) lg:hidden"
           >
             <ul className="divide-y divide-(--line) text-sm font-semibold uppercase tracking-wide">
-              {MENU.map((m, i) =>
+              {menu.map((m, i) =>
                 m.sub ? (
                   <li key={m.label}>
                     <details open={mobileSub === i}>
@@ -491,13 +574,14 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                       className="nd-mlink"
                       href={m.href}
                       aria-current={isHere(pathname, m.href) ? "page" : undefined}
+                      data-current={inSection(pathname, m.href) || undefined}
                     >
                       <Lbl>{m.label}</Lbl>
                     </a>
                   </li>
                 ),
               )}
-              {links.map((l) => (
+              {(staffRole ? STAFF_ACCOUNT_LINKS : links).map((l) => (
                 <li key={l}>
                   {l === "Logout" ? (
                     <button

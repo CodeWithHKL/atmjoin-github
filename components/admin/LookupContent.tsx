@@ -17,7 +17,7 @@ export async function LookupContent({ searchParams }: { searchParams: Promise<Pa
   const result = await lookUpApplication(code);
 
   return (
-    <AdminPage active="lookup" title={text.title} intro={text.intro}>
+    <AdminPage title={text.title} intro={text.intro}>
       <form action="/admin/lookup" className="flex max-w-2xl flex-wrap items-end gap-4">
         <div className="min-w-60 flex-1">
           <label htmlFor="code" className="block text-sm font-semibold">

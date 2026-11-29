@@ -1,12 +1,6 @@
 // Text for the super admin screens.
 export const adminMessages = {
   notAdmin: "This page is for super admin accounts.",
-  nav: {
-    metrics: "Metrics",
-    recruiters: "Recruiters",
-    audit: "Audit log",
-    lookup: "Look up",
-  },
   branch: { ARMY: "Army (TDM)", NAVY: "Navy (TLDM)", AIR_FORCE: "Air Force (TUDM)" },
   metrics: {
     title: "Cross-branch metrics",

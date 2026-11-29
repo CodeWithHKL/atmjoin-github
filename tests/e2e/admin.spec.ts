@@ -12,7 +12,8 @@ test("metrics show counts for all three branches and no personal data", async ({
   for (const branch of ["Army (TDM)", "Navy (TLDM)", "Air Force (TUDM)"]) {
     await expect(page.getByRole("heading", { name: branch })).toBeVisible();
   }
-  await expect(page.getByText("@demo.atmjoin.test")).toHaveCount(0);
+  // The page itself; the account menu names the signed-in admin
+  await expect(page.getByRole("main").getByText("@demo.atmjoin.test")).toHaveCount(0);
 });
 
 test("the branch filter compares all, some, or one branch with charts", async ({ page }) => {

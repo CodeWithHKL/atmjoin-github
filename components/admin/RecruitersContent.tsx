@@ -49,7 +49,7 @@ export async function RecruitersContent({ searchParams }: { searchParams: Promis
   };
 
   return (
-    <AdminPage active="recruiters" title={text.title} intro={text.intro}>
+    <AdminPage title={text.title} intro={text.intro}>
       <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
         {text.createTitle}
       </h2>

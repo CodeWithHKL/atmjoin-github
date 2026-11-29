@@ -75,6 +75,7 @@
 /* Current page: its tab, dropdown link and mobile entries stay underlined */
 .nd-tab-item[data-current] .nd-tab-link .nd-lbl::after,
 .nd-mobile a[aria-current="page"] .nd-lbl::after,
+.nd-mobile a[data-current] .nd-lbl::after,
 .nd-mobile summary[data-current] .nd-lbl::after {
   transform: scaleX(1);
 }
