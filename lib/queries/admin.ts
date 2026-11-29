@@ -35,6 +35,8 @@ const recruiterFilterSchema = z.object({
 export interface RecruiterRow {
   id: string;
   email: string;
+  fullName: string;
+  serviceNumber: string;
   branch: Branch;
   active: boolean;
   createdAt: Date;
@@ -47,25 +49,49 @@ export async function listRecruiters(rawFilters: unknown): Promise<Page<Recruite
     role: "recruiter",
     ...(filters.branch ? { branch: filters.branch } : {}),
     ...(filters.active !== undefined ? { active: filters.active } : {}),
-    ...(filters.q ? { email: { contains: filters.q, mode: "insensitive" } } : {}),
+    // Part of the email, the name or the service number
+    ...(filters.q
+      ? {
+          OR: [
+            { email: { contains: filters.q, mode: "insensitive" } },
+            { fullName: { contains: filters.q, mode: "insensitive" } },
+            { serviceNumber: { contains: filters.q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
   };
   const [rows, total] = await Promise.all([
     prisma.user.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       ...pageWindow(filters.page),
-      select: { id: true, email: true, branch: true, active: true, createdAt: true },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        serviceNumber: true,
+        branch: true,
+        active: true,
+        createdAt: true,
+      },
     }),
     prisma.user.count({ where }),
   ]);
-  // The branch is guaranteed for recruiters by a database CHECK constraint.
-  const items = rows.map((row) => ({ ...row, branch: row.branch as Branch }));
+  // Branch, name and service number are guaranteed for recruiters by database CHECK constraints.
+  const items = rows.map((row) => ({
+    ...row,
+    branch: row.branch as Branch,
+    fullName: row.fullName ?? "",
+    serviceNumber: row.serviceNumber ?? "",
+  }));
   return buildPage(items, total, filters.page);
 }
 
 export interface RecruiterDetail {
   id: string;
   email: string;
+  fullName: string;
+  serviceNumber: string;
   branch: Branch;
   active: boolean;
   createdAt: Date;
@@ -85,6 +111,8 @@ export async function getRecruiterDetail(userId: string): Promise<RecruiterDetai
     select: {
       id: true,
       email: true,
+      fullName: true,
+      serviceNumber: true,
       branch: true,
       active: true,
       createdAt: true,
@@ -112,7 +140,9 @@ export async function getRecruiterDetail(userId: string): Promise<RecruiterDetai
   return {
     id: user.id,
     email: user.email,
-    // The branch is guaranteed for recruiters by a database CHECK constraint.
+    // Branch, name and service number are guaranteed for recruiters by database CHECK constraints.
+    fullName: user.fullName ?? "",
+    serviceNumber: user.serviceNumber ?? "",
     branch: user.branch as Branch,
     active: user.active,
     createdAt: user.createdAt,
@@ -215,6 +245,8 @@ export interface AuditRow {
   at: Date;
   actorRole: Role | null;
   actorEmail: string | null;
+  /** Recruiters only: the person's name, shown with their email. */
+  actorName: string | null;
   action: string;
   entityType: string;
   entityId: string;
@@ -233,6 +265,7 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
       ? {
           OR: [
             { actor: { email: { contains: filters.q, mode: "insensitive" } } },
+            { actor: { fullName: { contains: filters.q, mode: "insensitive" } } },
             { action: { contains: filters.q, mode: "insensitive" } },
             { entityType: { contains: filters.q, mode: "insensitive" } },
             { entityId: { startsWith: filters.q } },
@@ -258,7 +291,7 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
       where,
       orderBy: [{ at: "desc" }, { id: "asc" }],
       ...pageWindow(filters.page),
-      include: { actor: { select: { email: true } } },
+      include: { actor: { select: { email: true, fullName: true } } },
     }),
     prisma.auditLog.count({ where }),
   ]);
@@ -267,6 +300,7 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
     at: row.at,
     actorRole: row.actorRole,
     actorEmail: row.actor?.email ?? null,
+    actorName: row.actor?.fullName ?? null,
     action: row.action,
     entityType: row.entityType,
     entityId: row.entityId,

@@ -153,6 +153,7 @@ async function AuditTable({ filters, page }: { filters: Filters; page: string | 
               <tr key={row.id} className="border-b border-(--line) align-top">
                 <td className="py-3 pr-4 whitespace-nowrap">{formatWhen(row.at)}</td>
                 <td className="py-3 pr-4">
+                  {row.actorName && <span className="block font-semibold">{row.actorName}</span>}
                   {row.actorEmail ?? text.system}
                   {row.actorRole && (
                     <span className="block text-(--muted)">{text.roles[row.actorRole]}</span>

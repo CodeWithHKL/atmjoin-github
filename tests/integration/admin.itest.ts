@@ -1,6 +1,12 @@
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createRecruiter, resetRecruiterPassword, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
+import {
+  createRecruiter,
+  resetRecruiterPassword,
+  setRecruiterActive,
+  setRecruiterBranch,
+  updateRecruiterDetails,
+} from "@/app/actions/admin";
 import { postAnnouncement } from "@/app/actions/announcement";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/notification";
@@ -43,7 +49,13 @@ async function intakeWithApplicants(recruiterId: string, count: number, title = 
 describe("recruiter account management", () => {
   it("lets only the super admin create recruiters, hashing the temporary password", async () => {
     const admin = await createSuperAdmin();
-    const input = { email: "New.Recruiter@Test.local", temporaryPassword: "Temporary-Pass-1", branch: "NAVY" };
+    const input = {
+      email: "New.Recruiter@Test.local",
+      fullName: "  Siti Mariam binti Yusof ",
+      serviceNumber: "tldm-1234567",
+      temporaryPassword: "Temporary-Pass-1",
+      branch: "NAVY",
+    };
 
     for (const outsider of [null, (await createRecruiterRow("ARMY")).id, (await createApplicant("a1")).id]) {
       signInAs(outsider);
@@ -55,11 +67,27 @@ describe("recruiter account management", () => {
     expect(created).toMatchObject({ ok: true });
     if (!created.ok) return;
     const user = await prisma.user.findUniqueOrThrow({ where: { id: created.userId } });
-    expect(user).toMatchObject({ email: "new.recruiter@test.local", role: "recruiter", branch: "NAVY", active: true });
+    expect(user).toMatchObject({
+      email: "new.recruiter@test.local",
+      // Trimmed, and the service number is kept in capitals
+      fullName: "Siti Mariam binti Yusof",
+      serviceNumber: "TLDM-1234567",
+      role: "recruiter",
+      branch: "NAVY",
+      active: true,
+    });
     expect(user.passwordHash).not.toContain("Temporary-Pass-1");
     expect(await bcrypt.compare("Temporary-Pass-1", user.passwordHash)).toBe(true);
 
     expect(await createRecruiter(input)).toEqual({ ok: false, error: "email_taken" });
+    // The service number identifies one person
+    expect(await createRecruiter({ ...input, email: "other@test.local" })).toEqual({
+      ok: false,
+      error: "service_number_taken",
+    });
+    for (const bad of [{ fullName: "" }, { serviceNumber: "" }, { serviceNumber: "TDM 123" }, { serviceNumber: "!!" }]) {
+      expect(await createRecruiter({ ...input, email: "z@test.local", ...bad })).toEqual({ ok: false, error: "invalid" });
+    }
     expect(await createRecruiter({ ...input, email: "x@test.local", temporaryPassword: "short" })).toEqual({ ok: false, error: "invalid" });
     expect(await createRecruiter({ ...input, email: "y@test.local", branch: "MARINES" })).toEqual({ ok: false, error: "invalid" });
 
@@ -158,6 +186,40 @@ describe("a recruiter's own page", () => {
         error: "forbidden",
       });
     }
+  });
+
+  it("corrects a recruiter's name and service number, audited by field name, and finds them by either", async () => {
+    const admin = await createSuperAdmin();
+    const recruiter = await createRecruiterRow("ARMY");
+    const other = await createRecruiterRow("NAVY");
+    signInAs(admin.id);
+
+    expect(
+      await updateRecruiterDetails({ userId: recruiter.id, fullName: "Recruiter army", serviceNumber: "TEST-ARMY" }),
+    ).toEqual({ ok: false, error: "no_change" });
+    expect(
+      await updateRecruiterDetails({ userId: recruiter.id, fullName: "Hafiz bin Omar", serviceNumber: "TEST-ARMY" }),
+    ).toEqual({ ok: true });
+    const entry = await prisma.auditLog.findFirstOrThrow({ where: { action: "recruiter.update" } });
+    expect(entry.changedFields).toEqual(["fullName"]);
+    expect(JSON.stringify(entry)).not.toContain("Hafiz");
+    // Someone else's number is refused; an applicant is not a recruiter
+    expect(
+      await updateRecruiterDetails({ userId: recruiter.id, fullName: "Hafiz bin Omar", serviceNumber: other.serviceNumber! }),
+    ).toEqual({ ok: false, error: "service_number_taken" });
+    const applicant = await createApplicant("not-recruiter");
+    expect(
+      await updateRecruiterDetails({ userId: applicant.id, fullName: "Someone", serviceNumber: "TDM-9" }),
+    ).toEqual({ ok: false, error: "not_found" });
+
+    expect((await listRecruiters({ q: "hafiz" })).items.map((row) => row.id)).toEqual([recruiter.id]);
+    expect((await listRecruiters({ q: "test-navy" })).items.map((row) => row.id)).toEqual([other.id]);
+    expect((await getRecruiterDetail(recruiter.id))?.fullName).toBe("Hafiz bin Omar");
+
+    signInAs(recruiter.id);
+    expect(
+      await updateRecruiterDetails({ userId: recruiter.id, fullName: "Me", serviceNumber: "TDM-1" }),
+    ).toEqual({ ok: false, error: "forbidden" });
   });
 
   it("shows the account, when its password was last set, its work and recent activity", async () => {
@@ -295,6 +357,9 @@ describe("audit log view", () => {
     const byRecruiter = await listAuditLog({ q: recruiter.email.slice(0, 6) });
     expect(byRecruiter.total).toBeGreaterThan(25);
     expect(byRecruiter.items.every((row) => row.actorEmail === recruiter.email)).toBe(true);
+    // Recruiters are named next to their email, and can be found by name too
+    expect(byRecruiter.items[0].actorName).toBe("Recruiter army");
+    expect((await listAuditLog({ q: "recruiter ARMY" })).total).toBe(byRecruiter.total);
     // ...the entity type
     expect((await listAuditLog({ q: "intake" })).items.some((row) => row.entityType === "Intake")).toBe(true);
     // ...or the start of the entity id
@@ -326,7 +391,13 @@ describe("audit log view", () => {
   it("cannot be edited or deleted, even by direct database access", async () => {
     const admin = await createSuperAdmin();
     signInAs(admin.id);
-    await createRecruiter({ email: "r@test.local", temporaryPassword: "Temporary-Pass-1", branch: "ARMY" });
+    await createRecruiter({
+      email: "r@test.local",
+      fullName: "Audit Recruiter",
+      serviceNumber: "TDM-0000001",
+      temporaryPassword: "Temporary-Pass-1",
+      branch: "ARMY",
+    });
     const entry = await prisma.auditLog.findFirstOrThrow();
     await expect(prisma.auditLog.update({ where: { id: entry.id }, data: { action: "tampered" } })).rejects.toThrow();
     await expect(prisma.auditLog.delete({ where: { id: entry.id } })).rejects.toThrow();

@@ -21,7 +21,14 @@ export async function resetDatabase(): Promise<void> {
 
 export async function createRecruiter(branch: Branch, tag = branch.toLowerCase()) {
   return prisma.user.create({
-    data: { email: `${tag}@test.local`, passwordHash: "x", role: "recruiter", branch },
+    data: {
+      email: `${tag}@test.local`,
+      fullName: `Recruiter ${tag}`,
+      serviceNumber: `TEST-${tag.toUpperCase().replace(/[^A-Z0-9]/g, "")}`,
+      passwordHash: "x",
+      role: "recruiter",
+      branch,
+    },
   });
 }
 
@@ -105,7 +112,10 @@ export async function createSuperAdmin(tag = "admin") {
 
 /** Applies the way the UI does: with the intake's own code as the typed confirmation. */
 export async function applyConfirmed(intakeId: string, answers: unknown = {}) {
-  const intake = await prisma.intake.findUnique({ where: { id: intakeId }, select: { code: true } });
+  const intake = await prisma.intake.findUnique({
+    where: { id: intakeId },
+    select: { code: true },
+  });
   return applyToIntake(intakeId, answers, intake?.code ?? "");
 }
 

@@ -113,11 +113,16 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   page,
   browser,
 }) => {
-  const email = `e2e.recruiter.${Date.now()}@example.test`;
+  const stamp = Date.now();
+  const email = `e2e.recruiter.${stamp}@example.test`;
+  const name = `E2E Recruiter ${stamp}`;
+  const serviceNumber = `E2E-${stamp}`;
   const password = "temporary-password-123";
   await logInAs(page, ADMIN);
   await page.goto("/admin/recruiters");
 
+  await page.getByLabel("Full name", { exact: true }).fill(name);
+  await page.getByLabel("Service number", { exact: true }).fill(serviceNumber);
   await page.getByLabel("Email", { exact: true }).first().fill(email);
   await page.getByLabel("Temporary password").fill(password);
   await page.getByLabel("Branch", { exact: true }).selectOption("NAVY");
@@ -141,9 +146,19 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
 
   // Search for the new account and open its page
   await page.goto(`/admin/recruiters?q=${encodeURIComponent(email)}`);
-  await page.getByRole("listitem").filter({ hasText: email }).getByRole("link", { name: email }).click();
-  await expect(page.getByRole("heading", { level: 1, name: email })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Account" })).toContainText("Navy (TLDM)");
+  const row = page.getByRole("listitem").filter({ hasText: email });
+  await expect(row).toContainText(serviceNumber);
+  await row.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  const account = page.getByRole("region", { name: "Account" });
+  await expect(account).toContainText("Navy (TLDM)");
+  await expect(account).toContainText(serviceNumber);
+
+  // A misspelled name is corrected on the same page
+  await page.locator("#edit-recruiter-name").fill(`${name} Corrected`);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Details saved.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: `${name} Corrected` })).toBeVisible();
 
   // A forgotten password is replaced with a new temporary one; the old one stops working
   const newPassword = "brand-new-password-456";

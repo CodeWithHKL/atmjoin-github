@@ -32,13 +32,19 @@ export const adminMessages = {
     trackLabel: "Track",
     allTracks: "All tracks",
     yearFilterHint: "Intakes are counted in the year they open.",
-    comparing: (names: string, year: string, track: string) => `Comparing ${names}, ${year}, ${track}`,
+    comparing: (names: string, year: string, track: string) =>
+      `Comparing ${names}, ${year}, ${track}`,
     showing: (name: string, year: string, track: string) => `Showing ${name}, ${year}, ${track}`,
     trackText: (track: string | null) => (track === null ? "all tracks" : `${track} intakes`),
     yearText: (year: number | "all") => (year === "all" ? "all years" : String(year)),
     noDataForYear: (year: number) => `No intakes opened in ${year} have applications yet.`,
     noDataForFilters: "No applications match these filters yet.",
-    tiles: { applications: "Applications", selected: "Selected", acceptedOffers: "Accepted offers", placesHeld: "Places held" },
+    tiles: {
+      applications: "Applications",
+      selected: "Selected",
+      acceptedOffers: "Accepted offers",
+      placesHeld: "Places held",
+    },
     statusTitle: "Applications by status",
     statusHelp: "Every application of the chosen branches, by where it stands now.",
     stageTitle: "Applicants who reached each stage",
@@ -62,6 +68,9 @@ export const adminMessages = {
     createIntro:
       "Hand the temporary password over yourself. If it is forgotten, set a new one on the recruiter's page.",
     email: "Email",
+    fullName: "Full name",
+    serviceNumber: "Service number",
+    serviceNumberHint: "Letters, digits and dashes, for example TDM-1234567. Mock data only.",
     password: "Temporary password",
     passwordHint: (min: number) => `At least ${min} characters.`,
     branch: "Branch",
@@ -73,7 +82,7 @@ export const adminMessages = {
     all: "All",
     active: "Active",
     inactive: "Inactive",
-    search: "Search by email",
+    search: "Search by name, email or service number",
     searchButton: "Search",
     empty: "No recruiters match.",
     moveTo: "Move to",
@@ -88,6 +97,12 @@ export const adminMessages = {
     open: "View details",
     detailTitle: "Recruiter",
     accountTitle: "Account",
+    editTitle: "Name and service number",
+    editIntro:
+      "Correct a misspelled name or a wrong service number. The audit log records which field changed.",
+    saveDetails: "Save changes",
+    savingDetails: "Saving...",
+    detailsSaved: "Details saved.",
     status: "Status",
     createdAt: "Created",
     passwordSetAt: "Password last set",
@@ -109,10 +124,12 @@ export const adminMessages = {
     noActivity: "No activity yet.",
     allActivity: "See all in the audit log",
     errors: {
-      invalid: "Check the email, a password of enough length, and the branch.",
+      invalid:
+        "Check the email, the full name, the service number (letters, digits and dashes), a password of enough length, and the branch.",
       forbidden: "Log in as a super admin to do this.",
       not_found: "That account could not be found.",
       email_taken: "An account with this email already exists.",
+      service_number_taken: "Another recruiter already has this service number.",
       no_change: "Nothing changed.",
     } as Record<string, string>,
   },
@@ -121,7 +138,7 @@ export const adminMessages = {
     intro:
       "Every write is recorded with the fields changed, never their values. The log cannot be edited.",
     search: "Search actor, action or entity",
-    searchHint: "Part of an email, an action such as withdraw, or an entity such as Intake.",
+    searchHint: "Part of a name or email, an action such as withdraw, or an entity such as Intake.",
     role: "Role",
     from: "From",
     to: "To",
@@ -140,12 +157,14 @@ export const adminMessages = {
   // The super admin's Applicants menu: the recruiters' list, across every branch
   applicants: {
     title: "Applicants",
-    intro: "Everyone who has applied to any branch, newest first, with every application they made.",
+    intro:
+      "Everyone who has applied to any branch, newest first, with every application they made.",
     applications: (n: number) => `${n} ${n === 1 ? "application" : "applications"}`,
     detailsIntro:
       "As submitted with their latest application. Each application keeps its own copy.",
     applicationsTitle: "Applications",
-    applicationsIntro: "Newest first, across every branch, with the Medical result where one is entered.",
+    applicationsIntro:
+      "Newest first, across every branch, with the Medical result where one is entered.",
     medicalTitle: "Medical",
     noMedical: "No medical result yet.",
     height: (cm: number) => `${cm} cm`,

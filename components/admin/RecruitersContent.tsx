@@ -120,8 +120,11 @@ async function RecruiterList({ filters, page }: { filters: Filters; page: string
               <div>
                 {/* Moving, deactivating and new passwords are on the recruiter's own page */}
                 <Link href={`/admin/recruiters/${recruiter.id}`} className="nd-sub font-bold">
-                  {recruiter.email}
+                  {recruiter.fullName}
                 </Link>
+                <p className="mt-1 text-sm">
+                  {recruiter.serviceNumber} · {recruiter.email}
+                </p>
                 <p className="mt-1 text-sm text-(--muted)">
                   {messages.admin.branch[recruiter.branch]} ·{" "}
                   {recruiter.active ? text.active : text.inactive} ·{" "}

@@ -126,12 +126,15 @@ export function SiteNavbar({
   role,
   branch = null,
   email = null,
+  name = null,
   variant = "public",
 }: {
   role: Role | null;
   branch?: Branch | null;
   /** Shown in the account menu on staff pages. */
   email?: string | null;
+  /** A recruiter's full name, shown above the email on staff pages. */
+  name?: string | null;
   variant?: NavbarVariant;
 }) {
   const staffRole =
@@ -432,8 +435,13 @@ export function SiteNavbar({
                         />
                       )}
                       <div className="min-w-0">
+                        {name && <p className="font-semibold [overflow-wrap:anywhere]">{name}</p>}
                         {email && (
-                          <p className="text-sm font-semibold [overflow-wrap:anywhere]">{email}</p>
+                          <p
+                            className={`text-sm [overflow-wrap:anywhere] ${name ? "text-(--muted)" : "font-semibold"}`}
+                          >
+                            {email}
+                          </p>
                         )}
                         <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-(--muted)">
                           {staffRole === "recruiter" && branch

@@ -17,6 +17,8 @@ const BRANCHES = Object.values(Branch);
 export function CreateRecruiterForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [serviceNumber, setServiceNumber] = useState("");
   const [password, setPassword] = useState("");
   const [branch, setBranch] = useState<Branch>("ARMY");
   const [message, setMessage] = useState<ActionMessage | null>(null);
@@ -24,10 +26,18 @@ export function CreateRecruiterForm() {
 
   const submit = () =>
     startTransition(async () => {
-      const result = await createRecruiter({ email, temporaryPassword: password, branch });
+      const result = await createRecruiter({
+        email,
+        fullName,
+        serviceNumber,
+        temporaryPassword: password,
+        branch,
+      });
       if (result.ok) {
         // The password is cleared so it does not stay on screen after it has been handed over
         setEmail("");
+        setFullName("");
+        setServiceNumber("");
         setPassword("");
         setMessage({ ok: true, text: text.created });
         router.refresh();
@@ -44,6 +54,25 @@ export function CreateRecruiterForm() {
       }}
       className="grid max-w-3xl gap-4 sm:grid-cols-2"
     >
+      <TextField
+        id="recruiter-name"
+        label={text.fullName}
+        autoComplete="off"
+        maxLength={120}
+        value={fullName}
+        onChange={(event) => setFullName(event.target.value)}
+        required
+      />
+      <TextField
+        id="recruiter-service-number"
+        label={text.serviceNumber}
+        hint={text.serviceNumberHint}
+        autoComplete="off"
+        maxLength={24}
+        value={serviceNumber}
+        onChange={(event) => setServiceNumber(event.target.value)}
+        required
+      />
       <TextField
         id="recruiter-email"
         type="email"

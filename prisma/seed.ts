@@ -71,13 +71,21 @@ async function main(): Promise<void> {
     create: { email: "admin@demo.atmjoin.test", passwordHash, role: "super_admin" },
   });
 
+  // Fake names and service numbers; the DEMO prefix keeps them from looking like real ones
+  const recruiterIdentity: Record<Branch, { fullName: string; serviceNumber: string }> = {
+    ARMY: { fullName: "Ahmad Faizal bin Rahman", serviceNumber: "DEMO-TDM-0001" },
+    NAVY: { fullName: "Nurul Aina binti Hashim", serviceNumber: "DEMO-TLDM-0001" },
+    AIR_FORCE: { fullName: "Daniel Raj a/l Kumar", serviceNumber: "DEMO-TUDM-0001" },
+  };
   const recruiters: Record<Branch, string> = { ARMY: "", NAVY: "", AIR_FORCE: "" };
   for (const branch of ["ARMY", "NAVY", "AIR_FORCE"] as const) {
     const user = await prisma.user.upsert({
       where: { email: `recruiter.${branch.toLowerCase()}@demo.atmjoin.test` },
-      update: {},
+      // Existing databases get the demo identity too (the migration gave them placeholders)
+      update: recruiterIdentity[branch],
       create: {
         email: `recruiter.${branch.toLowerCase()}@demo.atmjoin.test`,
+        ...recruiterIdentity[branch],
         passwordHash,
         role: "recruiter",
         branch,

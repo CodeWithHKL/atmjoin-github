@@ -18,6 +18,7 @@ test("recruiter pages show only the recruiter's menu and no public footer", asyn
   // The account menu names the account and keeps the way back to the public site
   await page.getByRole("button", { name: "Account menu" }).click();
   const account = page.locator("#nd-acct-menu");
+  await expect(account).toContainText("Ahmad Faizal bin Rahman");
   await expect(account).toContainText("recruiter.army@demo.atmjoin.test");
   await expect(account).toContainText("Army (TDM)");
   await expect(account.locator("img")).toHaveAttribute("src", /TDM_Logo/);

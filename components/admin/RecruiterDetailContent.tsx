@@ -6,6 +6,7 @@ import { messages } from "@/lib/messages/en";
 import { getRecruiterDetail } from "@/lib/queries/admin";
 import { AdminPage } from "./AdminPage";
 import { RecruiterAccountActions } from "./RecruiterAccountActions";
+import { RecruiterDetailsForm } from "./RecruiterDetailsForm";
 import { ResetRecruiterPasswordForm } from "./ResetRecruiterPasswordForm";
 
 const text = messages.admin.recruiters;
@@ -38,8 +39,11 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
 
   return (
     <AdminPage
-      title={recruiter.email}
-      breadcrumbs={[{ label: text.title, href: "/admin/recruiters" }, { label: recruiter.email }]}
+      title={recruiter.fullName}
+      breadcrumbs={[
+        { label: text.title, href: "/admin/recruiters" },
+        { label: recruiter.fullName },
+      ]}
     >
       <div className="grid gap-12 lg:grid-cols-2">
         <section aria-labelledby="recruiter-account">
@@ -48,6 +52,8 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
           </h2>
           <Facts
             rows={[
+              { label: text.fullName, value: recruiter.fullName },
+              { label: text.serviceNumber, value: recruiter.serviceNumber },
               { label: text.email, value: recruiter.email },
               { label: text.branch, value: messages.admin.branch[recruiter.branch] },
               { label: text.status, value: recruiter.active ? text.active : text.inactive },
@@ -78,6 +84,13 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
             userId={recruiter.id}
             branch={recruiter.branch}
             active={recruiter.active}
+          />
+          <h3 className="mt-8 font-bold">{text.editTitle}</h3>
+          <p className="mt-1 mb-4 max-w-md text-sm text-(--muted)">{text.editIntro}</p>
+          <RecruiterDetailsForm
+            userId={recruiter.id}
+            fullName={recruiter.fullName}
+            serviceNumber={recruiter.serviceNumber}
           />
           <h3 className="mt-8 font-bold">{text.resetTitle}</h3>
           <p className="mt-1 mb-4 max-w-md text-sm text-(--muted)">{text.resetIntro}</p>

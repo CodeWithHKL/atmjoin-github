@@ -107,15 +107,19 @@ enum RequirementItem {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  role         Role
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  role          Role
   // Required for recruiters, null for applicants and super_admin.
-  branch       Branch?
-  active       Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  branch        Branch?
+  // Recruiters only (CHECK in the 20261130130000 migration): who they are inside the service. The
+  // service number format is a PROPOSED assumption; demo values are fake.
+  fullName      String?
+  serviceNumber String?  @unique
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   profile        ApplicantProfile?
   enteredResults StageResult[]
@@ -435,4 +439,3 @@ model CodeCounter {
   key   String @id
   value Int    @default(0)
 }
-
