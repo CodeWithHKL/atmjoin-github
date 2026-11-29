@@ -1,10 +1,14 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { formatDate } from "@/components/careers/intakes";
 import type { DocumentKind } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { listApplicationDocuments } from "@/lib/queries/documents";
-import { getApplicantSummary, getSubmittedApplicantDetails } from "@/lib/queries/recruiter-applicant";
+import {
+  getApplicantSummary,
+  getSubmittedApplicantDetails,
+} from "@/lib/queries/recruiter-applicant";
 import { getApplicationSubmission } from "@/lib/queries/requirements";
 import { ApplicantSubmission } from "./ApplicantSubmission";
 import { IntakeWorkspace } from "./IntakeWorkspace";
@@ -50,6 +54,13 @@ export async function ApplicantDocuments({
               {summary.code} · {text.status[summary.status]} · {text.stage}:{" "}
               {messages.stage[summary.currentStage]}
             </p>
+
+            <Link
+              href={`/recruiter/applicants/${summary.applicantId}`}
+              className="nd-sub mt-2 inline-block text-sm font-semibold"
+            >
+              {messages.recruiter.branchApplicants.allApplications}
+            </Link>
 
             <SubmittedApplicantDetails details={details} />
 

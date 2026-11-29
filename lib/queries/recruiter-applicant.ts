@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 
 export interface ApplicantSummary {
   applicationId: string;
+  /** For the link to all of this person's applications to the branch. */
+  applicantId: string;
   code: string;
   /** Name only: IC number, phone, address and medical data are not part of this summary. */
   applicantName: string;
@@ -23,6 +25,7 @@ export async function getApplicantSummary(
     select: {
       id: true,
       code: true,
+      applicantId: true,
       status: true,
       currentStage: true,
       fullNameAtApply: true,
@@ -31,6 +34,7 @@ export async function getApplicantSummary(
   if (!row) return null;
   return {
     applicationId: row.id,
+    applicantId: row.applicantId,
     code: row.code,
     applicantName: row.fullNameAtApply,
     status: row.status,

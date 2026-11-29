@@ -11,7 +11,7 @@ test("an applicant fills in what an intake asks for and the answers are saved to
     await page.goto(`/careers/intakes/${intake.code}`);
     await expect(page.getByRole("heading", { name: "What you'll need" })).toBeVisible();
     await expect(page.getByText("This intake also asks for:")).toBeVisible();
-    await page.getByRole("link", { name: "Apply now" }).click();
+    await page.getByRole("complementary").getByRole("link", { name: "Apply now" }).click();
     await expect(page).toHaveURL(new RegExp(`/careers/intakes/${intake.code}/apply$`));
     await expect(page.getByText("E2E Person")).toBeVisible();
 

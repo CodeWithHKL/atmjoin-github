@@ -46,7 +46,8 @@ export async function signUpReadyToApply(page: Page): Promise<void> {
 // Applies through the intake's form, which every intake uses, and answers its plain confirmation
 export async function applyThroughForm(page: Page, intakeCode: string): Promise<void> {
   await page.goto(`/careers/intakes/${intakeCode}`);
-  await page.getByRole("link", { name: "Apply now" }).click();
+  // The apply panel's link; the page has other "Apply now" links that lead elsewhere
+  await page.getByRole("complementary").getByRole("link", { name: "Apply now" }).click();
   await expect(page).toHaveURL(new RegExp(`/careers/intakes/${intakeCode}/apply$`));
   await page.getByRole("button", { name: "Submit application" }).click();
   await confirmDialog(page, "Submit application");

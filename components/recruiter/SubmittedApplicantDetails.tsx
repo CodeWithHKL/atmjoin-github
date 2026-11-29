@@ -5,7 +5,17 @@ import type { SubmittedApplicantDetails as Details } from "@/lib/queries/recruit
 const text = messages.recruiter.applicants;
 
 // The application's own copy of the profile: what the intake works from, even if the profile changes later
-export function SubmittedApplicantDetails({ details }: { details: Details }) {
+export function SubmittedApplicantDetails({
+  details,
+  headingLevel = 3,
+  intro = text.detailsIntro,
+}: {
+  details: Details;
+  intro?: string;
+  /** 3 inside the intake workspace, 2 on a page of its own. */
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const rows: { label: string; value: string }[] = [
     { label: text.fullName, value: details.fullName },
     { label: text.icNumber, value: details.icNumber },
@@ -17,16 +27,19 @@ export function SubmittedApplicantDetails({ details }: { details: Details }) {
   ];
   return (
     <section aria-labelledby="applicant-details" className="mt-8">
-      <h3
+      <Heading
         id="applicant-details"
         className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight"
       >
         {text.detailsTitle}
-      </h3>
-      <p className="mt-1 text-sm text-(--muted)">{text.detailsIntro}</p>
+      </Heading>
+      <p className="mt-1 text-sm text-(--muted)">{intro}</p>
       <dl className="mt-4 border-t border-(--line)">
         {rows.map((row) => (
-          <div key={row.label} className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-(--line) py-3">
+          <div
+            key={row.label}
+            className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-(--line) py-3"
+          >
             <dt className="text-(--muted)">{row.label}</dt>
             <dd className="font-semibold">{row.value}</dd>
           </div>

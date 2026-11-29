@@ -9,7 +9,7 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
 
     // Every intake is applied to through its form, which lists the documents that will be sent
     await page.goto(`/careers/intakes/${intake.code}`);
-    await page.getByRole("link", { name: "Apply now" }).click();
+    await page.getByRole("complementary").getByRole("link", { name: "Apply now" }).click();
     const sent = page.getByRole("region", { name: "Documents" });
     await expect(sent.getByText("Uploaded: core.png")).toHaveCount(3);
     await page.getByRole("button", { name: "Submit application" }).click();

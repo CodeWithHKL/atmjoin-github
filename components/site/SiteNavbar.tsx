@@ -27,7 +27,7 @@ type Theme = "system" | "light" | "dark";
 // Links per role. The first signed-in link becomes the main button.
 const ROLES: Record<Role, string[]> = {
   applicant: ["My applications", "Documents", "Notifications", "Profile", "Logout"],
-  recruiter: ["Intakes", "Analytics", "Logout"],
+  recruiter: ["Intakes", "Applicants", "Analytics", "Logout"],
   super_admin: ["Metrics", "Recruiters", "Audit log", "Settings", "Look up", "Logout"],
 };
 
@@ -50,6 +50,7 @@ const LINK_HREF: Record<string, string> = {
   Notifications: "/notifications",
   Profile: "/profile",
   Intakes: "/recruiter/intakes",
+  Applicants: "/recruiter/applicants",
   Analytics: "/recruiter/analytics",
   Metrics: "/admin/metrics",
   Recruiters: "/admin/recruiters",

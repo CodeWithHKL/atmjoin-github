@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { parseApplicantSearch } from "@/lib/applicant-search";
+
+describe("parseApplicantSearch", () => {
+  it("finds nothing to search in an empty box", () => {
+    expect(parseApplicantSearch(undefined)).toBeNull();
+    expect(parseApplicantSearch("   ")).toBeNull();
+  });
+
+  it("reads an application code in any case", () => {
+    expect(parseApplicantSearch(" app-army-2026-0007 ")).toEqual({ by: "code", value: "APP-ARMY-2026-0007" });
+  });
+
+  it("reads a whole IC number with or without dashes and spaces", () => {
+    expect(parseApplicantSearch("030615-14-1234")).toEqual({ by: "ic", value: "030615141234" });
+    expect(parseApplicantSearch("030615 14 1234")).toEqual({ by: "ic", value: "030615141234" });
+    expect(parseApplicantSearch("030615141234")).toEqual({ by: "ic", value: "030615141234" });
+  });
+
+  it("treats anything else, part of an IC number included, as a name", () => {
+    expect(parseApplicantSearch("Siti")).toEqual({ by: "name", value: "Siti" });
+    expect(parseApplicantSearch("030615")).toEqual({ by: "name", value: "030615" });
+  });
+});
