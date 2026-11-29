@@ -14,8 +14,7 @@ type Params = { [key: string]: string | string[] | undefined };
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 interface Filters {
-  action: string;
-  entityType: string;
+  q: string;
   actorRole: string;
   from: string;
   to: string;
@@ -37,8 +36,7 @@ export async function AuditContent({ searchParams }: { searchParams: Promise<Par
   const date = (value: string | undefined) =>
     value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
   const filters: Filters = {
-    action: (first(params.action) ?? "").slice(0, 80),
-    entityType: (first(params.entityType) ?? "").slice(0, 40),
+    q: (first(params.q) ?? "").slice(0, 80),
     actorRole: Object.values(Role).find((value) => value === first(params.actorRole)) ?? "",
     from: date(first(params.from)),
     to: date(first(params.to)),
@@ -46,30 +44,27 @@ export async function AuditContent({ searchParams }: { searchParams: Promise<Par
 
   return (
     <AdminPage title={text.title} intro={text.intro}>
-      <form action="/admin/audit" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div>
-          <label htmlFor="action" className="block text-sm font-semibold">
-            {text.action}
+      <form
+        action="/admin/audit"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]"
+      >
+        <div className="sm:col-span-2 lg:col-span-1">
+          <label htmlFor="q" className="block text-sm font-semibold">
+            {text.search}
           </label>
           <input
-            id="action"
-            name="action"
-            defaultValue={filters.action}
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={filters.q}
             maxLength={80}
+            autoComplete="off"
+            aria-describedby="q-hint"
             className={input}
           />
-        </div>
-        <div>
-          <label htmlFor="entityType" className="block text-sm font-semibold">
-            {text.entityType}
-          </label>
-          <input
-            id="entityType"
-            name="entityType"
-            defaultValue={filters.entityType}
-            maxLength={40}
-            className={input}
-          />
+          <p id="q-hint" className="mt-1 text-sm text-(--muted)">
+            {text.searchHint}
+          </p>
         </div>
         <div>
           <label htmlFor="actorRole" className="block text-sm font-semibold">
@@ -101,7 +96,7 @@ export async function AuditContent({ searchParams }: { searchParams: Promise<Par
           </label>
           <input id="to" name="to" type="date" defaultValue={filters.to} className={input} />
         </div>
-        <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-5">
+        <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-4">
           <button
             type="submit"
             className="nd-btn-wipe nd-btn-solid font-(family-name:--font-rajdhani) sm:px-8"
@@ -122,8 +117,7 @@ export async function AuditContent({ searchParams }: { searchParams: Promise<Par
 
 async function AuditTable({ filters, page }: { filters: Filters; page: string | undefined }) {
   const result = await listAuditLog({
-    action: filters.action || undefined,
-    entityType: filters.entityType || undefined,
+    q: filters.q || undefined,
     actorRole: filters.actorRole || undefined,
     from: filters.from || undefined,
     to: filters.to || undefined,

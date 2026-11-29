@@ -142,8 +142,8 @@ const dateField = z
   .catch(undefined);
 
 const auditFilterSchema = z.object({
-  action: z.string().trim().max(80).optional().catch(undefined),
-  entityType: z.string().trim().max(40).optional().catch(undefined),
+  /** One search over the actor's email, the action, the entity type and the start of the entity id. */
+  q: z.string().trim().max(80).optional().catch(undefined),
   actorRole: z.enum(Role).optional().catch(undefined),
   from: dateField,
   to: dateField,
@@ -167,9 +167,18 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
   await requireRole("super_admin");
   const filters = auditFilterSchema.parse(rawFilters ?? {});
 
+  // Part of a word anywhere, any case; a row matches if any of the four does
   const where: Prisma.AuditLogWhereInput = {
-    ...(filters.action ? { action: { startsWith: filters.action } } : {}),
-    ...(filters.entityType ? { entityType: filters.entityType } : {}),
+    ...(filters.q
+      ? {
+          OR: [
+            { actor: { email: { contains: filters.q, mode: "insensitive" } } },
+            { action: { contains: filters.q, mode: "insensitive" } },
+            { entityType: { contains: filters.q, mode: "insensitive" } },
+            { entityId: { startsWith: filters.q } },
+          ],
+        }
+      : {}),
     ...(filters.actorRole ? { actorRole: filters.actorRole } : {}),
     ...(filters.from || filters.to
       ? {

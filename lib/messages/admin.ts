@@ -96,8 +96,8 @@ export const adminMessages = {
     title: "Audit log",
     intro:
       "Every write is recorded with the fields changed, never their values. The log cannot be edited.",
-    action: "Action starts with",
-    entityType: "Entity type",
+    search: "Search actor, action or entity",
+    searchHint: "Part of an email, an action such as withdraw, or an entity such as Intake.",
     role: "Role",
     from: "From",
     to: "To",

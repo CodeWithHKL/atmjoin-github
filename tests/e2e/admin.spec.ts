@@ -221,3 +221,22 @@ test("a long audit log shows a windowed pager, not a button for every page", asy
   await expect(page).toHaveURL(new RegExp(`page=${last}$`));
   await expect(pager.getByRole("link", { name: `Page ${last}`, exact: true })).toHaveAttribute("aria-current", "page");
 });
+
+test("the audit log searches actor, action and entity from one box", async ({ page }) => {
+  await logInAs(page, ADMIN);
+  await page.goto("/admin/audit");
+  const search = page.getByLabel("Search actor, action or entity");
+  await search.fill("recruiter.army");
+  await page.getByRole("button", { name: "Filter" }).click();
+  await expect(page).toHaveURL(/\/admin\/audit\?q=recruiter\.army/);
+  // Every row on the page was done by that account
+  const actors = page.getByRole("row").locator("td:nth-child(2)");
+  await expect(actors.first()).toContainText("recruiter.army@demo.atmjoin.test");
+  for (const actor of await actors.allInnerTexts()) expect(actor).toContain("recruiter.army@demo.atmjoin.test");
+
+  // An action word works the same way, and the box keeps what was typed
+  await search.fill("publish");
+  await page.getByRole("button", { name: "Filter" }).click();
+  await expect(search).toHaveValue("publish");
+  await expect(page.getByRole("cell", { name: /publish/ }).first()).toBeVisible();
+});

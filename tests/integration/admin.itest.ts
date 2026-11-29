@@ -252,7 +252,7 @@ describe("audit log view", () => {
     expect((await listAuditLog({ from: today, to: today })).total).toBe(all.total);
     expect((await listAuditLog({ from: addDays(today, 1) })).total).toBe(0);
     expect((await listAuditLog({ to: addDays(today, -1) })).total).toBe(0);
-    expect((await listAuditLog({ action: "no.such.action" })).total).toBe(0);
+    expect((await listAuditLog({ q: "no.such.action" })).total).toBe(0);
 
     const firstPage = await listAuditLog({ page: 1 });
     expect(firstPage.pageSize).toBe(20);
