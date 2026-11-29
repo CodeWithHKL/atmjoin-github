@@ -25,7 +25,7 @@ export const messages = {
     confirm: "Confirm",
     areYouSure: "Please check before you continue.",
     typeToConfirm: (number: string) => `Type ${number} to confirm`,
-    typeToConfirmHint: "Type the 6 digits shown above. Spaces do not matter.",
+    typeToConfirmHint: "Type the 6 digits shown above. You can also paste them.",
   },
   logout: {
     title: "Log out?",

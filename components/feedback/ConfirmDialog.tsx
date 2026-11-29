@@ -2,9 +2,9 @@
 
 import { CircleHelp, Trash2, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { fieldClass } from "@/components/auth/TextField";
 import { groupConfirmNumber, matchesConfirmNumber } from "@/lib/confirmation";
 import { messages } from "@/lib/messages/en";
+import { PinInput } from "./PinInput";
 
 export interface ConfirmOptions {
   title: string;
@@ -116,22 +116,19 @@ export function ConfirmDialog({
               >
                 {groupConfirmNumber(expected)}
               </p>
-              <label htmlFor="feedback-dialog-typed" className="block text-sm font-semibold">
+              <label htmlFor="feedback-dialog-typed" className="block text-center text-sm font-semibold">
                 {text.typeToConfirm(groupConfirmNumber(expected))}
               </label>
-              <input
-                id="feedback-dialog-typed"
-                autoFocus
-                autoComplete="off"
-                inputMode="numeric"
-                maxLength={9}
-                spellCheck={false}
-                value={typed}
-                onChange={(event) => setTyped(event.target.value)}
-                aria-describedby="feedback-dialog-typed-hint"
-                className={`${fieldClass} text-center text-xl tracking-[0.2em]`}
-              />
-              <p id="feedback-dialog-typed-hint" className="mt-1 text-xs text-(--muted)">
+              <div className="mt-2">
+                <PinInput
+                  id="feedback-dialog-typed"
+                  autoFocus
+                  value={typed}
+                  onChange={setTyped}
+                  describedBy="feedback-dialog-typed-hint"
+                />
+              </div>
+              <p id="feedback-dialog-typed-hint" className="mt-2 text-center text-xs text-(--muted)">
                 {text.typeToConfirmHint}
               </p>
             </form>

@@ -7,6 +7,11 @@
 #main-content:focus-visible {
   outline: none;
 }
+/* The six-box number field (components/feedback/PinInput.tsx) shows focus on the box to fill next.
+   An outline around the transparent input covering all six boxes would only add a second frame. */
+.pin-input:focus-visible {
+  outline: none;
+}
 
 /* Tabs: label is a real link, the chevron is a separate toggle button */
 .nd-tab-item {
