@@ -13,11 +13,16 @@ const linkClass = "nd-btn-wipe inline-flex items-center font-(family-name:--font
 // What to offer depends on who is looking and on whether the intake is open. The server re-checks all of it when applying.
 export function ApplyPanel({
   intakeId,
+  code,
+  hasRequirements,
   visibility,
   opensAt,
   state,
 }: {
   intakeId: string;
+  code: string;
+  /** Extra items to fill in, so applying needs the form rather than one click. */
+  hasRequirements: boolean;
   visibility: IntakeVisibility;
   opensAt: string;
   state: ApplyPanelState;
@@ -58,7 +63,16 @@ export function ApplyPanel({
     body = (
       <>
         {state.withdrew && <p className="mb-4">{text.applyWithdrew}</p>}
-        <ApplyButton intakeId={intakeId} />
+        {hasRequirements ? (
+          <>
+            <p className="mb-4">{text.applyStartNote}</p>
+            <Link href={`/careers/intakes/${code}/apply`} className={`${linkClass} nd-btn-solid w-full justify-center`}>
+              <span>{text.applyStart}</span>
+            </Link>
+          </>
+        ) : (
+          <ApplyButton intakeId={intakeId} />
+        )}
       </>
     );
   }

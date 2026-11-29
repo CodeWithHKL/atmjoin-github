@@ -10,7 +10,8 @@ Backend and the UI for all three roles are built and committed. The public pages
 - Step 2 done: the documents page has an "Asked for by some intakes" group for the six catalogue kinds. The verified-evidence lock now covers only core and "other" documents. The file cap is 15.
 - Step 3 done: "Additional details" on the profile page, one collapsible block per information item with its own Save and Clear. Field editors live in `components/requirements/` (reused by the apply form). `lib/requirement-drafts.ts` converts between form drafts and catalogue values (unit tested). Browser test `tests/e2e/profile-answers.spec.ts`.
 - Checks after steps 2 and 3: typecheck, lint, 201 unit, 136 integration and all 64 Playwright tests pass on Next 16.4.6.
-- Next: step 4 (apply form at `/careers/[code]/apply`), step 5 (recruiter submission panel with reveal).
+- Step 4 done: the intake page lists "What you'll need" (core plus the intake's extras). For an intake with extras, "Apply now" opens `/careers/intakes/[code]/apply`: read-only details from the profile, the asked-for documents with upload, the information items pre-filled from the profile, the write-back notice, and submit with a confirm dialog. Intakes without extras keep one-click apply. Browser test `tests/e2e/apply-form.spec.ts`; `tests/e2e/open-intake-cli.ts` gained `create-with-requirements`.
+- Next: step 5 (recruiter submission panel with reveal).
 - Test note: Next keeps the previous page hidden in the DOM after navigating (`cacheComponents`), so a test that reuses labels across pages should reload first.
 - Known since before this work: after saving changes on an intake, the "Saved." message disappears at once, because the form remounts from the stored values. Owner was asked whether to fix it.
 

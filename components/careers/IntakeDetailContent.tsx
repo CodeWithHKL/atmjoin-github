@@ -6,6 +6,7 @@ import { CalendarDays, MapPin } from "lucide-react";
 import { toIntake } from "@/components/careers/intakes";
 import { ApplyPanel } from "@/components/careers/ApplyPanel";
 import { IntakeCriteria } from "@/components/careers/IntakeCriteria";
+import { IntakeNeeds } from "@/components/careers/IntakeNeeds";
 import { IntakeSchedule } from "@/components/careers/IntakeSchedule";
 import { FindYourFit } from "@/components/site/FindYourFit";
 import { malaysiaNow } from "@/lib/clock";
@@ -95,11 +96,14 @@ export async function IntakeDetailContent({ params }: { params: Promise<{ code: 
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_22rem]">
           <div className="space-y-12">
             <IntakeCriteria detail={detail} />
+            <IntakeNeeds requirements={detail.requirements} />
             <IntakeSchedule schedule={detail.schedule} />
           </div>
           <aside>
             <ApplyPanel
               intakeId={detail.id}
+              code={detail.code}
+              hasRequirements={detail.requirements.length > 0}
               visibility={detail.visibility}
               opensAt={detail.opensAt}
               state={applyState}

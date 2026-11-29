@@ -255,3 +255,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - The verified-evidence document lock (no replacing or removing once a live application passed Verification) now covers only the core documents and "other" uploads. Catalogue documents stay changeable, because each submitted application keeps its own copy. PROPOSED.
 - The per-applicant file limit rose from 10 to 15 (3 core + 6 catalogue kinds left room for only one "other" upload). Superseded files do not count. PROPOSED.
 - Profile "Additional details": each item saves on its own. The declarations' "I confirm this is true" box is never pre-ticked, so the applicant confirms each time they give or change the answers. PROPOSED.
+
+## 2026-11-29 (Per-intake requirements, Phase B step 4: apply form)
+- Intakes with extra requirements are applied to on their own page, `/careers/intakes/[code]/apply`. Intakes without extras keep the one-click "Apply now". PROPOSED (no reference; built in the profile page's style).
+- On the form, an optional item left empty is sent as "not answered" even if the profile has a saved value; the form always starts from the saved value, so this only happens when the applicant clears it. A required item left empty is stopped on the page and again by the server.
+- Identity and education are shown read-only with a link to the profile page. PROPOSED, as agreed.

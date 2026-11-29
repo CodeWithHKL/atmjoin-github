@@ -17,6 +17,11 @@ export function createOpenIntake(): OpenIntake {
   return JSON.parse(run("create").trim().split("\n").pop() ?? "") as OpenIntake;
 }
 
+// The same intake, asking for an SPM certificate, marital status and declarations, and optionally next of kin
+export function createOpenIntakeWithRequirements(): OpenIntake {
+  return JSON.parse(run("create-with-requirements").trim().split("\n").pop() ?? "") as OpenIntake;
+}
+
 // Completed intakes are not public, so a finished test leaves nothing in the public lists
 export function retireIntake(id: string): void {
   run("retire", id);

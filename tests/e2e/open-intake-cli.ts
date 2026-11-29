@@ -2,13 +2,16 @@ import "dotenv/config";
 import { prisma } from "@/lib/db";
 import { addDays, fromMalaysiaDateTime, malaysiaToday } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
+import type { RequirementItem } from "@/generated/prisma/enums";
 
 const STAGES = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"] as const;
 
 // Run through tsx (see open-intake.ts): the generated Prisma client is ESM, which Playwright's own loader cannot import.
 // A published Army enlistment intake that is open today, created straight in the dev database because the seeded
 // intakes open in the future. Titles are unique per branch, so each run gets its own.
-export async function createOpenIntake(): Promise<{ id: string; code: string; title: string }> {
+export async function createOpenIntake(
+  requirements: { item: RequirementItem; required: boolean }[] = [],
+): Promise<{ id: string; code: string; title: string }> {
   const recruiter = await prisma.user.findUniqueOrThrow({
     where: { email: "recruiter.army@demo.atmjoin.test" },
   });
@@ -47,6 +50,7 @@ export async function createOpenIntake(): Promise<{ id: string; code: string; ti
           ],
         },
         stages: { create: STAGES.map((stage) => ({ stage })) },
+        requirements: { create: requirements },
       },
     });
     return { id: intake.id, code: intake.code, title };
@@ -74,12 +78,24 @@ async function main(): Promise<void> {
   const [command, id] = process.argv.slice(2);
   if (command === "create") {
     console.log(JSON.stringify(await createOpenIntake()));
+  } else if (command === "create-with-requirements") {
+    // A file, two required answers and an optional one: enough to exercise every branch of the apply form
+    console.log(
+      JSON.stringify(
+        await createOpenIntake([
+          { item: "DOC_SPM_CERTIFICATE", required: true },
+          { item: "MARITAL_STATUS", required: true },
+          { item: "DECLARATIONS", required: true },
+          { item: "NEXT_OF_KIN", required: false },
+        ]),
+      ),
+    );
   } else if (command === "close" && id) {
     await closeIntake(id);
   } else if (command === "retire" && id) {
     await retireIntake(id);
   } else {
-    throw new Error("Usage: create | close <id> | retire <id>");
+    throw new Error("Usage: create | create-with-requirements | close <id> | retire <id>");
   }
   await prisma.$disconnect();
 }
