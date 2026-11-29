@@ -127,7 +127,7 @@ export async function listStageWorklist(
         outcome: true,
         remark: true,
         lockedAt: true,
-        application: { select: { id: true, code: true, applicantId: true, applicant: { select: { fullName: true } } } },
+        application: { select: { id: true, code: true, applicantId: true, fullNameAtApply: true } },
       },
     }),
     prisma.stageResult.count({ where }),
@@ -145,7 +145,7 @@ export async function listStageWorklist(
   const items = rows.map((row) => ({
     applicationId: row.application.id,
     applicationCode: row.application.code,
-    applicantName: row.application.applicant.fullName,
+    applicantName: row.application.fullNameAtApply,
     outcome: row.outcome,
     remark: row.remark,
     locked: row.lockedAt !== null,

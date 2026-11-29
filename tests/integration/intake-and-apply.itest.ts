@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
+import { saveApplicantProfile } from "@/app/actions/profile";
 import { prisma } from "@/lib/db";
+import { getApplicantSummary, getSubmittedApplicantDetails } from "@/lib/queries/recruiter-applicant";
 import { getApplyPanelState, getPublicIntakeDetail, listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { getBranchIntake } from "@/lib/queries/recruiter-intake";
 import { listPublicIntakes } from "@/lib/queries/intakes";
@@ -327,16 +329,22 @@ describe("applying", () => {
     const first = await applyConfirmed(intake.intakeId);
     if (!first.ok) throw new Error("first apply failed");
 
-    const duplicate = prisma.application.create({
-      data: { code: "APP-TEST-0001", applicantId: applicant.profile!.id, intakeId: intake.intakeId, educationAtApply: "DEGREE" },
-    });
+    const snapshot = {
+      applicantId: applicant.profile!.id,
+      intakeId: intake.intakeId,
+      educationAtApply: "DEGREE",
+      fullNameAtApply: "Test Applicant",
+      icNumberAtApply: "000101010001",
+      dateOfBirthAtApply: new Date("2000-01-01T00:00:00Z"),
+      genderAtApply: "MALE",
+      citizenMalaysianAtApply: true,
+    } as const;
+    const duplicate = prisma.application.create({ data: { ...snapshot, code: "APP-TEST-0001" } });
     await expect(duplicate).rejects.toThrow();
     // A withdrawn row alongside a live one is allowed
     await prisma.application.update({ where: { id: first.applicationId }, data: { status: "WITHDRAWN" } });
     await expect(
-      prisma.application.create({
-        data: { code: "APP-TEST-0002", applicantId: applicant.profile!.id, intakeId: intake.intakeId, educationAtApply: "DEGREE" },
-      }),
+      prisma.application.create({ data: { ...snapshot, code: "APP-TEST-0002" } }),
     ).resolves.toBeTruthy();
   });
 
@@ -445,5 +453,69 @@ describe("typed confirmation", () => {
     expect(await withdrawApplication(applied.applicationId, other.code)).toEqual({ ok: false, error: "not_confirmed" });
     expect((await prisma.application.findUniqueOrThrow({ where: { id: applied.applicationId } })).status).toBe("IN_PROGRESS");
     expect(await withdrawApplication(applied.applicationId, intake.code)).toEqual({ ok: true });
+  });
+});
+
+describe("the application's copy of the profile", () => {
+  it("keeps what was submitted when the applicant later edits their profile", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Snapshot drive");
+    const applicant = await createApplicant("snap", { gender: "FEMALE" });
+    signInAs(applicant.id);
+    const applied = await applyConfirmed(intake.intakeId);
+    if (!applied.ok) throw new Error("apply failed");
+
+    // The applicant changes everything afterwards; the profile is theirs to edit
+    expect(
+      await saveApplicantProfile({
+        fullName: "Renamed Applicant",
+        icNumber: "990101-14-5555",
+        dateOfBirth: "1999-01-01",
+        gender: "MALE",
+        citizenMalaysian: true,
+        education: "DIPLOMA",
+        cgpa: null,
+        phone: null,
+        address: null,
+      }),
+    ).toEqual({ ok: true });
+
+    // The recruiter of the branch reads the submitted copy, IC number included
+    signInAs(recruiter.id);
+    expect(await getSubmittedApplicantDetails(intake.intakeId, applied.applicationId)).toEqual({
+      fullName: "Applicant snap",
+      icNumber: applicant.profile!.icNumber,
+      dateOfBirth: "2003-06-15",
+      gender: "FEMALE",
+      citizenMalaysian: true,
+      education: "DEGREE",
+      cgpa: 3.2,
+    });
+    expect((await getApplicantSummary(intake.intakeId, applied.applicationId))?.applicantName).toBe("Applicant snap");
+
+    // Another branch's recruiter gets nothing
+    const navy = await createRecruiter("NAVY");
+    signInAs(navy.id);
+    expect(await getSubmittedApplicantDetails(intake.intakeId, applied.applicationId)).toBeNull();
+  });
+
+  it("cannot be changed in the database once stored", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Locked snapshot drive");
+    const applicant = await createApplicant("locked");
+    signInAs(applicant.id);
+    const applied = await applyConfirmed(intake.intakeId);
+    if (!applied.ok) throw new Error("apply failed");
+
+    await expect(
+      prisma.application.update({ where: { id: applied.applicationId }, data: { icNumberAtApply: "000000000000" } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.application.update({ where: { id: applied.applicationId }, data: { genderAtApply: "FEMALE" } }),
+    ).rejects.toThrow();
+    // Everything else on the application still moves as before
+    await expect(
+      prisma.application.update({ where: { id: applied.applicationId }, data: { status: "WITHDRAWN" } }),
+    ).resolves.toBeTruthy();
   });
 });

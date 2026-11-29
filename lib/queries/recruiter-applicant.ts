@@ -1,4 +1,5 @@
-import type { ApplicationStatus, Stage } from "@/generated/prisma/enums";
+import type { ApplicationStatus, EducationLevel, Gender, Stage } from "@/generated/prisma/enums";
+import { dateOnlyToString } from "@/lib/clock";
 import { requireRecruiter } from "@/lib/auth/authz";
 import { prisma } from "@/lib/db";
 
@@ -24,15 +25,60 @@ export async function getApplicantSummary(
       code: true,
       status: true,
       currentStage: true,
-      applicant: { select: { fullName: true } },
+      fullNameAtApply: true,
     },
   });
   if (!row) return null;
   return {
     applicationId: row.id,
     code: row.code,
-    applicantName: row.applicant.fullName,
+    applicantName: row.fullNameAtApply,
     status: row.status,
     currentStage: row.currentStage,
+  };
+}
+
+/** What the applicant submitted about themselves with this application, IC number included. */
+export interface SubmittedApplicantDetails {
+  fullName: string;
+  icNumber: string;
+  /** YYYY-MM-DD */
+  dateOfBirth: string;
+  gender: Gender;
+  citizenMalaysian: boolean;
+  education: EducationLevel;
+  cgpa: number | null;
+}
+
+/**
+ * The application's own copy of the profile, for a recruiter of the intake's branch. Recruiters read
+ * the IC number directly here (owner's decision 2026-11-30); it still never appears in list views.
+ */
+export async function getSubmittedApplicantDetails(
+  intakeId: string,
+  applicationId: string,
+): Promise<SubmittedApplicantDetails | null> {
+  const recruiter = await requireRecruiter();
+  const row = await prisma.application.findFirst({
+    where: { id: applicationId, intakeId, intake: { branch: recruiter.branch } },
+    select: {
+      fullNameAtApply: true,
+      icNumberAtApply: true,
+      dateOfBirthAtApply: true,
+      genderAtApply: true,
+      citizenMalaysianAtApply: true,
+      educationAtApply: true,
+      cgpaAtApply: true,
+    },
+  });
+  if (!row) return null;
+  return {
+    fullName: row.fullNameAtApply,
+    icNumber: row.icNumberAtApply,
+    dateOfBirth: dateOnlyToString(row.dateOfBirthAtApply),
+    gender: row.genderAtApply,
+    citizenMalaysian: row.citizenMalaysianAtApply,
+    education: row.educationAtApply,
+    cgpa: row.cgpaAtApply ? row.cgpaAtApply.toNumber() : null,
   };
 }

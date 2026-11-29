@@ -268,20 +268,28 @@ model IntakeStage {
 }
 
 model Application {
-  id               String            @id @default(cuid())
-  code             String            @unique
+  id                      String            @id @default(cuid())
+  code                    String            @unique
   // Monotonic; the final tie-break when ranking.
-  orderNo          Int               @default(autoincrement())
-  applicantId      String
-  intakeId         String
-  status           ApplicationStatus @default(IN_PROGRESS)
-  currentStage     Stage             @default(VERIFICATION)
-  rejectedAtStage  Stage?
-  // Snapshot at apply time so later profile edits don't change scoring.
-  educationAtApply EducationLevel
-  cgpaAtApply      Decimal?          @db.Decimal(3, 2)
-  appliedAt        DateTime          @default(now())
-  withdrawnAt      DateTime?
+  orderNo                 Int               @default(autoincrement())
+  applicantId             String
+  intakeId                String
+  status                  ApplicationStatus @default(IN_PROGRESS)
+  currentStage            Stage             @default(VERIFICATION)
+  rejectedAtStage         Stage?
+  // Snapshot of the profile at apply time: the intake works from what was submitted, so the
+  // applicant may keep editing their profile without changing this application. Never updated
+  // (a trigger in the 20261130 migration refuses it).
+  educationAtApply        EducationLevel
+  cgpaAtApply             Decimal?          @db.Decimal(3, 2)
+  fullNameAtApply         String
+  // Sensitive: never in list views, logs or audit text.
+  icNumberAtApply         String
+  dateOfBirthAtApply      DateTime          @db.Date
+  genderAtApply           Gender
+  citizenMalaysianAtApply Boolean
+  appliedAt               DateTime          @default(now())
+  withdrawnAt             DateTime?
 
   offerResponse    OfferResponse?
   offerDeadline    DateTime?      @db.Date

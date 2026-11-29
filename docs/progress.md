@@ -5,6 +5,13 @@ Last updated: 2026-11-29
 ## Current phase
 Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Every public page now exists: Find Your Fit was the last one (2026-11-29).
 
+## Owner answers, 2026-11-30
+- Accepting or declining an offer asks for the typed six-digit number.
+- The documents page and apply form say to upload only the highest qualification.
+- Saving an intake shows an "Intake saved." toast (the inline message vanished).
+- Migration `20261129175201_application_profile_snapshot`: each application keeps the submitted name, IC, date of birth, gender and citizenship; a trigger blocks changes. Recruiter lists, gender benchmarks and the super admin IC reveal read the copy. The recruiter's applicant page shows a "Details" section with the IC number (`components/recruiter/SubmittedApplicantDetails.tsx`, `getSubmittedApplicantDetails`).
+- Core documents (IC copy, certificate, photo, other) are still read live from the applicant's library with the verified-evidence lock; whether to copy them at apply too is with the owner.
+
 ## Typed confirmation (2026-11-29)
 Applying asks with a plain confirmation that lists the intake; withdrawing also asks the applicant to type back a six-digit number shown in the dialog. Both send the intake code from the page, which the server checks (see decisions). `ConfirmDialog` gained `details` and `confirmNumber`; builders in `components/feedback/intake-confirm.ts`; rule in `lib/confirmation.ts`. Integration tests call `applyConfirmed` / `withdrawConfirmed` from `tests/integration/helpers.ts`; e2e tests call `confirmDialog(page, label, true)`, which reads the number from the dialog. Checks: typecheck, lint, 206 unit, 137 integration, 66 Playwright pass (one stories test needed a rerun; a page-load timing flake unrelated to this).
 
@@ -141,7 +148,7 @@ Re-applying after a withdrawal while the intake is open (partial unique index); 
 
 1. Owner review of the screens built without references (see the 7b to 7g reports below); collect changes.
 2. Owner review of Find Your Fit (questions and scores are PROPOSED drafts) and the new strip backgrounds.
-3. Open questions that still need the owner: do recruiters need to see an applicant's IC number (audited reveal or masked)? Should super admins be able to open documents (audited reveal)? May applicants change date of birth, gender or education after applying? Confirm the PROPOSED assumptions in `docs/decisions.md`.
+3. Open questions that still need the owner: should super admins be able to open documents (audited reveal)? Should core documents also be copied at apply time (see 2026-11-30)? Confirm the PROPOSED assumptions in `docs/decisions.md`. Answered 2026-11-30: recruiters see the IC number directly; applicants may edit their profile after applying, and each application keeps its own copy.
 4. Consolidate the UI text that still lives in per-section data files into the message catalogue before adding Bahasa Malaysia.
 5. Local setup if starting fresh: `.env` needs `DATABASE_URL` and `AUTH_SECRET` (copy `.env.example`); then `npx prisma migrate dev`, `npm run db:seed`. E2E: `DEMO_PASSWORD` set to the seed password, then `npx playwright test`.
 

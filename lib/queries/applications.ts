@@ -115,15 +115,15 @@ export async function listIntakeApplicants(
         status: true,
         currentStage: true,
         appliedAt: true,
-        applicant: { select: { fullName: true } },
+        fullNameAtApply: true,
       },
     }),
     prisma.application.count({ where }),
   ]);
 
-  const items = rows.map(({ applicant, ...row }) => ({
+  const items = rows.map(({ fullNameAtApply, ...row }) => ({
     ...row,
-    applicantName: applicant.fullName,
+    applicantName: fullNameAtApply,
   }));
   return buildPage(items, total, filters.page);
 }

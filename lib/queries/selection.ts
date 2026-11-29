@@ -56,14 +56,14 @@ export async function previewFinalSelection(intakeId: string, rawFilters: unknow
 
   const applications = await prisma.application.findMany({
     where: { id: { in: slice.map((decision) => decision.id) } },
-    select: { id: true, code: true, applicant: { select: { fullName: true } } },
+    select: { id: true, code: true, fullNameAtApply: true },
   });
   const byId = new Map(applications.map((application) => [application.id, application]));
   const items = slice.map((decision) => ({
     applicationId: decision.id,
     applicationCode: byId.get(decision.id)?.code ?? "",
     // Name only: no IC number, phone, address or medical data.
-    applicantName: byId.get(decision.id)?.applicant.fullName ?? "",
+    applicantName: byId.get(decision.id)?.fullNameAtApply ?? "",
     decision: decision.decision,
     rank: decision.rank,
     totalPoints: decision.totalPoints,
@@ -151,7 +151,7 @@ export async function listSelection(intakeId: string, rawFilters: unknown): Prom
         rank: true,
         offerResponse: true,
         offerDeadline: true,
-        applicant: { select: { fullName: true } },
+        fullNameAtApply: true,
       },
     }),
     prisma.application.count({ where }),
@@ -161,7 +161,7 @@ export async function listSelection(intakeId: string, rawFilters: unknown): Prom
     return {
       applicationId: row.id,
       applicationCode: row.code,
-      applicantName: row.applicant.fullName,
+      applicantName: row.fullNameAtApply,
       rank: row.rank,
       offer: effectiveOffer({ offerResponse: row.offerResponse, offerDeadline }, today),
       offerDeadline,

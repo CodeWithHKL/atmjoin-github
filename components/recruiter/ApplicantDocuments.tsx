@@ -4,10 +4,11 @@ import { formatDate } from "@/components/careers/intakes";
 import type { DocumentKind } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { listApplicationDocuments } from "@/lib/queries/documents";
-import { getApplicantSummary } from "@/lib/queries/recruiter-applicant";
+import { getApplicantSummary, getSubmittedApplicantDetails } from "@/lib/queries/recruiter-applicant";
 import { getApplicationSubmission } from "@/lib/queries/requirements";
 import { ApplicantSubmission } from "./ApplicantSubmission";
 import { IntakeWorkspace } from "./IntakeWorkspace";
+import { SubmittedApplicantDetails } from "./SubmittedApplicantDetails";
 
 const text = messages.recruiter.applicants;
 
@@ -35,7 +36,8 @@ export async function ApplicantDocuments({
         const summary = await getApplicantSummary(intake.id, applicationId);
         const documents = await listApplicationDocuments(applicationId);
         const submission = await getApplicationSubmission(applicationId);
-        if (!summary || !documents || !submission) notFound();
+        const details = await getSubmittedApplicantDetails(intake.id, applicationId);
+        if (!summary || !documents || !submission || !details) notFound();
 
         const byKind = (kind: DocumentKind) =>
           documents.documents.filter((document) => document.kind === kind);
@@ -48,6 +50,8 @@ export async function ApplicantDocuments({
               {summary.code} · {text.status[summary.status]} · {text.stage}:{" "}
               {messages.stage[summary.currentStage]}
             </p>
+
+            <SubmittedApplicantDetails details={details} />
 
             <h3 className="mt-8 font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
               {text.documentsTitle}

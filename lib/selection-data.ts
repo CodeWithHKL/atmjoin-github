@@ -55,7 +55,7 @@ export async function evaluateFinalSelection(client: Client, intakeId: string, n
       id: true,
       orderNo: true,
       cgpaAtApply: true,
-      applicant: { select: { gender: true } },
+      genderAtApply: true,
       results: {
         select: {
           stage: true,
@@ -74,7 +74,7 @@ export async function evaluateFinalSelection(client: Client, intakeId: string, n
   const candidates: Candidate[] = rows.map((row) => {
     const result = (stage: string) => row.results.find((candidate) => candidate.stage === stage);
     const physical = result("PHYSICAL");
-    const benchmark = intake.benchmarks.find((candidate) => candidate.gender === row.applicant.gender);
+    const benchmark = intake.benchmarks.find((candidate) => candidate.gender === row.genderAtApply);
     if (!benchmark) throw new Error("Intake is missing a benchmark for the applicant's gender");
     return {
       id: row.id,

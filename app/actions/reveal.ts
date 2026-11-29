@@ -41,7 +41,7 @@ export async function revealApplicantIc(input: unknown): Promise<RevealIcResult>
     return await prisma.$transaction(async (tx): Promise<RevealIcResult> => {
       const application = await tx.application.findUnique({
         where: { id: applicationId },
-        select: { applicant: { select: { id: true, icNumber: true } } },
+        select: { icNumberAtApply: true, applicant: { select: { id: true } } },
       });
       if (!application) return { ok: false, error: "not_found" };
       await writeAudit(tx, {
@@ -52,7 +52,7 @@ export async function revealApplicantIc(input: unknown): Promise<RevealIcResult>
         entityId: application.applicant.id,
         remark: reason,
       });
-      return { ok: true, icNumber: application.applicant.icNumber };
+      return { ok: true, icNumber: application.icNumberAtApply };
     });
   } catch (error) {
     return guard(error);

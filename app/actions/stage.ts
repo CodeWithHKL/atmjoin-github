@@ -89,7 +89,7 @@ async function applyResultChange(recruiter: RecruiterUser, change: ResultChange)
         status: true,
         currentStage: true,
         results: { where: { stage } },
-        applicant: { select: { gender: true } },
+        genderAtApply: true,
         intake: {
           select: {
             aptitudePassScore: true,
@@ -106,7 +106,7 @@ async function applyResultChange(recruiter: RecruiterUser, change: ResultChange)
       return { ok: false, error: "not_at_stage" };
     }
 
-    const benchmark = current.intake.benchmarks.find((candidate) => candidate.gender === current.applicant.gender);
+    const benchmark = current.intake.benchmarks.find((candidate) => candidate.gender === current.genderAtApply);
     if (!benchmark) throw new Error("Intake is missing a benchmark for the applicant's gender");
     const built = change.build({
       aptitudePassScore: current.intake.aptitudePassScore,

@@ -70,12 +70,24 @@ test("a recruiter sees what was submitted and reveals a sensitive answer with a 
     await confirmDialog(page, "Submit application");
     await expect(page).toHaveURL(/\/applications$/);
 
+    // The profile stays the applicant's to edit; the application keeps what was submitted
+    await page.goto("/profile");
+    await page.locator("#fullName").fill("E2E Renamed");
+    await page.getByRole("button", { name: "Save profile" }).click();
+    await expect(page.getByRole("status")).toContainText("Profile saved.");
+
     // A separate browser session for the recruiter
     const recruiterContext = await browser.newContext({ baseURL: test.info().project.use.baseURL });
     const recruiter = await recruiterContext.newPage();
     await logInAs(recruiter, "recruiter.army@demo.atmjoin.test");
     await recruiter.goto(`/recruiter/intakes/${intake.id}/applicants`);
     await recruiter.getByRole("listitem").filter({ hasText: "E2E Person" }).getByRole("link", { name: "View documents" }).click();
+
+    // The submitted details, IC number included, as they were when the applicant applied
+    const details = recruiter.getByRole("region", { name: "Details" });
+    await expect(details).toContainText("E2E Person");
+    await expect(details).toContainText(/IC number\s*\d{12}/);
+    await expect(details).not.toContainText("E2E Renamed");
 
     const submitted = recruiter.getByRole("region", { name: "Submitted for this intake" });
     await expect(submitted).toContainText("Married");

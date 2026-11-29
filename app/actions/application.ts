@@ -133,6 +133,11 @@ export async function applyToIntake(intakeId: unknown, answers: unknown, confirm
             intakeId: intake.id,
             educationAtApply: profile.education,
             cgpaAtApply: profile.cgpa,
+            fullNameAtApply: profile.fullName,
+            icNumberAtApply: profile.icNumber,
+            dateOfBirthAtApply: profile.dateOfBirth,
+            genderAtApply: profile.gender,
+            citizenMalaysianAtApply: profile.citizenMalaysian,
             results: { create: { code: resultCode, stage: "VERIFICATION" } },
             answers: {
               create: submission.answers.map((answer) => ({ item: answer.item, value: answer.value as Prisma.InputJsonValue })),
