@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { connection } from "next/server";
+import { formatDate } from "@/components/careers/intakes";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { Branch } from "@/generated/prisma/enums";
+import { toMalaysiaDateTime } from "@/lib/clock";
 import { messages } from "@/lib/messages/en";
 import { listRecruiters } from "@/lib/queries/admin";
 import { AdminPage } from "./AdminPage";
-import { CreateRecruiterForm, RecruiterRowActions } from "./RecruiterForms";
+import { CreateRecruiterForm } from "./RecruiterForms";
 
 const text = messages.admin.recruiters;
 
@@ -112,20 +115,25 @@ async function RecruiterList({ filters, page }: { filters: Filters; page: string
           {result.items.map((recruiter) => (
             <li
               key={recruiter.id}
-              className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-5"
+              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5"
             >
               <div>
-                <p className="font-bold">{recruiter.email}</p>
+                {/* Moving, deactivating and new passwords are on the recruiter's own page */}
+                <Link href={`/admin/recruiters/${recruiter.id}`} className="nd-sub font-bold">
+                  {recruiter.email}
+                </Link>
                 <p className="mt-1 text-sm text-(--muted)">
                   {messages.admin.branch[recruiter.branch]} ·{" "}
-                  {recruiter.active ? text.active : text.inactive}
+                  {recruiter.active ? text.active : text.inactive} ·{" "}
+                  {text.createdOn(formatDate(toMalaysiaDateTime(recruiter.createdAt).slice(0, 10)))}
                 </p>
               </div>
-              <RecruiterRowActions
-                userId={recruiter.id}
-                branch={recruiter.branch}
-                active={recruiter.active}
-              />
+              <Link
+                href={`/admin/recruiters/${recruiter.id}`}
+                className="nd-sub text-sm font-semibold"
+              >
+                {text.open}
+              </Link>
             </li>
           ))}
         </ul>

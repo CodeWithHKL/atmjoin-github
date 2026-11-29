@@ -125,11 +125,11 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   await expect(page.getByText("Account created.")).toBeVisible();
 
   const baseURL = test.info().project.use.baseURL;
-  const login = async () => {
+  const login = async (withPassword = password) => {
     const recruiter = await (await browser.newContext({ baseURL })).newPage();
     await recruiter.goto("/login");
     await recruiter.getByLabel("Email").fill(email);
-    await recruiter.getByLabel("Password", { exact: true }).fill(password);
+    await recruiter.getByLabel("Password", { exact: true }).fill(withPassword);
     await recruiter.getByRole("button", { name: "Log in" }).click();
     return recruiter;
   };
@@ -139,17 +139,32 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   await working.goto("/recruiter/intakes");
   await expect(working.getByText("Navy Officer Cadet Intake 2027")).toBeVisible();
 
-  // Search for the new account and deactivate it
+  // Search for the new account and open its page
   await page.goto(`/admin/recruiters?q=${encodeURIComponent(email)}`);
-  const row = page.getByRole("listitem").filter({ hasText: email });
-  await row.getByRole("button", { name: "Deactivate" }).click();
+  await page.getByRole("listitem").filter({ hasText: email }).getByRole("link", { name: email }).click();
+  await expect(page.getByRole("heading", { level: 1, name: email })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Account" })).toContainText("Navy (TLDM)");
+
+  // A forgotten password is replaced with a new temporary one; the old one stops working
+  const newPassword = "brand-new-password-456";
+  await page.getByLabel("New temporary password").fill(newPassword);
+  await page.getByRole("button", { name: "Set password" }).click();
+  await confirmDialog(page, "Set password");
+  await expect(page.getByText("New temporary password set.")).toBeVisible();
+  const withOld = await login();
+  await expect(withOld.getByRole("main").getByRole("alert")).toBeVisible();
+  const withNew = await login(newPassword);
+  await expect(withNew).toHaveURL("/");
+
+  // Deactivate it from the same page
+  await page.getByRole("button", { name: "Deactivate" }).click();
   await confirmDialog(page, "Deactivate");
   await expect(page.getByText("Saved.")).toBeVisible();
 
   // Takes effect on the very next request, even for the already signed-in session
   await working.goto("/recruiter/intakes");
   await expect(working).toHaveURL(/\/login/);
-  const refused = await login();
+  const refused = await login(newPassword);
   await expect(refused.getByRole("main").getByRole("alert")).toContainText("cannot log in");
 });
 

@@ -63,6 +63,66 @@ export async function listRecruiters(rawFilters: unknown): Promise<Page<Recruite
   return buildPage(items, total, filters.page);
 }
 
+export interface RecruiterDetail {
+  id: string;
+  email: string;
+  branch: Branch;
+  active: boolean;
+  createdAt: Date;
+  /** When the current password was set: at creation or by the latest reset. */
+  passwordSetAt: Date;
+  intakesCreated: number;
+  resultsEntered: number;
+  /** Their latest entries in the audit log, newest first. Field names only, never values. */
+  recentActivity: { id: string; at: Date; action: string; entityType: string; entityId: string }[];
+}
+
+/** One recruiter account for the super admin's details page, or null when it is not a recruiter. */
+export async function getRecruiterDetail(userId: string): Promise<RecruiterDetail | null> {
+  await requireRole("super_admin");
+  const user = await prisma.user.findFirst({
+    where: { id: userId.slice(0, 64), role: "recruiter" },
+    select: {
+      id: true,
+      email: true,
+      branch: true,
+      active: true,
+      createdAt: true,
+      _count: { select: { intakesCreated: true, enteredResults: true } },
+    },
+  });
+  if (!user) return null;
+  const [lastPasswordSet, recentActivity] = await Promise.all([
+    prisma.auditLog.findFirst({
+      where: {
+        entityType: "User",
+        entityId: user.id,
+        action: { in: ["recruiter.create", "recruiter.reset_password"] },
+      },
+      orderBy: { at: "desc" },
+      select: { at: true },
+    }),
+    prisma.auditLog.findMany({
+      where: { actorId: user.id },
+      orderBy: [{ at: "desc" }, { id: "asc" }],
+      take: 10,
+      select: { id: true, at: true, action: true, entityType: true, entityId: true },
+    }),
+  ]);
+  return {
+    id: user.id,
+    email: user.email,
+    // The branch is guaranteed for recruiters by a database CHECK constraint.
+    branch: user.branch as Branch,
+    active: user.active,
+    createdAt: user.createdAt,
+    passwordSetAt: lastPasswordSet?.at ?? user.createdAt,
+    intakesCreated: user._count.intakesCreated,
+    resultsEntered: user._count.enteredResults,
+    recentActivity,
+  };
+}
+
 // ---- Cross-branch metrics -------------------------------------------------
 
 export interface BranchMetrics {

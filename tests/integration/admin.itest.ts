@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createRecruiter, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
+import { createRecruiter, resetRecruiterPassword, setRecruiterActive, setRecruiterBranch } from "@/app/actions/admin";
 import { postAnnouncement } from "@/app/actions/announcement";
 import { createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/notification";
@@ -9,6 +9,7 @@ import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import {
   getCrossBranchMetrics,
+  getRecruiterDetail,
   listAuditLog,
   listRecruiters,
 } from "@/lib/queries/admin";
@@ -120,6 +121,64 @@ describe("recruiter account management", () => {
     expect((await listRecruiters({ q: "army" })).total).toBe(1);
     signInAs(navy.id);
     await expect(listRecruiters({})).rejects.toThrow();
+  });
+});
+
+describe("a recruiter's own page", () => {
+  it("sets a new temporary password for a recruiter only, and audits the field, never the value", async () => {
+    const admin = await createSuperAdmin();
+    const recruiter = await createRecruiterRow("ARMY");
+    const applicant = await createApplicant("not-a-recruiter");
+
+    signInAs(admin.id);
+    expect(await resetRecruiterPassword({ userId: recruiter.id, temporaryPassword: "short" })).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    // Applicants and other admins are not managed here
+    for (const userId of [applicant.id, admin.id, "missing"]) {
+      expect(await resetRecruiterPassword({ userId, temporaryPassword: "Brand-New-Pass-9" })).toEqual({
+        ok: false,
+        error: "not_found",
+      });
+    }
+    expect(await resetRecruiterPassword({ userId: recruiter.id, temporaryPassword: "Brand-New-Pass-9" })).toEqual({
+      ok: true,
+    });
+    const stored = await prisma.user.findUniqueOrThrow({ where: { id: recruiter.id } });
+    expect(await bcrypt.compare("Brand-New-Pass-9", stored.passwordHash)).toBe(true);
+    const entry = await prisma.auditLog.findFirstOrThrow({ where: { action: "recruiter.reset_password" } });
+    expect(entry).toMatchObject({ actorId: admin.id, entityId: recruiter.id, changedFields: ["passwordHash"] });
+    expect(JSON.stringify(entry)).not.toContain("Brand-New-Pass-9");
+
+    for (const outsider of [recruiter.id, applicant.id, null]) {
+      signInAs(outsider);
+      expect(await resetRecruiterPassword({ userId: recruiter.id, temporaryPassword: "Brand-New-Pass-9" })).toEqual({
+        ok: false,
+        error: "forbidden",
+      });
+    }
+  });
+
+  it("shows the account, when its password was last set, its work and recent activity", async () => {
+    const admin = await createSuperAdmin();
+    const recruiter = await createRecruiterRow("ARMY");
+    await intakeWithApplicants(recruiter.id, 1, "Detail drive");
+
+    signInAs(admin.id);
+    const before = await getRecruiterDetail(recruiter.id);
+    expect(before).toMatchObject({ email: recruiter.email, branch: "ARMY", active: true, intakesCreated: 1 });
+    expect(before?.passwordSetAt).toEqual(before?.createdAt);
+    expect(before?.recentActivity[0]).toMatchObject({ action: "intake.publish" });
+
+    await resetRecruiterPassword({ userId: recruiter.id, temporaryPassword: "Brand-New-Pass-9" });
+    const after = await getRecruiterDetail(recruiter.id);
+    expect(after!.passwordSetAt.getTime()).toBeGreaterThan(before!.createdAt.getTime());
+
+    // Only recruiters have a page; everyone but the super admin is refused
+    expect(await getRecruiterDetail(admin.id)).toBeNull();
+    signInAs(recruiter.id);
+    await expect(getRecruiterDetail(recruiter.id)).rejects.toThrow();
   });
 });
 

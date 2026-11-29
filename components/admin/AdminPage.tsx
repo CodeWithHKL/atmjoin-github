@@ -32,7 +32,7 @@ export async function AdminPage({
                 <Breadcrumbs crumbs={breadcrumbs} />
               </div>
             )}
-            <h1 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl">
+            <h1 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight [overflow-wrap:anywhere] sm:text-5xl">
               {title}
             </h1>
             {intro && <p className="mt-3 max-w-2xl text-(--muted)">{intro}</p>}

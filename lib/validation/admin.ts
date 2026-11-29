@@ -6,9 +6,14 @@ const idField = z.string().min(1).max(64);
 
 export const createRecruiterSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
-  // A temporary password the super admin hands over; there is no password reset in v1.
+  // A temporary password the super admin hands over; a forgotten one is replaced with a new one, never recovered.
   temporaryPassword: z.string().min(PASSWORD_MIN_LENGTH).max(200),
   branch: z.enum(Branch),
+});
+
+export const resetRecruiterPasswordSchema = z.object({
+  userId: idField,
+  temporaryPassword: z.string().min(PASSWORD_MIN_LENGTH).max(200),
 });
 
 export const setRecruiterBranchSchema = z.object({ userId: idField, branch: z.enum(Branch) });

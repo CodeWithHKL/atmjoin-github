@@ -11,6 +11,7 @@ Backend and the UI for all three roles are built and committed. The public pages
 - Saving an intake shows an "Intake saved." toast (the inline message vanished).
 - Audited reveals removed: recruiters see every submitted answer; super admins use `/admin/lookup` (by application code: submitted name, IC number, Medical result). `app/actions/reveal.ts`, `RevealForm`, `RevealContent`, `RevealAnswer` and the reveal schemas are gone; `lookUpApplication` is in `lib/queries/admin.ts`.
 - Postponed: text catalogue for Bahasa Malaysia (see decisions); recruiter dashboard (owner: later).
+- Recruiter accounts: a page per recruiter (`/admin/recruiters/[userId]`) with account facts, work counts, recent activity, move/deactivate and "Set a new temporary password" (`resetRecruiterPassword`, `getRecruiterDetail`). The temporary password fields have the eye button.
 - Audit log: one search box over actor email, action, entity type and entity id start (`q`), plus Role and dates; the Remark column is no longer shown. Staff tab titles read "ATM Join Recruiter" / "ATM Join Admin".
 - Super admin Applicants (`/admin/applicants`, replaces Look up): the recruiters' list across every branch with a Branch filter; the person page adds each Medical result. Shared components in `components/applicants/`; queries `listAllApplicants`, `getApplicantForAdmin`, `getAllApplicantFilterOptions`.
 - Staff navbar: recruiter and admin pages live in `app/(staff)` (no footer) and the navbar shows the role's own sections; e2e `tests/e2e/staff-navbar.spec.ts`.

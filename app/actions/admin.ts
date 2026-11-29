@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
 import {
   createRecruiterSchema,
+  resetRecruiterPasswordSchema,
   setRecruiterActiveSchema,
   setRecruiterBranchSchema,
 } from "@/lib/validation/admin";
@@ -31,7 +32,9 @@ export async function createRecruiter(input: unknown): Promise<AdminResult<{ use
 
     try {
       const user = await prisma.$transaction(async (tx) => {
-        const created = await tx.user.create({ data: { email, passwordHash, role: "recruiter", branch } });
+        const created = await tx.user.create({
+          data: { email, passwordHash, role: "recruiter", branch },
+        });
         await writeAudit(tx, {
           actorId: admin.id,
           actorRole: "super_admin",
@@ -61,7 +64,10 @@ export async function setRecruiterBranch(input: unknown): Promise<AdminResult> {
     const { userId, branch } = parsed.data;
 
     return await prisma.$transaction(async (tx): Promise<AdminResult> => {
-      const recruiter = await tx.user.findFirst({ where: { id: userId, role: "recruiter" }, select: { branch: true } });
+      const recruiter = await tx.user.findFirst({
+        where: { id: userId, role: "recruiter" },
+        select: { branch: true },
+      });
       if (!recruiter) return { ok: false, error: "not_found" };
       if (recruiter.branch === branch) return { ok: false, error: "no_change" };
       await tx.user.update({ where: { id: userId }, data: { branch } });
@@ -94,7 +100,10 @@ export async function setRecruiterActive(input: unknown): Promise<AdminResult> {
         data: { active },
       });
       if (result.count !== 1) {
-        const exists = await tx.user.findFirst({ where: { id: userId, role: "recruiter" }, select: { id: true } });
+        const exists = await tx.user.findFirst({
+          where: { id: userId, role: "recruiter" },
+          select: { id: true },
+        });
         return { ok: false, error: exists ? "no_change" : "not_found" };
       }
       await writeAudit(tx, {
@@ -112,3 +121,37 @@ export async function setRecruiterActive(input: unknown): Promise<AdminResult> {
   }
 }
 
+/**
+ * Replaces a recruiter's password with a new temporary one the super admin hands over, for when the first one is
+ * forgotten. Passwords are stored only as hashes, so the old one is never shown or recovered. The audit entry names
+ * the field, never the value. Sessions already signed in stay signed in (JWT); deactivate first to end them.
+ */
+export async function resetRecruiterPassword(input: unknown): Promise<AdminResult> {
+  try {
+    const admin = await requireRole("super_admin");
+    const parsed = resetRecruiterPasswordSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "invalid" };
+    const { userId, temporaryPassword } = parsed.data;
+    const passwordHash = await bcrypt.hash(temporaryPassword, BCRYPT_ROUNDS);
+
+    return await prisma.$transaction(async (tx): Promise<AdminResult> => {
+      // Only recruiter accounts: never applicants, never other admins
+      const result = await tx.user.updateMany({
+        where: { id: userId, role: "recruiter" },
+        data: { passwordHash },
+      });
+      if (result.count !== 1) return { ok: false, error: "not_found" };
+      await writeAudit(tx, {
+        actorId: admin.id,
+        actorRole: "super_admin",
+        action: "recruiter.reset_password",
+        entityType: "User",
+        entityId: userId,
+        changedFields: ["passwordHash"],
+      });
+      return { ok: true };
+    });
+  } catch (error) {
+    return guard(error);
+  }
+}
