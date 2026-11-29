@@ -27,7 +27,7 @@ test("an applicant fills in what an intake asks for and the answers are saved to
 
     // The server still checks the file
     await page.getByRole("button", { name: "Submit application" }).click();
-    await confirmDialog(page, "Submit application", intake.code);
+    await confirmDialog(page, "Submit application", true);
     const serverProblem = page.getByRole("alert").filter({ hasText: "This intake needs these before you apply:" });
     await expect(serverProblem).toContainText("SPM certificate");
 
@@ -39,7 +39,7 @@ test("an applicant fills in what an intake asks for and the answers are saved to
     await expect(page.getByLabel("Marital status", { exact: true })).toHaveValue("SINGLE");
 
     await page.getByRole("button", { name: "Submit application" }).click();
-    await confirmDialog(page, "Submit application", intake.code);
+    await confirmDialog(page, "Submit application", true);
     await expect(page).toHaveURL(/\/applications$/);
     await expect(page.getByText(intake.title).first()).toBeVisible();
 
@@ -67,7 +67,7 @@ test("a recruiter sees what was submitted and reveals a sensitive answer with a 
     await page.getByLabel("Give details of any 'yes' answer").fill("Discharged in 2024");
     await page.getByLabel("I confirm the information I have given is true").check();
     await page.getByRole("button", { name: "Submit application" }).click();
-    await confirmDialog(page, "Submit application", intake.code);
+    await confirmDialog(page, "Submit application", true);
     await expect(page).toHaveURL(/\/applications$/);
 
     // A separate browser session for the recruiter

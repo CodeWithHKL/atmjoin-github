@@ -1,5 +1,6 @@
 import type { Branch, Track } from "@/generated/prisma/enums";
 import { formatDateTime } from "@/components/careers/intakes";
+import { newConfirmNumber } from "@/lib/confirmation";
 import { messages } from "@/lib/messages/en";
 import { questionOptions } from "./ask";
 import type { ConfirmOptions } from "./ConfirmDialog";
@@ -27,8 +28,8 @@ function intakeDetails(facts: IntakeConfirmFacts): { label: string; value: strin
 }
 
 /**
- * Applying names the intake in full and asks for its code to be typed, so nobody applies to the
- * wrong drive by a stray click. The server refuses the application unless the same code arrives.
+ * Applying names the intake in full and asks for a fresh six-digit number to be typed back, so
+ * nobody applies to the wrong drive by a stray click.
  */
 export function applyConfirmOptions(
   facts: IntakeConfirmFacts,
@@ -38,15 +39,15 @@ export function applyConfirmOptions(
   return {
     ...questionOptions(question, { confirmLabel }),
     details: intakeDetails(facts),
-    typeToConfirm: facts.code,
+    confirmNumber: newConfirmNumber(),
   };
 }
 
-/** Withdrawing cannot be undone once the intake closes, so it asks for the same typed code. */
+/** Withdrawing cannot be undone once the intake closes, so it asks for a typed number too. */
 export function withdrawConfirmOptions(facts: IntakeConfirmFacts & { applicationCode: string }): ConfirmOptions {
   return {
     ...questionOptions(text.withdrawQuestion, { confirmLabel: messages.applications.withdraw, tone: "danger" }),
     details: [...intakeDetails(facts), { label: text.application, value: facts.applicationCode }],
-    typeToConfirm: facts.code,
+    confirmNumber: newConfirmNumber(),
   };
 }

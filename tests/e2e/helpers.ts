@@ -38,11 +38,19 @@ export async function logInAs(page: Page, email: string): Promise<void> {
 }
 
 // The app asks before anything irreversible, in a modal. Answers it by pressing its confirm button.
-// Applying and withdrawing also ask for the intake code to be typed first: pass it as `typed`.
-export async function confirmDialog(page: Page, confirmLabel: string, typed?: string): Promise<void> {
+// Applying and withdrawing also show a six-digit number to type back first: pass typeNumber.
+export async function confirmDialog(page: Page, confirmLabel: string, typeNumber = false): Promise<void> {
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  if (typed !== undefined) await dialog.getByLabel(`Type ${typed} to confirm`).fill(typed);
+  if (typeNumber) await dialog.getByLabel(/^Type \d{3} \d{3} to confirm$/).fill(await shownNumber(page));
   await dialog.getByRole("button", { name: confirmLabel, exact: true }).click();
   await expect(dialog).toBeHidden();
+}
+
+/** The six digits the open confirmation asks for, read from its label like a person reads the screen. */
+export async function shownNumber(page: Page): Promise<string> {
+  const label = await page.getByRole("dialog").locator('label[for="feedback-dialog-typed"]').textContent();
+  const digits = label?.match(/\d{3} \d{3}/)?.[0];
+  if (!digits) throw new Error(`No confirmation number in "${label}"`);
+  return digits.replace(" ", "");
 }

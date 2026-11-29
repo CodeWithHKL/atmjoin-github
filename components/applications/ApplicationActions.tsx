@@ -90,7 +90,7 @@ export function WithdrawButton({
     const confirmed = await confirm(withdrawConfirmOptions({ ...intake, applicationCode }));
     if (!confirmed) return;
     startTransition(async () => {
-      // The dialog only confirms once the typed code matches; the server checks the same code
+      // Sent by the page, not typed: the server refuses it unless it is this intake's code
       const result = await withdrawApplication(applicationId, intake.code);
       if (result.ok) {
         setMessage(null);

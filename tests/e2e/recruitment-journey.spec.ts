@@ -46,7 +46,7 @@ test("an applicant is taken from application to an accepted offer by a recruiter
     await signUpWithProfile(applicant);
     await applicant.goto(`/careers/intakes/${intake.code}`);
     await applicant.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(applicant, "Apply", intake.code);
+    await confirmDialog(applicant, "Apply", true);
     await expect(applicant.getByText("Your application was submitted.")).toBeVisible();
 
     // Verification can only be finalized once applications have closed

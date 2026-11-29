@@ -24,8 +24,8 @@ export const messages = {
     cancel: "Cancel",
     confirm: "Confirm",
     areYouSure: "Please check before you continue.",
-    typeToConfirm: (code: string) => `Type ${code} to confirm`,
-    typeToConfirmHint: "Upper or lower case is fine.",
+    typeToConfirm: (number: string) => `Type ${number} to confirm`,
+    typeToConfirmHint: "Type the 6 digits shown above. Spaces do not matter.",
   },
   logout: {
     title: "Log out?",
@@ -113,7 +113,7 @@ export const messages = {
       forbidden: "Log in as an applicant to do this.",
       not_found: "This application could not be found.",
       not_allowed: "You can no longer withdraw this application.",
-      not_confirmed: "The intake code you typed does not match. Please try again.",
+      not_confirmed: "This confirmation was for a different intake. Reload the page and try again.",
       not_selected: "This application has no offer to answer.",
       already_responded: "You have already answered this offer.",
       deadline_passed: "The offer deadline has passed.",
@@ -320,7 +320,7 @@ export const messages = {
       cap_reached:
         "You have reached the limit of active applications. Withdraw one, or wait for a result, before you apply again.",
       not_eligible: "You do not meet the requirements for this intake:",
-      not_confirmed: "The intake code you typed does not match. Please try again.",
+      not_confirmed: "This confirmation was for a different intake. Reload the page and try again.",
       requirements_missing: "This intake needs these before you apply:",
       answers_invalid: "Check these answers:",
     },

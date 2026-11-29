@@ -90,7 +90,7 @@ export function ApplyForm({
     const confirmed = await confirm(applyConfirmOptions(intake, text.confirmSubmit, text.submit));
     if (!confirmed) return;
     startTransition(async () => {
-      // The dialog only confirms once the typed code matches; the server checks the same code
+      // Sent by the page, not typed: the server refuses it unless it is this intake's code
       const result = await applyToIntake(intakeId, answers, intake.code);
       if (result.ok) {
         notify({ tone: "success", title: text.submitted });

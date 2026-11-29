@@ -3,7 +3,7 @@
 import { CircleHelp, Trash2, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { fieldClass } from "@/components/auth/TextField";
-import { matchesConfirmCode } from "@/lib/confirmation";
+import { groupConfirmNumber, matchesConfirmNumber } from "@/lib/confirmation";
 import { messages } from "@/lib/messages/en";
 
 export interface ConfirmOptions {
@@ -17,10 +17,10 @@ export interface ConfirmOptions {
   /** Facts about what is being acted on, shown as a short list (for example the intake's title and dates). */
   details?: { label: string; value: string }[];
   /**
-   * The person must type this text before the confirm button works, so they read which item they are
-   * acting on. Case and surrounding spaces are ignored. The server checks the same text again.
+   * Six digits the person must type back before the confirm button works: a deliberate pause before
+   * something irreversible. Make a fresh one each time (newConfirmNumber in lib/confirmation).
    */
-  typeToConfirm?: string;
+  confirmNumber?: string;
 }
 
 const ICONS: Record<NonNullable<ConfirmOptions["icon"]>, LucideIcon> = {
@@ -43,8 +43,8 @@ export function ConfirmDialog({
   const danger = (options?.tone ?? "default") === "danger";
   const Icon = ICONS[options?.icon ?? (danger ? "warning" : "help")];
   const [typed, setTyped] = useState("");
-  const expected = options?.typeToConfirm;
-  const unlocked = expected === undefined || matchesConfirmCode(typed, expected);
+  const expected = options?.confirmNumber;
+  const unlocked = expected === undefined || matchesConfirmNumber(typed, expected);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -109,19 +109,27 @@ export function ConfirmDialog({
                 if (unlocked) onResolve(true);
               }}
             >
+              {/* The label carries the number for screen readers; this large copy is for the eyes */}
+              <p
+                aria-hidden="true"
+                className="mb-3 rounded-md bg-(--sub) py-3 text-center font-mono text-3xl font-bold tracking-[0.3em] select-none"
+              >
+                {groupConfirmNumber(expected)}
+              </p>
               <label htmlFor="feedback-dialog-typed" className="block text-sm font-semibold">
-                {text.typeToConfirm(expected)}
+                {text.typeToConfirm(groupConfirmNumber(expected))}
               </label>
               <input
                 id="feedback-dialog-typed"
                 autoFocus
                 autoComplete="off"
-                autoCapitalize="characters"
+                inputMode="numeric"
+                maxLength={9}
                 spellCheck={false}
                 value={typed}
                 onChange={(event) => setTyped(event.target.value)}
                 aria-describedby="feedback-dialog-typed-hint"
-                className={fieldClass}
+                className={`${fieldClass} text-center text-xl tracking-[0.2em]`}
               />
               <p id="feedback-dialog-typed-hint" className="mt-1 text-xs text-(--muted)">
                 {text.typeToConfirmHint}

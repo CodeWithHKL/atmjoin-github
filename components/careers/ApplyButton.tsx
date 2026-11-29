@@ -46,7 +46,7 @@ export function ApplyButton({ intakeId, intake }: { intakeId: string; intake: In
     );
     if (!confirmed) return;
     startTransition(async () => {
-      // The dialog only confirms once the typed code matches; the server checks the same code
+      // Sent by the page, not typed: the server refuses it unless it is this intake's code
       setOutcome(describe(await applyToIntake(intakeId, {}, intake.code)));
     });
   };

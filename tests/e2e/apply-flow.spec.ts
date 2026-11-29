@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUpWithProfile, confirmDialog } from "./helpers";
+import { signUpWithProfile, confirmDialog, shownNumber } from "./helpers";
 import { createOpenIntake, retireIntake } from "./open-intake";
 
 test("an applicant applies, follows the application, and withdraws", async ({ page }) => {
@@ -10,14 +10,18 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     await page.goto(`/careers/intakes/${intake.code}`);
     await page.getByRole("button", { name: "Apply now" }).click();
 
-    // The confirmation names the intake and stays locked until its code is typed
+    // The confirmation names the intake and stays locked until the number shown is typed back
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText(intake.title);
     const applyButton = dialog.getByRole("button", { name: "Apply", exact: true });
     await expect(applyButton).toBeDisabled();
-    await dialog.getByLabel(`Type ${intake.code} to confirm`).fill("INT-ARMY-0000-0000");
+    const digits = await shownNumber(page);
+    const box = dialog.getByLabel(/^Type \d{3} \d{3} to confirm$/);
+    // One digit off stays locked
+    await box.fill(`${digits.slice(0, 5)}${(Number(digits[5]) + 1) % 10}`);
     await expect(applyButton).toBeDisabled();
-    await dialog.getByLabel(`Type ${intake.code} to confirm`).fill(intake.code.toLowerCase());
+    // Typed with the space as shown, it unlocks
+    await box.fill(`${digits.slice(0, 3)} ${digits.slice(3)}`);
     await expect(applyButton).toBeEnabled();
     await applyButton.click();
     await expect(page.getByText("Your application was submitted.")).toBeVisible();
@@ -42,7 +46,7 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     await expect(card).toContainText("TBA");
 
     await card.getByRole("button", { name: "Withdraw application" }).click();
-    await confirmDialog(page, "Withdraw application", intake.code);
+    await confirmDialog(page, "Withdraw application", true);
     await expect(card).toContainText("You withdrew this application.");
     await expect(card.getByText("Withdrawn", { exact: true })).toHaveCSS(
       "background-color",
@@ -67,7 +71,7 @@ test("an applicant applies, follows the application, and withdraws", async ({ pa
     await page.goto(`/careers/intakes/${intake.code}`);
     await expect(page.getByText("You withdrew an earlier application.")).toBeVisible();
     await page.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(page, "Apply", intake.code);
+    await confirmDialog(page, "Apply", true);
     await expect(page.getByText("Your application was submitted.")).toBeVisible();
     await page.goto("/applications");
     const cards = page.getByRole("listitem").filter({ hasText: intake.title });
@@ -90,7 +94,7 @@ test("an applicant who does not meet the age limit sees why", async ({ page }) =
 
     await page.goto(`/careers/intakes/${intake.code}`);
     await page.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(page, "Apply", intake.code);
+    await confirmDialog(page, "Apply", true);
     await expect(page.getByText("You are above the maximum age.")).toBeVisible();
   } finally {
     retireIntake(intake.id);
