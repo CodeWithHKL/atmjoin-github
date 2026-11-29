@@ -101,6 +101,21 @@ export async function listPublicIntakes(
   return buildPage(items, total, filters.page, pageSize);
 }
 
+export type OpenIntakeCounts = Partial<Record<`${Branch}:${Track}`, number>>;
+
+/** Published intakes open right now, counted per branch and track, for the Find Your Fit result. */
+export async function countOpenIntakes(clock: Clock = systemClock): Promise<OpenIntakeCounts> {
+  const now = clock();
+  const groups = await prisma.intake.groupBy({
+    by: ["branch", "track"],
+    where: { status: "PUBLISHED", opensAt: { lte: now }, closesAt: { gte: now } },
+    _count: { _all: true },
+  });
+  const counts: OpenIntakeCounts = {};
+  for (const g of groups) counts[`${g.branch}:${g.track}`] = g._count._all;
+  return counts;
+}
+
 export interface BranchIntakeRow extends PublicIntakeCard {
   status: IntakeStatus;
   applicationCount: number;

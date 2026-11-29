@@ -1,12 +1,21 @@
 # Progress
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Current phase
-Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Only find-your-fit (linked from the menu, no page) is missing.
+Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Every public page now exists: Find Your Fit was the last one (2026-11-29).
 
 ## Demo data for the supervisor demo (2026-11-01)
 `npx vitest run --config vitest.demo.config.ts` runs `scripts/demo-data.demo.ts` against the DEV database through the real Server Actions (auth stubbed by `tests/integration/setup.ts`). It is rerunnable: an intake that already exists is skipped. It added two Army enlistment intakes and fake applicants (`live.applicant@` and `demo.a2..a15@demo.atmjoin.test`, seed password): "Army Enlistment Drive Nov 2026" (9 applicants, four stages finalized, interview results entered, selection preview not yet confirmed; quota 3, so 3 selected and 2 waitlisted) and "Army Enlistment Drive Dec 2026" (closed, 6 applicants, Verification: 2 passed, 1 flagged, 3 pending). `DEMO_SET=2` loads a spare copy (Jan/Feb 2027 intakes, `live.applicant2@`, `demo.b2..b15@`) for retaking a recording after the irreversible steps; set 1 is untouched. Nothing was deleted; the leftover `E2E ...` intakes are still in the recruiter list. Committed 2026-11-28 (the demo document images in the project root are not). Once the Nov intake is confirmed it cannot be undone (no corrections in v1), so rerunning needs a fresh database or new titles.
+
+## Changes 2026-11-29 (committed)
+- Theme toggle: the new theme grows as a circle from the button (View Transitions API), also with reduced motion on.
+- Navbar hide/show slide: smoother curves (0.45 s in, 0.35 s out), also with reduced motion on.
+- "Ready to apply?" strip: dark digital camo with a yellow edge; "Need help?" strip: faint topographic contours. Both are generated SVG masks (`scripts/generate-patterns.mjs`) filled with colour tokens. Fixed button colours on dark bands (a self-referencing CSS variable dropped the yellow; light-mode hover was white on white) and icons in outline buttons now follow the label on hover.
+- Find Your Fit quiz at `/find-your-fit`: 7 or 8 questions, suggests a branch (match % per branch) and a track (eligible or why not), shows open intakes for that pair and links onward. Its own photos (public domain, sources in decisions.md) and the branch emblem on the result. Answers stay in the browser. Scoring is PROPOSED (`lib/fit.ts`, 14 unit tests); Playwright covers two full runs.
+- Checks: typecheck, lint, 175 unit, 123 integration, 54 Playwright tests and `next build` pass.
+- Noted for later: on `/branches/[slug]` Next warns that `params` is read outside a Suspense boundary (pre-existing; the page renders fine, navigation is not instant). A long-running dev server once lost its static-paths workers ("Jest worker encountered 2 child process exceptions"), most likely to memory pressure; restarting the dev server fixed it.
+- The three demo document images in the project root are still uncommitted (owner has not decided).
 
 ## Changes 2026-11-27 to 2026-11-28 (committed)
 - Desktop navbar: each dropdown's links now sit under the hovered tab (the reference app put them in a fixed first column).
@@ -14,7 +23,7 @@ Backend and the UI for all three roles are built and committed. The public pages
 - Intake detail page: the location links to Google Maps in a new tab; quota and the scoring-weights box were removed from the public view.
 - Checks: typecheck, lint, 161 unit, 123 integration tests and `next build` pass. Playwright not re-run.
 - The dev server and build print a notice that Next.js 16.4.2 has a known security advisory; upgrading is the owner's call (pinned dependency).
-- Still open: find-your-fit page (menu links to it, 404), owner review of reference-less screens, the open questions under "Resume here".
+- Still open then: find-your-fit page (built 2026-11-29), owner review of reference-less screens, the open questions under "Resume here".
 
 ## Open and close times (2026-10-30)
 Intake `opensOn`/`closesOn` (date) became `opensAt`/`closesAt` (timestamptz) with migration `intake_open_close_times`, applied to the dev database. Pure rules compare Malaysia `YYYY-MM-DDTHH:mm` strings (`malaysiaNow`, `toMalaysiaDateTime`, `fromMalaysiaDateTime` in `lib/clock.ts`); the recruiter form uses `datetime-local`. The Verification gate now opens when the close time has passed. Typecheck, lint, 103 unit tests, 99 integration tests and `next build` pass. Playwright was not re-run. See decisions.md, 2026-10-30.
@@ -73,7 +82,7 @@ Re-applying after a withdrawal while the intake is open (partial unique index); 
 0. Dev loop: `npm run dev` (or `npx next dev -p 3000`); do not run `next build` while it is running, or restart it afterwards (it serves stale CSS otherwise). E2E against a running server: `E2E_PORT=3000 DEMO_PASSWORD=Demo-Passw0rd! npx playwright test` (33 tests). The dev database holds leftover `E2E ...` intakes and accounts from the tests; the owner declined a cleanup and a separate test database for now. The seeded intakes were moved to open today for the owner's trials (the seed file still says 5 January 2027).
 
 1. Owner review of the screens built without references (see the 7b to 7g reports below); collect changes.
-2. Ask the owner for the find-your-fit reference, or agree to design it.
+2. Owner review of Find Your Fit (questions and scores are PROPOSED drafts) and the new strip backgrounds.
 3. Open questions that still need the owner: do recruiters need to see an applicant's IC number (audited reveal or masked)? Should super admins be able to open documents (audited reveal)? May applicants change date of birth, gender or education after applying? Confirm the PROPOSED assumptions in `docs/decisions.md`.
 4. Consolidate the UI text that still lives in per-section data files into the message catalogue before adding Bahasa Malaysia.
 5. Local setup if starting fresh: `.env` needs `DATABASE_URL` and `AUTH_SECRET` (copy `.env.example`); then `npx prisma migrate dev`, `npm run db:seed`. E2E: `DEMO_PASSWORD` set to the seed password, then `npx playwright test`.
@@ -86,7 +95,7 @@ Re-applying after a withdrawal while the intake is open (partial unique index); 
 - [x] 4. Remaining four stages
 - [x] 5. Final selection preview/confirm, offer response, waitlist promotion
 - [x] 6. Audit log views, super_admin pages
-- [x] 7. Public pages, login, profile, intake detail, applicant, recruiter and super admin screens (7a to 7g reports); find-your-fit missing
+- [x] 7. Public pages, login, profile, intake detail, applicant, recruiter and super admin screens (7a to 7g reports); find-your-fit added 2026-11-29
 - [ ] 8. Extras
 
 ## Phase 7a report (public UI)
@@ -306,7 +315,7 @@ Not yet done / risks:
 - `npm audit` shows 5 high findings in the dev-only lint chain; not fixed (the suggested fix is a breaking downgrade).
 
 ## Next step
-Ask the owner for: find-your-fit (the only public page still missing). Applicant, recruiter and super admin screens were built without references: please review them, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
+Every public page exists (find-your-fit added 2026-11-29). Applicant, recruiter and super admin screens were built without references: please review them, then applicant, recruiter and super admin screens (login/signup are built without a reference; review them). Then Playwright setup and end-to-end flows. Ask for the reference before each page.
 
 ## Open questions
 See "Known unknowns" in CLAUDE.md.

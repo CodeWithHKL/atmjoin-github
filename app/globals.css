@@ -73,6 +73,8 @@
      (and System on a dark device): a dark tint with light ink, below. Each meter segment keeps 3:1 against its glass
      and every level also has a written label. */
   --glass-scrim: rgba(8, 8, 8, 0.2);
+  /* Find Your Fit: the hero photos are busier than the login poster, so the tint behind the card is stronger */
+  --fit-scrim: rgba(8, 8, 8, 0.35);
   /* Faint topographic contour lines behind the "Need help?" strip */
   --topo-line: rgba(0, 0, 0, 0.15);
   --glass-bg: rgba(255, 255, 255, 0.45);
@@ -118,6 +120,7 @@
   --viz-navy: #7570e6;
   --viz-air: #1ba1cc;
   --glass-scrim: rgba(8, 8, 8, 0.45);
+  --fit-scrim: rgba(8, 8, 8, 0.55);
   --topo-line: rgba(255, 255, 255, 0.1);
   --glass-bg: rgba(18, 18, 18, 0.35);
   --glass-bg-solid: #161616;
@@ -159,6 +162,7 @@
     --viz-navy: #7570e6;
     --viz-air: #1ba1cc;
     --glass-scrim: rgba(8, 8, 8, 0.45);
+  --fit-scrim: rgba(8, 8, 8, 0.55);
   --topo-line: rgba(255, 255, 255, 0.1);
     --glass-bg: rgba(18, 18, 18, 0.35);
     --glass-bg-solid: #161616;
@@ -260,5 +264,12 @@ dialog.feedback-dialog::backdrop {
 @media (prefers-reduced-transparency: reduce) {
   .auth-glass {
     background: var(--glass-bg-reduced);
+  }
+}
+
+/* Find Your Fit: the background photo fades in when it changes to the suggested branch */
+@keyframes fit-fade {
+  from {
+    opacity: 0;
   }
 }

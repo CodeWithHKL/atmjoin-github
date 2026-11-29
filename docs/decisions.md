@@ -181,6 +181,20 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - The theme toggle uses the browser's View Transitions API: the new theme grows as a circle from the toggle button over 0.55 s. No dependency. Browsers without the API switch instantly.
 - At the owner's request it also plays when the device asks for reduced motion. It is a single short reveal the user starts themselves; WCAG 2.3.3 (animation from interactions) is AAA, above the project's AA target. To restore the skip, check `prefers-reduced-motion: reduce` in `toggleTheme` in `components/site/SiteNavbar.tsx`.
 
+## 2026-11-29 (Find Your Fit quiz: questions and scoring, PROPOSED)
+- Owner approved the draft. Track questions are facts: age group (under 18, 18-25, 26-30, 31-35, over 35), highest education, CGPA band (below 2.50 or 2.50+, only for a degree), and a role preference (officer, enlistment or specialist). Branch questions are preferences: workplace, interests (up to 2), time away from home, team style. Each option gives points to branches; every branch can score at most 9, so the percentages compare fairly.
+- Track fit reuses `lib/track-rules.ts` (education rule, PROPOSED maximum ages) with a minimum age of 18 and a minimum CGPA of 2.50, the seed defaults; a real intake may set its own, so the result says "on paper".
+- Ranking: percent, then the workplace answer, then the fixed order Army, Navy, Air Force. The suggested track is the preferred one if eligible, else the first eligible in the order Officer, Enlistment, Specialist, else none.
+- The percentage shows how well the answers match a branch, not a chance of selection. Answers stay in the browser; nothing is stored. Pure logic in `lib/fit.ts`, tests in `lib/fit.test.ts`.
+
+## 2026-11-29 (Find Your Fit photos)
+- At the owner's request the quiz uses its own photos, not ones shown elsewhere on the site. All are public domain (works of the U.S. military) from Wikimedia Commons, the same rule as `public/hero`. Files in `public/fit/`:
+  - `recruits.jpg` (start page): "Roadmap for Success- Washington National Guard senior enlisted team visits Malaysia, Thailand to talk NCO development (9050553).jpg" (a Malaysian Army recruit at the Army Basic Training Centre, 2025). It replaced a first pick, the sail-training ship KLD Tunas Samudera, at the owner's request for a recruits photo. On desktop the start card sits on the left so the recruit stays in view. The background stays still during the questions (no timed slideshow: it would distract from reading and need a pause control under WCAG 2.2.2) and changes only on the result, to the suggested branch.
+  - `army.jpg`: "Keris Strike 26- U S Army, Malaysian Army conduct live fire exercise (9819740).jpg" (Malaysian Army, 6th Royal Artillery Regiment).
+  - `navy.jpg`: "US Navy 060524-N-3392B-005 Two rigid-hulled inflatable boats (RHIB) transporting 16 Royal Malaysian Navy sailors from the Corvette Kasturi (FSGH 25) ...".
+  - `air-force.jpg`: "Royal Malaysian Air Force S-61A-4 Nuri.jpg".
+- Photos mainly of U.S. personnel were left out. The footer stays on this page like every other public page.
+
 ## 2026-11-29 (Smoother navbar slide, also with reduced motion on)
 - The hide-on-scroll navbar slides with two curves: showing takes 0.45 s and settles gently, hiding takes 0.35 s and eases in and out (it used to leave at full speed). CSS in `components/site/site.css` (`.nd-header`).
 - At the owner's request the slide also plays when the device asks for reduced motion, like the theme circle (2026-11-29). It is a short movement the user's own scrolling starts. To restore the old behaviour, add `.nd-header` back to the `prefers-reduced-motion` rule in that file.
