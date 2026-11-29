@@ -62,6 +62,8 @@ export const adminMessages = {
   },
   recruiters: {
     title: "Recruiter accounts",
+    // Matches the navbar section name
+    breadcrumb: "Recruiters",
     intro:
       "A recruiter works on one branch only. Changing the branch or deactivating an account takes effect on their next request.",
     createTitle: "Create a recruiter",

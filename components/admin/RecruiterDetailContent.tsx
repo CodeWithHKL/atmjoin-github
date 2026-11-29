@@ -41,7 +41,7 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
     <AdminPage
       title={recruiter.fullName}
       breadcrumbs={[
-        { label: text.title, href: "/admin/recruiters" },
+        { label: text.breadcrumb, href: "/admin/recruiters" },
         { label: recruiter.fullName },
       ]}
     >
