@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BranchApplicantsContent } from "@/components/recruiter/BranchApplicantsContent";
 
-export const metadata: Metadata = { title: "Applicants | ATM Join recruiter" };
+export const metadata: Metadata = { title: "Applicants | ATM Join Recruiter" };
 
 export default function RecruiterApplicantsPage({
   searchParams,

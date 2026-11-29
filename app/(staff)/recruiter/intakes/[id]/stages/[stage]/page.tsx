@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StageWorklist } from "@/components/recruiter/StageWorklist";
 
-export const metadata: Metadata = { title: "Stage results | ATM Join recruiter" };
+export const metadata: Metadata = { title: "Stage results | ATM Join Recruiter" };
 
 export default function RecruiterStageWorklistPage({
   params,

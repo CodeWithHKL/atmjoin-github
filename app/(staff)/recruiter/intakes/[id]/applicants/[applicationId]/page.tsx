@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ApplicantDocuments } from "@/components/recruiter/ApplicantDocuments";
 
-export const metadata: Metadata = { title: "Applicant documents | ATM Join recruiter" };
+export const metadata: Metadata = { title: "Applicant documents | ATM Join Recruiter" };
 
 export default function RecruiterApplicantPage({
   params,

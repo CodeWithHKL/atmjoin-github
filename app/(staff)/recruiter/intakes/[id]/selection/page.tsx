@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SelectionPanel } from "@/components/recruiter/SelectionPanel";
 
-export const metadata: Metadata = { title: "Final selection | ATM Join recruiter" };
+export const metadata: Metadata = { title: "Final selection | ATM Join Recruiter" };
 
 export default function RecruiterSelectionPage({
   params,

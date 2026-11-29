@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { IntakesContent } from "@/components/recruiter/IntakesContent";
 
-export const metadata: Metadata = { title: "Intakes | ATM Join recruiter" };
+export const metadata: Metadata = { title: "Intakes | ATM Join Recruiter" };
 
 export default function RecruiterIntakesPage({
   searchParams,

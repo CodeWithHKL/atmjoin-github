@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AnnouncementsPanel } from "@/components/recruiter/AnnouncementsPanel";
 
-export const metadata: Metadata = { title: "Announcements | ATM Join recruiter" };
+export const metadata: Metadata = { title: "Announcements | ATM Join Recruiter" };
 
 export default function RecruiterAnnouncementsPage({
   params,

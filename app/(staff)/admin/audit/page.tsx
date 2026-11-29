@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuditContent } from "@/components/admin/AuditContent";
 
-export const metadata: Metadata = { title: "Audit log | ATM Join admin" };
+export const metadata: Metadata = { title: "Audit log | ATM Join Admin" };
 
 export default function AdminAuditContentPage({
   searchParams,
