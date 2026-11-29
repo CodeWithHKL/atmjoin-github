@@ -40,3 +40,33 @@ test("the footer links to the accessibility statement, which names its target an
     "/guide/contact",
   );
 });
+
+test("the sitemap lists the menu's pages and the footer pages, and every link opens", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Sitemap" }).click();
+
+  await expect(page).toHaveURL("/sitemap");
+  await expect(page.getByRole("heading", { level: 1, name: "Sitemap" })).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 2, name: "Eligibility" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "The five stages" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Privacy policy" })).toBeVisible();
+
+  // No dead links: each one answers with a page, not a 404. Visible links only: after a client navigation Next
+  // keeps the previous page (here the home page) hidden in the DOM.
+  const hrefs = await main
+    .locator("a:visible")
+    .evaluateAll((links) =>
+      [...new Set(links.map((link) => link.getAttribute("href") ?? ""))].filter((href) =>
+        href.startsWith("/"),
+      ),
+    );
+  expect(hrefs.length).toBeGreaterThan(20);
+  for (const href of hrefs) {
+    const response = await request.get(href);
+    expect(response.status(), href).toBe(200);
+  }
+});

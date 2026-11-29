@@ -12,6 +12,8 @@ Backend and the UI for all three roles are built and committed. The public pages
 - Title bands get a bottom line in dark mode: `--band-edge` token (transparent in light, `#333` in dark), on all 16 bands.
 - `/privacy` built (see decisions 2026-11-29): `app/(public)/privacy/page.tsx`, `components/legal/LegalPage.tsx` and `LegalSection.tsx`, content in `components/legal/privacyData.ts`, e2e in `tests/e2e/legal.spec.ts`.
 - `/accessibility` built on the same `LegalPage` component (see decisions 2026-11-29).
+- `/sitemap` built (see decisions 2026-11-29); the navbar menu data now lives in `components/site/menu.ts`. The e2e test opens every sitemap link.
+- Found, not fixed: the "Read their stories" button on the People Stories cards (`components/life/StoryCard.tsx`) links to `/life-in-atm/stories/<slug>`, which does not exist (404). Needs a story detail page or a different target.
 
 ## Login and signup layout (2026-11-29, committed)
 - The yellow edge on the "Ready to apply?" strip is now on top and bottom (`border-y-4`).
