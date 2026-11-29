@@ -134,7 +134,7 @@ export async function listStageWorklist(
   ]);
 
   const documents = await prisma.document.findMany({
-    where: { profileId: { in: rows.map((row) => row.application.applicantId) } },
+    where: { profileId: { in: rows.map((row) => row.application.applicantId) }, supersededAt: null },
     select: { profileId: true, kind: true },
   });
   const kindsByProfile = new Map<string, DocumentKind[]>();

@@ -52,6 +52,26 @@ async function lockedForApplicant(
   );
 }
 
+/**
+ * Takes documents out of the applicant's library. A file a submitted application refers to is
+ * superseded, not deleted: it stays the record of what was submitted. Returns the rows actually
+ * deleted, whose files the caller removes after commit.
+ */
+async function retireDocuments<T extends { id: string; storagePath: string; _count: { applications: number } }>(
+  tx: Pick<typeof prisma, "document">,
+  documents: readonly T[],
+): Promise<T[]> {
+  const kept = documents.filter((document) => document._count.applications > 0);
+  const removable = documents.filter((document) => document._count.applications === 0);
+  if (kept.length > 0) {
+    await tx.document.updateMany({ where: { id: { in: kept.map((document) => document.id) } }, data: { supersededAt: new Date() } });
+  }
+  if (removable.length > 0) {
+    await tx.document.deleteMany({ where: { id: { in: removable.map((document) => document.id) } } });
+  }
+  return removable;
+}
+
 /** Uploads one document from a multipart form: fields `kind` and `file`. */
 export async function uploadDocument(formData: FormData): Promise<DocumentActionResult> {
   try {
@@ -76,7 +96,10 @@ export async function uploadDocument(formData: FormData): Promise<DocumentAction
         // Serialises this applicant's uploads so the file cap and replacement can't be raced.
         await tx.$queryRaw`SELECT id FROM "ApplicantProfile" WHERE id = ${profileId} FOR UPDATE`;
 
-        const existing = await tx.document.findMany({ where: { profileId }, select: { id: true, kind: true, storagePath: true } });
+        const existing = await tx.document.findMany({
+          where: { profileId, supersededAt: null },
+          select: { id: true, kind: true, storagePath: true, _count: { select: { applications: true } } },
+        });
         const replaced = replacesExisting(kind.data) ? existing.filter((document) => document.kind === kind.data) : [];
         const problem = checkUpload({
           sizeBytes: bytes.length,
@@ -100,8 +123,8 @@ export async function uploadDocument(formData: FormData): Promise<DocumentAction
           },
           select: { id: true },
         });
-        if (replaced.length > 0) await tx.document.deleteMany({ where: { id: { in: replaced.map((document) => document.id) } } });
-        replacedKeys = replaced.map((document) => document.storagePath);
+        const removable = await retireDocuments(tx, replaced);
+        replacedKeys = removable.map((document) => document.storagePath);
 
         await writeAudit(tx, {
           actorId: applicant.id,
@@ -143,13 +166,13 @@ export async function deleteDocument(documentId: unknown): Promise<DocumentActio
     const removedKey = await prisma.$transaction(async (tx): Promise<string | DocumentActionResult> => {
       await tx.$queryRaw`SELECT id FROM "ApplicantProfile" WHERE id = ${profileId} FOR UPDATE`;
       const document = await tx.document.findFirst({
-        where: { id: parsed.data, profileId },
-        select: { id: true, storagePath: true },
+        where: { id: parsed.data, profileId, supersededAt: null },
+        select: { id: true, storagePath: true, _count: { select: { applications: true } } },
       });
       if (!document) return { ok: false, error: "not_found" };
       if (await lockedForApplicant(tx, profileId)) return UPLOAD_ERRORS.LOCKED;
 
-      await tx.document.delete({ where: { id: document.id } });
+      const removable = await retireDocuments(tx, [document]);
       await writeAudit(tx, {
         actorId: applicant.id,
         actorRole: "applicant",
@@ -157,11 +180,11 @@ export async function deleteDocument(documentId: unknown): Promise<DocumentActio
         entityType: "Document",
         entityId: document.id,
       });
-      return document.storagePath;
+      return removable.length > 0 ? document.storagePath : "";
     });
 
     if (typeof removedKey !== "string") return removedKey;
-    await removeFile(removedKey).catch(() => undefined);
+    if (removedKey !== "") await removeFile(removedKey).catch(() => undefined);
     return { ok: true, documentId: parsed.data };
   } catch (error) {
     if (error instanceof AuthorizationError) return { ok: false, error: "forbidden" };

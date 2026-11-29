@@ -20,7 +20,7 @@ export async function listMyDocuments(): Promise<{ documents: DocumentInfo[]; lo
   if (!applicant.profileId) return { documents: [], locked: false };
 
   const [documents, applications] = await Promise.all([
-    prisma.document.findMany({ where: { profileId: applicant.profileId }, orderBy: [{ uploadedAt: "desc" }, { id: "asc" }], select }),
+    prisma.document.findMany({ where: { profileId: applicant.profileId, supersededAt: null }, orderBy: [{ uploadedAt: "desc" }, { id: "asc" }], select }),
     prisma.application.findMany({
       where: { applicantId: applicant.profileId },
       select: { status: true, intake: { select: { stages: { where: { stage: "VERIFICATION" }, select: { finalizedAt: true } } } } },
@@ -47,7 +47,7 @@ export async function listApplicationDocuments(
   if (!application) return null;
 
   const documents = await prisma.document.findMany({
-    where: { profileId: application.applicantId },
+    where: { profileId: application.applicantId, supersededAt: null },
     orderBy: [{ kind: "asc" }, { uploadedAt: "desc" }],
     select,
   });

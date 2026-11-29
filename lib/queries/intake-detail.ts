@@ -4,6 +4,7 @@ import { dateOnlyToString, malaysiaNow, toMalaysiaDateTime } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { intakeVisibility } from "@/lib/intake-rules";
 import type { PublicIntakeCard } from "@/lib/queries/intakes";
+import { sortRequirements, type RequirementRule } from "@/lib/requirements";
 
 const STAGE_ORDER: readonly Stage[] = [
   "VERIFICATION",
@@ -24,6 +25,8 @@ export interface IntakeDetail extends PublicIntakeCard {
   bmiMax: number;
   weights: { academic: number; aptitude: number; physical: number; interview: number };
   benchmarks: { gender: Gender; maxRunSeconds: number; minPushUps: number; minSitUps: number }[];
+  /** Extra items this intake asks for, in catalogue order. The core profile is always needed too. */
+  requirements: RequirementRule[];
   /** One entry per stage, in order. Null fields are shown as "TBA". */
   schedule: { stage: Stage; date: string | null; time: string | null; venue: string | null }[];
 }
@@ -36,7 +39,7 @@ export async function getPublicIntakeDetail(code: string): Promise<IntakeDetail 
   if (!/^[A-Za-z0-9-]{1,64}$/.test(code)) return null;
   const row = await prisma.intake.findFirst({
     where: { code, status: "PUBLISHED" },
-    include: { benchmarks: true, stages: true },
+    include: { benchmarks: true, stages: true, requirements: { select: { item: true, required: true } } },
   });
   if (!row) return null;
 
@@ -74,6 +77,7 @@ export async function getPublicIntakeDetail(code: string): Promise<IntakeDetail 
       minPushUps,
       minSitUps,
     })),
+    requirements: sortRequirements(row.requirements),
     schedule: STAGE_ORDER.map((stage) => {
       const found = row.stages.find((entry) => entry.stage === stage);
       return {

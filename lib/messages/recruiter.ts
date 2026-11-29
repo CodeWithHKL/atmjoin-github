@@ -98,6 +98,7 @@ export const recruiterMessages = {
       not_found: "This intake could not be found.",
       forbidden: "Log in as a recruiter to do this.",
       title_taken: "Another intake of your branch already has this title.",
+      requirements_locked: "The requirements cannot change once anyone has applied.",
       wrong_status: "That is not possible for an intake in this status.",
     },
     editBlocked: {

@@ -11,19 +11,34 @@ import { prisma } from "@/lib/db";
 import { checkEligibility, type EligibilityFailure } from "@/lib/eligibility";
 import { isIntakeOpen } from "@/lib/intake-rules";
 import { isUniqueViolation } from "@/lib/prisma-errors";
+import { ALL_REQUIREMENT_ITEMS, resolveSubmission, type InfoItem } from "@/lib/requirements";
+import type { DocumentKind, Prisma, RequirementItem } from "@/generated/prisma/client";
 
 const idSchema = z.string().min(1).max(64);
+// Keys are checked against the intake's requirements by resolveSubmission; this only bounds the shape.
+const answersSchema = z
+  .record(z.string().max(64), z.unknown())
+  .refine((answers) => Object.keys(answers).length <= ALL_REQUIREMENT_ITEMS.length);
 
 export type ApplyResult =
   | { ok: true; applicationId: string; code: string }
   | { ok: false; error: "invalid" | "forbidden" | "profile_required" | "not_found" | "not_open" | "already_applied" | "cap_reached" }
-  | { ok: false; error: "not_eligible"; failures: EligibilityFailure[] };
+  | { ok: false; error: "not_eligible"; failures: EligibilityFailure[] }
+  /** Items are catalogue keys only, never the values that failed. */
+  | { ok: false; error: "answers_invalid" | "requirements_missing"; items: RequirementItem[] };
 
-export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
+/**
+ * `answers` holds the apply form's values for the intake's information items, keyed by item.
+ * An item left out is taken from the applicant's saved profile answers; null leaves an optional
+ * item blank. Catalogue documents are the applicant's current upload of each kind. Submitted
+ * answers that differ from the profile are written back to it, so the next form is pre-filled.
+ */
+export async function applyToIntake(intakeId: unknown, answers: unknown = {}): Promise<ApplyResult> {
   try {
     const applicant = await requireApplicant();
     const parsedId = idSchema.safeParse(intakeId);
-    if (!parsedId.success) return { ok: false, error: "invalid" };
+    const parsedAnswers = answersSchema.safeParse(answers);
+    if (!parsedId.success || !parsedAnswers.success) return { ok: false, error: "invalid" };
     if (!applicant.profileId) return { ok: false, error: "profile_required" };
     const profileId = applicant.profileId;
     const today = malaysiaToday();
@@ -35,7 +50,12 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
 
         // Sequential on purpose: a transaction holds one connection, which can't run queries in parallel.
         const profile = await tx.applicantProfile.findUniqueOrThrow({ where: { id: profileId } });
-        const intake = await tx.intake.findUnique({ where: { id: parsedId.data } });
+        // Shares the lock setIntakeRequirements takes, so the list can't change under this application.
+        await tx.$queryRaw`SELECT id FROM "Intake" WHERE id = ${parsedId.data} FOR SHARE`;
+        const intake = await tx.intake.findUnique({
+          where: { id: parsedId.data },
+          include: { requirements: { select: { item: true, required: true } } },
+        });
         if (!intake || intake.status === "DRAFT") return { ok: false, error: "not_found" };
 
         const opensAt = toMalaysiaDateTime(intake.opensAt);
@@ -78,6 +98,25 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
         }));
         if (!canApplyUnderCap(facts, today, await getApplicationCap(tx))) return { ok: false, error: "cap_reached" };
 
+        const savedAnswers = await tx.profileAnswer.findMany({ where: { profileId }, select: { item: true, value: true } });
+        const currentDocuments = await tx.document.findMany({
+          where: { profileId, supersededAt: null },
+          select: { id: true, kind: true },
+        });
+        const submission = resolveSubmission({
+          requirements: intake.requirements,
+          submitted: parsedAnswers.data,
+          profileAnswers: Object.fromEntries(savedAnswers.map((answer) => [answer.item, answer.value])),
+          documentIds: Object.fromEntries(currentDocuments.map((document) => [document.kind, document.id])) as Partial<
+            Record<DocumentKind, string>
+          >,
+        });
+        if (!submission.ok) {
+          if (submission.error === "missing") return { ok: false, error: "requirements_missing", items: submission.items };
+          if (submission.error === "invalid") return { ok: false, error: "answers_invalid", items: submission.items };
+          return { ok: false, error: "invalid" };
+        }
+
         const year = Number(today.slice(0, 4));
         const code = await nextCode(tx, `APP-${intake.branch}`, year);
         const resultCode = await nextCode(tx, "RES", year);
@@ -89,6 +128,10 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
             educationAtApply: profile.education,
             cgpaAtApply: profile.cgpa,
             results: { create: { code: resultCode, stage: "VERIFICATION" } },
+            answers: {
+              create: submission.answers.map((answer) => ({ item: answer.item, value: answer.value as Prisma.InputJsonValue })),
+            },
+            documents: { create: submission.documents },
           },
           select: { id: true, code: true },
         });
@@ -98,7 +141,10 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
           action: "application.create",
           entityType: "Application",
           entityId: application.id,
+          // Item names only; the answers themselves never reach the audit log.
+          changedFields: [...submission.answers.map((answer) => answer.item), ...submission.documents.map((document) => document.item)],
         });
+        await writeBackAnswers(tx, applicant.id, profileId, submission.answers.filter((answer) => submission.writeBack.includes(answer.item)));
         return { ok: true, applicationId: application.id, code: application.code };
       });
     } catch (error) {
@@ -110,6 +156,32 @@ export async function applyToIntake(intakeId: unknown): Promise<ApplyResult> {
     if (error instanceof AuthorizationError) return { ok: false, error: "forbidden" };
     throw error;
   }
+}
+
+/** Keeps the profile current, so the next apply form is pre-filled with what was just submitted. */
+async function writeBackAnswers(
+  tx: Prisma.TransactionClient,
+  actorId: string,
+  profileId: string,
+  answers: readonly { item: InfoItem; value: unknown }[],
+): Promise<void> {
+  if (answers.length === 0) return;
+  for (const answer of answers) {
+    const value = answer.value as Prisma.InputJsonValue;
+    await tx.profileAnswer.upsert({
+      where: { profileId_item: { profileId, item: answer.item } },
+      create: { profileId, item: answer.item, value },
+      update: { value },
+    });
+  }
+  await writeAudit(tx, {
+    actorId,
+    actorRole: "applicant",
+    action: "profile.answers",
+    entityType: "ApplicantProfile",
+    entityId: profileId,
+    changedFields: answers.map((answer) => answer.item),
+  });
 }
 
 export type WithdrawResult = { ok: true } | { ok: false; error: "invalid" | "forbidden" | "not_found" | "not_allowed" };

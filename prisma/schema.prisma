@@ -79,6 +79,31 @@ enum DocumentKind {
   ACADEMIC_CERTIFICATE
   PHOTO
   OTHER
+  // Catalogue documents: asked for only by intakes that list them as a requirement.
+  SPM_CERTIFICATE
+  TRANSCRIPT
+  MUET_RESULT
+  DRIVING_LICENCE
+  PROFESSIONAL_CERTIFICATE
+  BIRTH_CERTIFICATE
+}
+
+// The catalogue a recruiter picks an intake's extra requirements from (see lib/requirements.ts).
+// DOC_* items are files; the rest are information the applicant fills in.
+enum RequirementItem {
+  DOC_SPM_CERTIFICATE
+  DOC_TRANSCRIPT
+  DOC_MUET_RESULT
+  DOC_DRIVING_LICENCE
+  DOC_PROFESSIONAL_CERTIFICATE
+  DOC_BIRTH_CERTIFICATE
+  NEXT_OF_KIN
+  MARITAL_STATUS
+  SPM_RESULTS
+  FIELD_OF_STUDY
+  DRIVING_LICENCE_CLASS
+  DECLARATIONS
+  SPORTS_COCURRICULAR
 }
 
 model User {
@@ -117,22 +142,42 @@ model ApplicantProfile {
   address          String?
   updatedAt        DateTime       @updatedAt
 
-  user         User          @relation(fields: [userId], references: [id])
+  user         User            @relation(fields: [userId], references: [id])
   documents    Document[]
   applications Application[]
+  answers      ProfileAnswer[]
+}
+
+// The applicant's latest answer to one catalogue item. Pre-fills the next application;
+// submitting an application writes its answers back here.
+model ProfileAnswer {
+  id        String          @id @default(cuid())
+  profileId String
+  item      RequirementItem
+  // Validated against the catalogue schema for the item on every write and read.
+  value     Json
+  updatedAt DateTime        @updatedAt
+
+  profile ApplicantProfile @relation(fields: [profileId], references: [id])
+
+  @@unique([profileId, item])
 }
 
 model Document {
-  id          String       @id @default(cuid())
-  profileId   String
-  kind        DocumentKind
-  fileName    String
-  storagePath String
-  contentType String
-  sizeBytes   Int
-  uploadedAt  DateTime     @default(now())
+  id           String       @id @default(cuid())
+  profileId    String
+  kind         DocumentKind
+  fileName     String
+  storagePath  String
+  contentType  String
+  sizeBytes    Int
+  uploadedAt   DateTime     @default(now())
+  // Set instead of deleting when a submitted application refers to this file: it leaves the
+  // applicant's library but stays as the record of what was submitted.
+  supersededAt DateTime?
 
-  profile ApplicantProfile @relation(fields: [profileId], references: [id])
+  profile      ApplicantProfile      @relation(fields: [profileId], references: [id])
+  applications ApplicationDocument[]
 
   @@index([profileId])
 }
@@ -173,6 +218,7 @@ model Intake {
   stages        IntakeStage[]
   applications  Application[]
   announcements Announcement[]
+  requirements  IntakeRequirement[]
 
   @@index([branch, status])
   @@index([branch, track])
@@ -190,6 +236,19 @@ model PhysicalBenchmark {
   intake Intake @relation(fields: [intakeId], references: [id])
 
   @@unique([intakeId, gender])
+}
+
+// One extra item an intake asks applicants for, on top of the fixed core profile.
+// Frozen once the intake has any application, like the criteria.
+model IntakeRequirement {
+  id       String          @id @default(cuid())
+  intakeId String
+  item     RequirementItem
+  required Boolean
+
+  intake Intake @relation(fields: [intakeId], references: [id])
+
+  @@unique([intakeId, item])
 }
 
 // One row per intake per stage: schedule and finalize state.
@@ -231,14 +290,44 @@ model Application {
   // Set at final selection for the ranked list.
   rank             Int?
 
-  applicant ApplicantProfile @relation(fields: [applicantId], references: [id])
-  intake    Intake           @relation(fields: [intakeId], references: [id])
+  applicant ApplicantProfile      @relation(fields: [applicantId], references: [id])
+  intake    Intake                @relation(fields: [intakeId], references: [id])
   results   StageResult[]
+  answers   ApplicationAnswer[]
+  documents ApplicationDocument[]
 
   // One live application per applicant per intake is enforced by a partial unique index (hand-written
   // migration): a withdrawn application does not count, so an applicant may re-apply while the intake is open.
   @@index([applicantId, intakeId])
   @@index([intakeId, status, currentStage])
+}
+
+// What the applicant submitted for one catalogue item. Written once at apply time, never edited:
+// to change an answer the applicant withdraws and applies again.
+model ApplicationAnswer {
+  id            String          @id @default(cuid())
+  applicationId String
+  item          RequirementItem
+  value         Json
+
+  application Application @relation(fields: [applicationId], references: [id])
+
+  @@unique([applicationId, item])
+}
+
+// The file submitted for one catalogue document item. The document row is never deleted
+// while this exists (the foreign key restricts it); it is superseded instead.
+model ApplicationDocument {
+  id            String          @id @default(cuid())
+  applicationId String
+  item          RequirementItem
+  documentId    String
+
+  application Application @relation(fields: [applicationId], references: [id])
+  document    Document    @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@unique([applicationId, item])
+  @@index([documentId])
 }
 
 model StageResult {

@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import type { Branch, Stage, Track } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, assertBranchScope, requireRecruiter } from "@/lib/auth/authz";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/intake-rules";
 import { changedFields, storedIntakeToInput } from "@/lib/intake-mapper";
 import { isUniqueViolation } from "@/lib/prisma-errors";
+import { requirementsInputSchema, requirementsLocked, sameRequirements } from "@/lib/requirements";
 import { intakeInputSchema, type IntakeInput } from "@/lib/validation/intake";
 
 const STAGES: readonly Stage[] = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"];
@@ -31,7 +33,8 @@ export type IntakeActionError =
   | { ok: false; error: "title_taken" }
   | { ok: false; error: "overlap"; overlaps: OverlappingIntake[] }
   | { ok: false; error: "edit_blocked"; reason: IntakeEditError }
-  | { ok: false; error: "wrong_status" };
+  | { ok: false; error: "wrong_status" }
+  | { ok: false; error: "requirements_locked" };
 
 export type IntakeActionResult<T extends object = object> = ({ ok: true } & T) | IntakeActionError;
 
@@ -301,6 +304,7 @@ export async function deleteDraftIntake(intakeId: string): Promise<IntakeActionR
 
     await prisma.$transaction(async (tx) => {
       await tx.physicalBenchmark.deleteMany({ where: { intakeId: intake.id } });
+      await tx.intakeRequirement.deleteMany({ where: { intakeId: intake.id } });
       await tx.intakeStage.deleteMany({ where: { intakeId: intake.id } });
       await tx.intake.delete({ where: { id: intake.id } });
       await writeAudit(tx, {
@@ -312,6 +316,58 @@ export async function deleteDraftIntake(intakeId: string): Promise<IntakeActionR
       });
     });
     return { ok: true };
+  } catch (error) {
+    return guard(error);
+  }
+}
+
+/**
+ * Replaces the intake's extra requirements (catalogue items, each required or optional).
+ * Frozen once the intake has any application, so every applicant faced the same list.
+ */
+export async function setIntakeRequirements(intakeId: unknown, requirements: unknown): Promise<IntakeActionResult> {
+  try {
+    const recruiter = await requireRecruiter();
+    const parsedId = z.string().min(1).max(64).safeParse(intakeId);
+    const parsed = requirementsInputSchema.safeParse(requirements);
+    if (!parsedId.success || !parsed.success) return { ok: false, error: "invalid" };
+    const next = parsed.data;
+
+    return await prisma.$transaction(async (tx): Promise<IntakeActionResult> => {
+      // Applying takes a share lock on the intake row, so no application can slip in while the list changes.
+      const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Intake" WHERE id = ${parsedId.data} FOR UPDATE`;
+      if (locked.length === 0) return { ok: false, error: "not_found" };
+      const intake = await tx.intake.findUniqueOrThrow({
+        where: { id: parsedId.data },
+        select: {
+          id: true,
+          branch: true,
+          status: true,
+          requirements: { select: { item: true, required: true } },
+          _count: { select: { applications: true } },
+        },
+      });
+      assertBranchScope(recruiter, intake.branch);
+
+      if (sameRequirements(intake.requirements, next)) return { ok: true };
+      if (requirementsLocked({ status: intake.status, applicationCount: intake._count.applications })) {
+        return { ok: false, error: "requirements_locked" };
+      }
+
+      await tx.intakeRequirement.deleteMany({ where: { intakeId: intake.id } });
+      if (next.length > 0) {
+        await tx.intakeRequirement.createMany({ data: next.map((rule) => ({ intakeId: intake.id, ...rule })) });
+      }
+      await writeAudit(tx, {
+        actorId: recruiter.id,
+        actorRole: "recruiter",
+        action: "intake.requirements",
+        entityType: "Intake",
+        entityId: intake.id,
+        changedFields: ["requirements"],
+      });
+      return { ok: true };
+    });
   } catch (error) {
     return guard(error);
   }

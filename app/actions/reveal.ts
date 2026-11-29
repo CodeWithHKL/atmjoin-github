@@ -1,8 +1,10 @@
 "use server";
 
+import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
-import { AuthorizationError, requireRole } from "@/lib/auth/authz";
+import { AuthorizationError, requireRecruiter, requireRole } from "@/lib/auth/authz";
 import { prisma } from "@/lib/db";
+import { INFO_ITEMS, type InfoItem } from "@/lib/requirements";
 import { revealByCodeSchema, revealSchema } from "@/lib/validation/admin";
 
 export type RevealError = { ok: false; error: "invalid" | "forbidden" | "not_found" };
@@ -120,6 +122,44 @@ export async function revealByCode(input: unknown): Promise<RevealByCodeResult> 
     }
     const result = await revealApplicantMedical({ applicationId: application.id, reason });
     return result.ok ? { ...result, kind: "MEDICAL" } : result;
+  } catch (error) {
+    return guard(error);
+  }
+}
+
+export type RevealAnswerResult = { ok: true; item: InfoItem; value: unknown } | RevealError;
+
+const revealAnswerSchema = revealSchema.extend({ item: z.enum(INFO_ITEMS as [InfoItem, ...InfoItem[]]) });
+
+/**
+ * A recruiter reads a sensitive answer (next of kin, declarations) of an application in their
+ * own branch. Same pattern as the IC reveal: the audit entry, with the reason and the item name
+ * but never the value, is written in the same transaction as the read.
+ */
+export async function revealApplicationAnswer(input: unknown): Promise<RevealAnswerResult> {
+  try {
+    const recruiter = await requireRecruiter();
+    const parsed = revealAnswerSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "invalid" };
+    const { applicationId, item, reason } = parsed.data;
+
+    return await prisma.$transaction(async (tx): Promise<RevealAnswerResult> => {
+      const answer = await tx.applicationAnswer.findFirst({
+        where: { applicationId, item, application: { intake: { branch: recruiter.branch } } },
+        select: { id: true, value: true },
+      });
+      if (!answer) return { ok: false, error: "not_found" };
+      await writeAudit(tx, {
+        actorId: recruiter.id,
+        actorRole: "recruiter",
+        action: "reveal.answer",
+        entityType: "Application",
+        entityId: applicationId,
+        changedFields: [item],
+        remark: reason,
+      });
+      return { ok: true, item, value: answer.value };
+    });
   } catch (error) {
     return guard(error);
   }

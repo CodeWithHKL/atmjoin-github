@@ -23,6 +23,12 @@ function describe(result: ApplyResult): ApplyOutcome {
       ],
     };
   }
+  if (result.error === "requirements_missing" || result.error === "answers_invalid") {
+    return {
+      ok: false,
+      lines: [text.applyErrors[result.error], ...result.items.map((item) => messages.requirements.item[item])],
+    };
+  }
   return { ok: false, lines: [text.applyErrors[result.error]] };
 }
 
