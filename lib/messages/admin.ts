@@ -109,7 +109,6 @@ export const adminMessages = {
     what: "Action",
     entity: "Entity",
     fields: "Fields",
-    remark: "Remark",
     system: "System",
     anyRole: "Any",
     roles: { applicant: "Applicant", recruiter: "Recruiter", super_admin: "Super admin" },

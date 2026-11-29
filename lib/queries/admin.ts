@@ -161,7 +161,6 @@ export interface AuditRow {
   entityId: string;
   /** Field names only, never values. */
   changedFields: string[];
-  remark: string | null;
 }
 
 /** Newest first. Read-only: the table itself rejects UPDATE and DELETE. */
@@ -204,7 +203,6 @@ export async function listAuditLog(rawFilters: unknown): Promise<Page<AuditRow>>
     entityType: row.entityType,
     entityId: row.entityId,
     changedFields: row.changedFields,
-    remark: row.remark,
   }));
   return buildPage(items, total, filters.page);
 }

@@ -149,11 +149,8 @@ async function AuditTable({ filters, page }: { filters: Filters; page: string | 
               <th scope="col" className="py-2 pr-4">
                 {text.entity}
               </th>
-              <th scope="col" className="py-2 pr-4">
-                {text.fields}
-              </th>
               <th scope="col" className="py-2">
-                {text.remark}
+                {text.fields}
               </th>
             </tr>
           </thead>
@@ -172,8 +169,7 @@ async function AuditTable({ filters, page }: { filters: Filters; page: string | 
                   {row.entityType}
                   <span className="block text-(--muted)">{row.entityId.slice(0, 12)}</span>
                 </td>
-                <td className="py-3 pr-4">{row.changedFields.join(", ")}</td>
-                <td className="py-3">{row.remark}</td>
+                <td className="py-3">{row.changedFields.join(", ")}</td>
               </tr>
             ))}
           </tbody>
