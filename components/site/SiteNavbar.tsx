@@ -440,19 +440,28 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
                   </div>
                 </>
               ) : (
+                // On the login and signup pages, link only to the other one: a button to the page you are on does nothing
                 <>
-                  <a
-                    href="/login"
-                    className="nd-icon-btn"
-                    aria-label="Profile (log in)"
-                    title="Profile"
-                  >
-                    <User size={22} aria-hidden />
-                  </a>
-                  <div className="flex items-center pl-3 pr-2 sm:pl-5 sm:pr-4 xl:pl-8 xl:pr-6">
-                    <a className="nd-btn-wipe nd-btn-solid" href="/signup">
-                      <span>Apply Now</span>
+                  {pathname !== "/login" && pathname !== "/signup" && (
+                    <a
+                      href="/login"
+                      className="nd-icon-btn"
+                      aria-label="Profile (log in)"
+                      title="Profile"
+                    >
+                      <User size={22} aria-hidden />
                     </a>
+                  )}
+                  <div className="flex items-center pl-3 pr-2 sm:pl-5 sm:pr-4 xl:pl-8 xl:pr-6">
+                    {pathname === "/signup" ? (
+                      <a className="nd-btn-wipe nd-btn-solid" href="/login">
+                        <span>{messages.auth.loginButton}</span>
+                      </a>
+                    ) : (
+                      <a className="nd-btn-wipe nd-btn-solid" href="/signup">
+                        <span>Apply Now</span>
+                      </a>
+                    )}
                   </div>
                 </>
               )}

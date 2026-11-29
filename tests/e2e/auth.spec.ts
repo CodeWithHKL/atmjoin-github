@@ -177,3 +177,17 @@ test("the glass card is light in the light theme, dark in the dark theme, and fo
     expect(red(look.tint) > 128, `${theme}/${scheme} tint`).toBe(light);
   }
 });
+
+test("login and signup keep the navbar, drop the footer and link only to each other", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Profile (log in)" })).toHaveCount(0);
+  await page.getByRole("banner").getByRole("link", { name: "Apply Now" }).click();
+
+  await expect(page).toHaveURL("/signup");
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Apply Now" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Profile (log in)" })).toHaveCount(0);
+  await page.getByRole("banner").getByRole("link", { name: "Log in" }).click();
+  await expect(page).toHaveURL("/login");
+});
