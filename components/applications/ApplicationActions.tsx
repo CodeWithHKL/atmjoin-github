@@ -5,8 +5,11 @@ import { useState, useTransition } from "react";
 import { withdrawApplication } from "@/app/actions/application";
 import { respondToOffer } from "@/app/actions/selection";
 import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
-import { questionOptions } from "@/components/feedback/ask";
-import { withdrawConfirmOptions, type IntakeConfirmFacts } from "@/components/feedback/intake-confirm";
+import {
+  offerConfirmOptions,
+  withdrawConfirmOptions,
+  type IntakeConfirmFacts,
+} from "@/components/feedback/intake-confirm";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { messages } from "@/lib/messages/en";
 
@@ -17,7 +20,15 @@ type ErrorKey = keyof typeof text.errors;
 const asKey = (error: string): ErrorKey => (error in text.errors ? (error as ErrorKey) : "other");
 
 // Accept or decline; the server checks the deadline, ownership and state again
-export function OfferActions({ applicationId }: { applicationId: string }) {
+export function OfferActions({
+  applicationId,
+  applicationCode,
+  intake,
+}: {
+  applicationId: string;
+  applicationCode: string;
+  intake: IntakeConfirmFacts;
+}) {
   const router = useRouter();
   const { confirm, notify } = useFeedback();
   const [message, setMessage] = useState<ActionMessage | null>(null);
@@ -25,15 +36,11 @@ export function OfferActions({ applicationId }: { applicationId: string }) {
 
   const respond = async (response: "ACCEPTED" | "DECLINED") => {
     const accepting = response === "ACCEPTED";
-    const confirmed = await confirm(
-      questionOptions(accepting ? text.confirmAccept : text.confirmDecline, {
-        confirmLabel: accepting ? text.accept : text.decline,
-        tone: accepting ? "default" : "danger",
-      }),
-    );
+    const confirmed = await confirm(offerConfirmOptions({ ...intake, applicationCode }, response));
     if (!confirmed) return;
     startTransition(async () => {
-      const result = await respondToOffer({ applicationId, response });
+      // Sent by the page, not typed: the server refuses it unless it is this intake's code
+      const result = await respondToOffer({ applicationId, response, confirmCode: intake.code });
       if (result.ok) {
         setMessage(null);
         notify({

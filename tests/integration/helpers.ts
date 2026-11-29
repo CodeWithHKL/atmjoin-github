@@ -1,4 +1,5 @@
 import { applyToIntake, withdrawApplication } from "@/app/actions/application";
+import { respondToOffer } from "@/app/actions/selection";
 import { prisma } from "@/lib/db";
 import type { Branch } from "@/generated/prisma/client";
 import type { IntakeInput } from "@/lib/validation/intake";
@@ -97,4 +98,13 @@ export async function withdrawConfirmed(applicationId: string) {
     select: { intake: { select: { code: true } } },
   });
   return withdrawApplication(applicationId, application?.intake.code ?? "");
+}
+
+/** Answers an offer the way the UI does: with the intake's own code as the confirmation. */
+export async function respondConfirmed(applicationId: string, response: "ACCEPTED" | "DECLINED") {
+  const application = await prisma.application.findUnique({
+    where: { id: applicationId },
+    select: { intake: { select: { code: true } } },
+  });
+  return respondToOffer({ applicationId, response, confirmCode: application?.intake.code ?? "" });
 }

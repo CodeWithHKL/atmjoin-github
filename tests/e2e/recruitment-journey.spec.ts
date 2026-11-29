@@ -94,7 +94,8 @@ test("an applicant is taken from application to an accepted offer by a recruiter
     await applicant.goto("/applications");
     await expect(applicant.getByText("you are selected")).toBeVisible();
     await applicant.getByRole("button", { name: "Accept offer" }).click();
-    await confirmDialog(applicant, "Accept offer");
+    // Accepting is final, so it waits for the number shown to be typed back
+    await confirmDialog(applicant, "Accept offer", true);
     await expect(applicant.getByText("Offer accepted.")).toBeVisible();
   } finally {
     await applicantContext.close();

@@ -53,3 +53,22 @@ export function withdrawConfirmOptions(facts: IntakeConfirmFacts & { application
     confirmNumber: newConfirmNumber(),
   };
 }
+
+/**
+ * Answering an offer is final: declining gives the place away, and accepting withdraws the
+ * applicant's other applications. Both ask for the typed number, like withdrawing.
+ */
+export function offerConfirmOptions(
+  facts: IntakeConfirmFacts & { applicationCode: string },
+  response: "ACCEPTED" | "DECLINED",
+): ConfirmOptions {
+  const accepting = response === "ACCEPTED";
+  return {
+    ...questionOptions(accepting ? messages.applications.confirmAccept : messages.applications.confirmDecline, {
+      confirmLabel: accepting ? messages.applications.accept : messages.applications.decline,
+      tone: accepting ? "default" : "danger",
+    }),
+    details: [...intakeDetails(facts), { label: text.application, value: facts.applicationCode }],
+    confirmNumber: newConfirmNumber(),
+  };
+}

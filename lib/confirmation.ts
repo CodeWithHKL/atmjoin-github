@@ -1,7 +1,7 @@
 /**
- * Confirmation for applicant actions on an intake. Withdrawing, which is hard to undo, asks the person
+ * Confirmation for applicant actions on an intake. Withdrawing and answering an offer, which are hard to undo, ask the person
  * to type back a random six-digit number shown in the dialog: a deliberate pause that is easy on a
- * phone's number pad. Applying and withdrawing both send the intake's code from the page, and the
+ * phone's number pad. Each of these actions, and applying, sends the intake's code from the page, and the
  * server refuses the action unless it matches the intake being acted on.
  * Case and surrounding spaces in the code are ignored; everything else must match.
  */

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { checkOfferResponse, freePlaces, type ApplicationFacts } from "@/lib/application-rules";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, assertBranchScope, requireApplicant, requireRecruiter } from "@/lib/auth/authz";
+import { matchesConfirmCode } from "@/lib/confirmation";
 import { addDays, dateOnlyToString, malaysiaNow, malaysiaToday, toDateOnly } from "@/lib/clock";
 import { OFFER_WINDOW_DAYS } from "@/lib/config";
 import { prisma } from "@/lib/db";
@@ -18,7 +19,7 @@ export type SelectionActionError =
   | { ok: false; error: "preview_changed" }
   | { ok: false; error: "blocked"; blockers: FinalizeBlocker[] }
   | { ok: false; error: "no_free_place" | "waitlist_empty" | "not_waitlisted" | "not_next" }
-  | { ok: false; error: "not_selected" | "already_responded" | "deadline_passed" };
+  | { ok: false; error: "not_selected" | "already_responded" | "deadline_passed" | "not_confirmed" };
 
 export type SelectionActionResult<T extends object = object> = ({ ok: true } & T) | SelectionActionError;
 
@@ -147,6 +148,8 @@ export async function finalizeInterview(
 const respondSchema = z.object({
   applicationId: idField,
   response: z.enum(["ACCEPTED", "DECLINED"]),
+  /** The intake's code, sent by the page once the applicant has typed back the number shown. */
+  confirmCode: z.string().max(64),
 });
 
 /**
@@ -160,7 +163,7 @@ export async function respondToOffer(input: unknown): Promise<SelectionActionRes
     if (!parsed.success) return { ok: false, error: "invalid" };
     if (!applicant.profileId) return { ok: false, error: "not_found" };
     const profileId = applicant.profileId;
-    const { applicationId, response } = parsed.data;
+    const { applicationId, response, confirmCode } = parsed.data;
 
     return await prisma.$transaction(async (tx): Promise<SelectionActionResult<{ withdrawnOthers: number }>> => {
       // Serialises this applicant's own responses, so two offers can't both be accepted.
@@ -168,9 +171,17 @@ export async function respondToOffer(input: unknown): Promise<SelectionActionRes
 
       const application = await tx.application.findFirst({
         where: { id: applicationId, applicantId: profileId },
-        select: { id: true, status: true, currentStage: true, offerResponse: true, offerDeadline: true },
+        select: {
+          id: true,
+          status: true,
+          currentStage: true,
+          offerResponse: true,
+          offerDeadline: true,
+          intake: { select: { code: true } },
+        },
       });
       if (!application) return { ok: false, error: "not_found" };
+      if (!matchesConfirmCode(confirmCode, application.intake.code)) return { ok: false, error: "not_confirmed" };
 
       const problem = checkOfferResponse(facts(application), malaysiaToday());
       if (problem === "NOT_SELECTED") return { ok: false, error: "not_selected" };

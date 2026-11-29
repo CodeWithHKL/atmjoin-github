@@ -33,7 +33,11 @@ export function ApplicationOutcome({ row, progress }: { row: MyApplicationRow; p
           return (
             <div>
               <p className="mb-4 font-semibold">{text.selectedPending(deadline)}</p>
-              <OfferActions applicationId={row.id} />
+              <OfferActions
+                applicationId={row.id}
+                applicationCode={row.code}
+                intake={{ code: row.intakeCode, title: row.intakeTitle, branch: row.branch, track: row.track }}
+              />
             </div>
           );
       }
