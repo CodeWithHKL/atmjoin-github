@@ -48,6 +48,7 @@ export async function DocumentsList() {
             return (
               <li key={kind} className="py-5">
                 <h3 className="font-bold">{text.kind[kind]}</h3>
+                {text.kindHint[kind] && <p className="text-sm text-(--muted)">{text.kindHint[kind]}</p>}
                 {current ? (
                   <DocumentLine document={current} locked={locked} />
                 ) : (
@@ -75,6 +76,7 @@ export async function DocumentsList() {
             return (
               <li key={kind} className="py-5">
                 <h3 className="font-bold">{text.kind[kind]}</h3>
+                {text.kindHint[kind] && <p className="text-sm text-(--muted)">{text.kindHint[kind]}</p>}
                 {current ? (
                   // Not covered by the verified-evidence lock: submitted applications keep their own copy
                   <DocumentLine document={current} locked={false} />

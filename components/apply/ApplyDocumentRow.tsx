@@ -24,6 +24,9 @@ export function ApplyDocumentRow({
           {required ? text.required : text.optional}
         </span>
       </div>
+      {messages.documents.kindHint[documentKind] && (
+        <p className="text-sm text-(--muted)">{messages.documents.kindHint[documentKind]}</p>
+      )}
       {uploaded ? (
         <p className="flex flex-wrap items-center gap-x-6">
           <span className="font-semibold">{text.uploaded(uploaded.fileName)}</span>

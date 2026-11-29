@@ -276,3 +276,5 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 
 ## 2026-11-30 (Owner answers on open items)
 - Accepting and declining an offer now ask for the typed six-digit number, like withdrawing, and list the intake and application code. `respondToOffer` takes `confirmCode` (the intake code sent by the page) and returns `not_confirmed` unless it matches. CONFIRMED by owner.
+- Someone with both a degree and a diploma uploads only the highest qualification as the academic certificate (and its transcript); others may go under "Other documents". The documents page and apply form say so under those two kinds. No schema change. CONFIRMED by owner (option 1).
+- Intakes keep a minimum education only; there is no maximum, so a degree holder may apply to an enlistment intake. CONFIRMED by owner.

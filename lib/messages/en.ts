@@ -141,6 +141,12 @@ export const messages = {
       PROFESSIONAL_CERTIFICATE: "Professional certificate",
       BIRTH_CERTIFICATE: "Birth certificate",
     },
+    // One file per kind, so say which qualification belongs in it
+    kindHint: {
+      ACADEMIC_CERTIFICATE:
+        "Your highest qualification only: if you have a degree and a diploma, upload the degree. Add others under Other documents if you wish.",
+      TRANSCRIPT: "For your highest qualification.",
+    } as Partial<Record<string, string>>,
     missing: "Not uploaded",
     uploaded: (name: string) => `Uploaded: ${name}`,
     view: "View",
