@@ -284,11 +284,9 @@ export function SiteNavbar({ role, branch = null }: { role: Role | null; branch?
     <>
       <header
         ref={headerRef}
-        className="nd-header fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out"
-        style={{
-          fontFamily: "var(--font-rajdhani), sans-serif",
-          transform: hidden ? "translateY(-100%)" : undefined,
-        }}
+        className="nd-header fixed inset-x-0 top-0 z-50"
+        data-hidden={hidden || undefined}
+        style={{ fontFamily: "var(--font-rajdhani), sans-serif" }}
       >
         <div className="relative z-50 border-b border-(--line) bg-(--bg)">
           <div className="flex h-16 xl:h-[88px]">

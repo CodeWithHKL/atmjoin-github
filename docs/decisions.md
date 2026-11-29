@@ -180,3 +180,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 ## 2026-11-29 (Circle reveal when switching theme)
 - The theme toggle uses the browser's View Transitions API: the new theme grows as a circle from the toggle button over 0.55 s. No dependency. Browsers without the API switch instantly.
 - At the owner's request it also plays when the device asks for reduced motion. It is a single short reveal the user starts themselves; WCAG 2.3.3 (animation from interactions) is AAA, above the project's AA target. To restore the skip, check `prefers-reduced-motion: reduce` in `toggleTheme` in `components/site/SiteNavbar.tsx`.
+
+## 2026-11-29 (Smoother navbar slide, also with reduced motion on)
+- The hide-on-scroll navbar slides with two curves: showing takes 0.45 s and settles gently, hiding takes 0.35 s and eases in and out (it used to leave at full speed). CSS in `components/site/site.css` (`.nd-header`).
+- At the owner's request the slide also plays when the device asks for reduced motion, like the theme circle (2026-11-29). It is a short movement the user's own scrolling starts. To restore the old behaviour, add `.nd-header` back to the `prefers-reduced-motion` rule in that file.

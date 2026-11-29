@@ -417,8 +417,20 @@
 .nd-burger[aria-expanded="true"] .nd-bar-bot {
   transform: translateY(-5px) rotate(-45deg);
 }
+/* Hide on scroll down, show on scroll up. Showing settles gently; hiding eases in and out, so it glides away
+   instead of snapping. The two curves are why this is CSS rather than a Tailwind utility. */
+.nd-header {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.nd-header[data-hidden] {
+  transform: translateY(-100%);
+  transition-duration: 0.35s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* The navbar slide is left out on purpose: it plays even with reduced motion on (owner's choice, decisions.md) */
 @media (prefers-reduced-motion: reduce) {
-  .nd-header,
   .nd-panel,
   .nd-mask,
   .nd-icon-btn svg,
