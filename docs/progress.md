@@ -5,7 +5,13 @@ Last updated: 2026-11-29
 ## Current phase
 Backend and the UI for all three roles are built and committed. The public pages come from the owner's reference app; login, signup, intake detail, profile and every applicant, recruiter and super admin screen were designed in the same style without references and need the owner's review. Every public page now exists: Find Your Fit was the last one (2026-11-29).
 
-## Per-intake requirements, Phase A: backend (2026-11-29, not committed)
+## Per-intake requirements, Phase B (2026-11-29, in progress)
+- Step 1 done: the requirements section on the intake form (`components/recruiter/IntakeRequirementFields.tsx`), saved together with the intake. Browser test `tests/e2e/intake-requirements.spec.ts`. Next and eslint-config-next upgraded to 16.4.6.
+- Next: step 2 (documents page: upload the six new kinds), step 3 (profile: additional details), step 4 (apply form at `/careers/[code]/apply`), step 5 (recruiter submission panel with reveal).
+- Test note: Next keeps the previous page hidden in the DOM after navigating (`cacheComponents`), so a test that reuses labels across pages should reload first.
+- Known since before this work: after saving changes on an intake, the "Saved." message disappears at once, because the form remounts from the stored values. Owner was asked whether to fix it.
+
+## Per-intake requirements, Phase A: backend (2026-11-29, committed b90cf02)
 Applicants apply per intake with answers pre-filled from their profile. Recruiters pick extra requirements per intake from a catalogue. See decisions 2026-11-29 (Per-intake requirements).
 - Schema and migration `20261129122352_intake_requirements`:
   - new models `IntakeRequirement`, `ProfileAnswer`, `ApplicationAnswer`, `ApplicationDocument`
@@ -32,6 +38,7 @@ Applicants apply per intake with answers pre-filled from their profile. Recruite
   - catalogue fields on the profile page
   - uploading the new document kinds
   Until then an intake whose required items are not on the profile can't be applied to from the UI (the apply button shows what is missing).
+- `setIntakeRequirements` from this phase was later replaced by `options.requirements` on create and update (see Phase B).
 
 ## Demo data for the supervisor demo (2026-11-01)
 `npx vitest run --config vitest.demo.config.ts` runs `scripts/demo-data.demo.ts` against the DEV database through the real Server Actions (auth stubbed by `tests/integration/setup.ts`). It is rerunnable: an intake that already exists is skipped. It added two Army enlistment intakes and fake applicants (`live.applicant@` and `demo.a2..a15@demo.atmjoin.test`, seed password): "Army Enlistment Drive Nov 2026" (9 applicants, four stages finalized, interview results entered, selection preview not yet confirmed; quota 3, so 3 selected and 2 waitlisted) and "Army Enlistment Drive Dec 2026" (closed, 6 applicants, Verification: 2 passed, 1 flagged, 3 pending). `DEMO_SET=2` loads a spare copy (Jan/Feb 2027 intakes, `live.applicant2@`, `demo.b2..b15@`) for retaking a recording after the irreversible steps; set 1 is untouched. Nothing was deleted; the leftover `E2E ...` intakes are still in the recruiter list. Committed 2026-11-28 (the demo document images in the project root are not). Once the Nov intake is confirmed it cannot be undone (no corrections in v1), so rerunning needs a fresh database or new titles.

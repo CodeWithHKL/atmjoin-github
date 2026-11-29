@@ -26,10 +26,11 @@ export function IntakeOverview({ intake }: { intake: BranchIntakeDetail }) {
       {/* Keyed by the stored values, so the form restarts from the saved intake after a save */}
       <fieldset disabled={completed} className="min-w-0">
         <IntakeForm
-          key={JSON.stringify(intake.input)}
+          key={JSON.stringify([intake.input, intake.requirements])}
           mode="edit"
           intakeId={intake.id}
           initial={toFormValues(intake.input)}
+          initialRequirements={intake.requirements}
           locks={locks}
         />
       </fieldset>

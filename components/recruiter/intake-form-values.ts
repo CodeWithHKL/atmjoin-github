@@ -1,5 +1,6 @@
-import type { EducationLevel, Track } from "@/generated/prisma/enums";
+import type { EducationLevel, RequirementItem, Track } from "@/generated/prisma/enums";
 import { addDays } from "@/lib/clock";
+import { ALL_REQUIREMENT_ITEMS, type RequirementRule } from "@/lib/requirements";
 import { defaultMaxAge } from "@/lib/track-rules";
 import type { IntakeInput } from "@/lib/validation/intake";
 
@@ -85,4 +86,20 @@ export function defaultIntakeInput(today: string): IntakeInput {
       FEMALE: { maxRunSeconds: 900, minPushUps: 15, minSitUps: 25 },
     },
   };
+}
+
+export type RequirementLevel = "NONE" | "OPTIONAL" | "REQUIRED";
+export type RequirementLevels = Record<RequirementItem, RequirementLevel>;
+
+/** Every catalogue item gets a level, so the form shows a choice for each. */
+export function toRequirementLevels(rules: readonly RequirementRule[]): RequirementLevels {
+  const levels = Object.fromEntries(ALL_REQUIREMENT_ITEMS.map((item) => [item, "NONE"])) as RequirementLevels;
+  for (const rule of rules) levels[rule.item] = rule.required ? "REQUIRED" : "OPTIONAL";
+  return levels;
+}
+
+export function toRequirementRules(levels: RequirementLevels): RequirementRule[] {
+  return ALL_REQUIREMENT_ITEMS.flatMap((item) =>
+    levels[item] === "NONE" ? [] : [{ item, required: levels[item] === "REQUIRED" }],
+  );
 }

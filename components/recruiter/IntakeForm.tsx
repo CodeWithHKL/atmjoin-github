@@ -12,12 +12,21 @@ import { TextField, fieldClass } from "@/components/auth/TextField";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { Alert } from "@/components/feedback/Alert";
 import { LockedBadge } from "./LockedBadge";
-import type { EducationLevel, Track } from "@/generated/prisma/enums";
+import { IntakeRequirementFields } from "./IntakeRequirementFields";
+import type { EducationLevel, RequirementItem, Track } from "@/generated/prisma/enums";
 import type { IntakeFieldLocks, LockReason } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
 import { defaultMaxAge, trackEducationRule } from "@/lib/track-rules";
 import { intakeInputSchema } from "@/lib/validation/intake";
-import { defaultIntakeInput, toFormValues, type FormValues } from "./intake-form-values";
+import type { RequirementRule } from "@/lib/requirements";
+import {
+  defaultIntakeInput,
+  toFormValues,
+  toRequirementLevels,
+  toRequirementRules,
+  type FormValues,
+  type RequirementLevel,
+} from "./intake-form-values";
 
 const text = messages.recruiter.form;
 const track = messages.recruiter.track;
@@ -105,15 +114,18 @@ export function IntakeForm({
   mode,
   intakeId,
   initial,
+  initialRequirements,
   locks,
 }: {
   mode: "create" | "edit";
   intakeId?: string;
   initial: FormValues;
+  initialRequirements: readonly RequirementRule[];
   locks: IntakeFieldLocks;
 }) {
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(initial);
+  const [requirementLevels, setRequirementLevels] = useState(() => toRequirementLevels(initialRequirements));
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues | "weights", string>>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [overlaps, setOverlaps] = useState<OverlappingIntake[]>([]);
@@ -121,6 +133,8 @@ export function IntakeForm({
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
+  const setRequirement = (item: RequirementItem, level: RequirementLevel) =>
+    setRequirementLevels((current) => ({ ...current, [item]: level }));
 
   const rule = trackEducationRule(values.track);
 
@@ -178,9 +192,12 @@ export function IntakeForm({
     }
     setErrors({});
 
+    // Requirements are saved with the intake in one transaction. While they are locked they are
+    // left out, so the server keeps the stored list.
+    const requirements = criteriaLocked ? undefined : toRequirementRules(requirementLevels);
     startTransition(async () => {
       if (mode === "create") {
-        const result = await createIntake(parsed.data, { acknowledgeOverlap });
+        const result = await createIntake(parsed.data, { acknowledgeOverlap, requirements });
         if (result.ok) {
           router.push(`/recruiter/intakes/${result.intakeId}`);
           return;
@@ -188,7 +205,7 @@ export function IntakeForm({
         show(result);
         return;
       }
-      const result = await updateIntake(intakeId ?? "", parsed.data, { acknowledgeOverlap });
+      const result = await updateIntake(intakeId ?? "", parsed.data, { acknowledgeOverlap, requirements });
       if (result.ok) {
         setOverlaps([]);
         setMessage({ ok: true, text: text.saved });
@@ -476,6 +493,19 @@ export function IntakeForm({
             />
           </div>
         ))}
+      </Section>
+
+      <Section
+        title={text.sectionRequirements}
+        intro={text.sectionRequirementsIntro}
+        lockBadge={criteriaBadge}
+      >
+        <IntakeRequirementFields
+          levels={requirementLevels}
+          onChange={setRequirement}
+          locked={criteriaLocked}
+          lockBadge={criteriaBadge}
+        />
       </Section>
 
       {overlaps.length > 0 && (

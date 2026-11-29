@@ -1,6 +1,5 @@
 "use server";
 
-import { z } from "zod";
 import type { Branch, Stage, Track } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, assertBranchScope, requireRecruiter } from "@/lib/auth/authz";
@@ -16,7 +15,12 @@ import {
 } from "@/lib/intake-rules";
 import { changedFields, storedIntakeToInput } from "@/lib/intake-mapper";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { requirementsInputSchema, requirementsLocked, sameRequirements } from "@/lib/requirements";
+import {
+  requirementsInputSchema,
+  requirementsLocked,
+  sameRequirements,
+  type RequirementRule,
+} from "@/lib/requirements";
 import { intakeInputSchema, type IntakeInput } from "@/lib/validation/intake";
 
 const STAGES: readonly Stage[] = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"];
@@ -37,6 +41,22 @@ export type IntakeActionError =
   | { ok: false; error: "requirements_locked" };
 
 export type IntakeActionResult<T extends object = object> = ({ ok: true } & T) | IntakeActionError;
+
+export interface IntakeSaveOptions {
+  acknowledgeOverlap?: boolean;
+  /**
+   * The intake's extra requirements (catalogue items). Saved in the same transaction as the intake.
+   * Left out on update, the stored list is kept; left out on create, there are none.
+   */
+  requirements?: unknown;
+}
+
+/** Undefined when not sent; null when sent but invalid. */
+function parseRequirements(raw: unknown): RequirementRule[] | undefined | null {
+  if (raw === undefined) return undefined;
+  const parsed = requirementsInputSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
 
 /** Published, not-completed intakes of the same branch and track whose open and close times overlap. */
 async function findOverlaps(
@@ -87,6 +107,8 @@ function intakeColumns(input: IntakeInput) {
   };
 }
 
+class RequirementsLockedError extends Error {}
+
 function guard(error: unknown): IntakeActionError {
   if (error instanceof AuthorizationError) return { ok: false, error: "forbidden" };
   throw error;
@@ -94,12 +116,13 @@ function guard(error: unknown): IntakeActionError {
 
 export async function createIntake(
   input: unknown,
-  options: { acknowledgeOverlap?: boolean } = {},
+  options: IntakeSaveOptions = {},
 ): Promise<IntakeActionResult<{ intakeId: string; code: string }>> {
   try {
     const recruiter = await requireRecruiter();
     const parsed = intakeInputSchema.safeParse(input);
-    if (!parsed.success) return { ok: false, error: "invalid" };
+    const requirements = parseRequirements(options.requirements) ?? (options.requirements === undefined ? [] : null);
+    if (!parsed.success || requirements === null) return { ok: false, error: "invalid" };
     const data = parsed.data;
 
     const overlaps = await findOverlaps(recruiter.branch, data.track, data);
@@ -123,6 +146,7 @@ export async function createIntake(
               ],
             },
             stages: { create: STAGES.map((stage) => ({ stage })) },
+            requirements: { create: requirements },
           },
           select: { id: true, code: true },
         });
@@ -132,7 +156,7 @@ export async function createIntake(
           action: "intake.create",
           entityType: "Intake",
           entityId: intake.id,
-          changedFields: Object.keys(data),
+          changedFields: [...Object.keys(data), ...(requirements.length > 0 ? ["requirements"] : [])],
         });
         return intake;
       });
@@ -149,17 +173,19 @@ export async function createIntake(
 export async function updateIntake(
   intakeId: string,
   input: unknown,
-  options: { acknowledgeOverlap?: boolean } = {},
+  options: IntakeSaveOptions = {},
 ): Promise<IntakeActionResult> {
   try {
     const recruiter = await requireRecruiter();
     const parsed = intakeInputSchema.safeParse(input);
-    if (!parsed.success) return { ok: false, error: "invalid" };
+    const nextRequirements = parseRequirements(options.requirements);
+    if (!parsed.success || nextRequirements === null) return { ok: false, error: "invalid" };
     const next = parsed.data;
 
     const stored = await prisma.intake.findUnique({
       where: { id: intakeId },
       include: {
+        requirements: { select: { item: true, required: true } },
         benchmarks: true,
         stages: { where: { stage: "VERIFICATION" }, select: { finalizedAt: true } },
         _count: { select: { applications: true } },
@@ -170,7 +196,14 @@ export async function updateIntake(
 
     const before = storedIntakeToInput(stored);
     const changed = changedFields(before, next);
-    if (changed.length === 0) return { ok: true };
+    const requirementsChanged = nextRequirements !== undefined && !sameRequirements(stored.requirements, nextRequirements);
+    if (changed.length === 0 && !requirementsChanged) return { ok: true };
+    if (
+      requirementsChanged &&
+      requirementsLocked({ status: stored.status, applicationCount: stored._count.applications })
+    ) {
+      return { ok: false, error: "requirements_locked" };
+    }
 
     const blocked = checkIntakeEdit(
       {
@@ -192,6 +225,16 @@ export async function updateIntake(
 
     try {
       await prisma.$transaction(async (tx) => {
+        if (requirementsChanged) {
+          // Applying takes a share lock on the intake row; recheck under this lock so no application
+          // can arrive between the check above and the new list.
+          await tx.$queryRaw`SELECT id FROM "Intake" WHERE id = ${stored.id} FOR UPDATE`;
+          if ((await tx.application.count({ where: { intakeId: stored.id } })) > 0) throw new RequirementsLockedError();
+          await tx.intakeRequirement.deleteMany({ where: { intakeId: stored.id } });
+          await tx.intakeRequirement.createMany({
+            data: (nextRequirements ?? []).map((rule) => ({ intakeId: stored.id, ...rule })),
+          });
+        }
         await tx.intake.update({ where: { id: stored.id }, data: intakeColumns(next) });
         if (changed.includes("benchmarks")) {
           for (const gender of ["MALE", "FEMALE"] as const) {
@@ -207,10 +250,11 @@ export async function updateIntake(
           action: "intake.update",
           entityType: "Intake",
           entityId: stored.id,
-          changedFields: changed,
+          changedFields: requirementsChanged ? [...changed, "requirements"] : changed,
         });
       });
     } catch (error) {
+      if (error instanceof RequirementsLockedError) return { ok: false, error: "requirements_locked" };
       if (isUniqueViolation(error)) return { ok: false, error: "title_taken" };
       throw error;
     }
@@ -316,58 +360,6 @@ export async function deleteDraftIntake(intakeId: string): Promise<IntakeActionR
       });
     });
     return { ok: true };
-  } catch (error) {
-    return guard(error);
-  }
-}
-
-/**
- * Replaces the intake's extra requirements (catalogue items, each required or optional).
- * Frozen once the intake has any application, so every applicant faced the same list.
- */
-export async function setIntakeRequirements(intakeId: unknown, requirements: unknown): Promise<IntakeActionResult> {
-  try {
-    const recruiter = await requireRecruiter();
-    const parsedId = z.string().min(1).max(64).safeParse(intakeId);
-    const parsed = requirementsInputSchema.safeParse(requirements);
-    if (!parsedId.success || !parsed.success) return { ok: false, error: "invalid" };
-    const next = parsed.data;
-
-    return await prisma.$transaction(async (tx): Promise<IntakeActionResult> => {
-      // Applying takes a share lock on the intake row, so no application can slip in while the list changes.
-      const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Intake" WHERE id = ${parsedId.data} FOR UPDATE`;
-      if (locked.length === 0) return { ok: false, error: "not_found" };
-      const intake = await tx.intake.findUniqueOrThrow({
-        where: { id: parsedId.data },
-        select: {
-          id: true,
-          branch: true,
-          status: true,
-          requirements: { select: { item: true, required: true } },
-          _count: { select: { applications: true } },
-        },
-      });
-      assertBranchScope(recruiter, intake.branch);
-
-      if (sameRequirements(intake.requirements, next)) return { ok: true };
-      if (requirementsLocked({ status: intake.status, applicationCount: intake._count.applications })) {
-        return { ok: false, error: "requirements_locked" };
-      }
-
-      await tx.intakeRequirement.deleteMany({ where: { intakeId: intake.id } });
-      if (next.length > 0) {
-        await tx.intakeRequirement.createMany({ data: next.map((rule) => ({ intakeId: intake.id, ...rule })) });
-      }
-      await writeAudit(tx, {
-        actorId: recruiter.id,
-        actorRole: "recruiter",
-        action: "intake.requirements",
-        entityType: "Intake",
-        entityId: intake.id,
-        changedFields: ["requirements"],
-      });
-      return { ok: true };
-    });
   } catch (error) {
     return guard(error);
   }

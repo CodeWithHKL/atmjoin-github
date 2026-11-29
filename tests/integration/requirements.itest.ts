@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyToIntake, withdrawApplication } from "@/app/actions/application";
 import { deleteDocument, uploadDocument } from "@/app/actions/document";
-import { createIntake, deleteDraftIntake, publishIntake, setIntakeRequirements } from "@/app/actions/intake";
+import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/app/actions/intake";
 import { saveProfileAnswers } from "@/app/actions/profile";
 import { revealApplicationAnswer } from "@/app/actions/reveal";
 import { prisma } from "@/lib/db";
@@ -37,14 +37,14 @@ async function uploadSpm(name = "spm.pdf") {
 async function intakeWithRequirements() {
   const recruiter = await createRecruiter("ARMY");
   signInAs(recruiter.id);
-  const created = await createIntake(intakeInput());
+  const created = await createIntake(intakeInput(), {
+    requirements: [
+      { item: "NEXT_OF_KIN", required: true },
+      { item: "MARITAL_STATUS", required: false },
+      { item: "DOC_SPM_CERTIFICATE", required: true },
+    ],
+  });
   if (!created.ok) throw new Error("create failed");
-  const set = await setIntakeRequirements(created.intakeId, [
-    { item: "NEXT_OF_KIN", required: true },
-    { item: "MARITAL_STATUS", required: false },
-    { item: "DOC_SPM_CERTIFICATE", required: true },
-  ]);
-  expect(set).toEqual({ ok: true });
   await publishIntake(created.intakeId);
   const applicant = await createApplicant("req-applicant");
   signInAs(applicant.id);
@@ -63,16 +63,26 @@ describe("setting an intake's requirements", () => {
         { item: "MARITAL_STATUS", required: false },
       ],
     });
-    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "intake.requirements" } });
-    expect(audit.changedFields).toEqual(["requirements"]);
-    expect((await getPublicIntakeDetail(code))?.requirements).toHaveLength(3);
+    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "intake.create" } });
+    expect(audit.changedFields).toContain("requirements");
+
+    // An update that leaves requirements out keeps the stored list.
+    expect(await updateIntake(intakeId, intakeInput({ quota: 11 }))).toEqual({ ok: true });
+    expect((await getIntakeRequirements(intakeId))?.requirements).toHaveLength(3);
+    expect(await updateIntake(intakeId, intakeInput({ quota: 11 }), { requirements: [{ item: "DECLARATIONS", required: true }] })).toEqual({
+      ok: true,
+    });
+    expect((await getIntakeRequirements(intakeId))?.requirements).toEqual([{ item: "DECLARATIONS", required: true }]);
+    const update = await prisma.auditLog.findFirstOrThrow({ where: { action: "intake.update" }, orderBy: { at: "desc" } });
+    expect(update.changedFields).toEqual(["requirements"]);
+    expect((await getPublicIntakeDetail(code))?.requirements).toHaveLength(1);
   });
 
   it("refuses another branch, a repeated item and an unknown item", async () => {
     const { intakeId } = await intakeWithRequirements();
     const navy = await createRecruiter("NAVY");
     signInAs(navy.id);
-    expect(await setIntakeRequirements(intakeId, [])).toEqual({ ok: false, error: "forbidden" });
+    expect(await updateIntake(intakeId, intakeInput(), { requirements: [] })).toEqual({ ok: false, error: "forbidden" });
     expect(await getIntakeRequirements(intakeId)).toBeNull();
 
     const army = await prisma.user.findFirstOrThrow({ where: { branch: "ARMY" } });
@@ -81,8 +91,12 @@ describe("setting an intake's requirements", () => {
       { item: "NEXT_OF_KIN", required: true },
       { item: "NEXT_OF_KIN", required: false },
     ];
-    expect(await setIntakeRequirements(intakeId, twice)).toEqual({ ok: false, error: "invalid" });
-    expect(await setIntakeRequirements(intakeId, [{ item: "BLOOD_TYPE", required: true }])).toEqual({ ok: false, error: "invalid" });
+    expect(await updateIntake(intakeId, intakeInput(), { requirements: twice })).toEqual({ ok: false, error: "invalid" });
+    expect(await updateIntake(intakeId, intakeInput(), { requirements: [{ item: "BLOOD_TYPE", required: true }] })).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(await createIntake(intakeInput({ title: "Another" }), { requirements: twice })).toEqual({ ok: false, error: "invalid" });
   });
 
   it("freezes the list once anyone has applied, but an unchanged list is still accepted", async () => {
@@ -91,22 +105,21 @@ describe("setting an intake's requirements", () => {
     expect(await applyToIntake(intakeId, { NEXT_OF_KIN: nextOfKin })).toMatchObject({ ok: true });
 
     signInAs(recruiter.id);
-    expect(await setIntakeRequirements(intakeId, [])).toEqual({ ok: false, error: "requirements_locked" });
+    expect(await updateIntake(intakeId, intakeInput(), { requirements: [] })).toEqual({ ok: false, error: "requirements_locked" });
     const same = [
       { item: "MARITAL_STATUS", required: false },
       { item: "DOC_SPM_CERTIFICATE", required: true },
       { item: "NEXT_OF_KIN", required: true },
     ];
-    expect(await setIntakeRequirements(intakeId, same)).toEqual({ ok: true });
+    expect(await updateIntake(intakeId, intakeInput(), { requirements: same })).toEqual({ ok: true });
     expect((await getIntakeRequirements(intakeId))?.locked).toBe(true);
   });
 
   it("lets a draft intake with requirements still be deleted", async () => {
     const recruiter = await createRecruiter("ARMY");
     signInAs(recruiter.id);
-    const created = await createIntake(intakeInput());
+    const created = await createIntake(intakeInput(), { requirements: [{ item: "DECLARATIONS", required: true }] });
     if (!created.ok) throw new Error("create failed");
-    await setIntakeRequirements(created.intakeId, [{ item: "DECLARATIONS", required: true }]);
     expect(await deleteDraftIntake(created.intakeId)).toEqual({ ok: true });
     expect(await prisma.intakeRequirement.count()).toBe(0);
   });

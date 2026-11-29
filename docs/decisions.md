@@ -245,3 +245,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Changed from the plan: a document a submitted application refers to is not blocked from deletion. Replacing or removing it hides it from the applicant's library (`supersededAt`) and keeps the row and file as the record of what was submitted. Documents no application refers to are deleted as before. The existing lock after Verification is unchanged.
 - An optional item can be left blank by sending null, even when the profile has a saved value. A required item left out of the form falls back to the saved profile value.
 - The database rejects UPDATE and DELETE on submitted answers and document links (trigger), and keeps file items and typed answers apart (CHECK constraints).
+
+## 2026-11-29 (Per-intake requirements, Phase B step 1: recruiter editor)
+- Requirements are edited in a "What applicants must provide" section at the end of the intake form (no reference; built in the form's own style). One dropdown per catalogue item: Not needed / Optional / Required, grouped as extra documents and extra information. The intro lists what every intake already needs. Owner approved the approach.
+- Requirements are saved with the intake in the same transaction (`createIntake` / `updateIntake` take `options.requirements`). The separate `setIntakeRequirements` action from Phase A was removed. Leaving requirements out of an update keeps the stored list. The form leaves them out while they are locked, which is the same condition as the criteria lock.
+- Next.js and eslint-config-next upgraded from 16.4.2 to 16.4.6 (patch release that fixes the security advisory). CONFIRMED by owner.

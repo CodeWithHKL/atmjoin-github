@@ -52,6 +52,12 @@ export const recruiterMessages = {
       "Aptitude, physical, interview and academic weights must add up to 100. Medical is pass or fail with no weight.",
     sectionBenchmarks: "Physical benchmarks",
     sectionBenchmarksIntro: "Run time is the longest allowed time for 2.4 km, in seconds.",
+    sectionRequirements: "What applicants must provide",
+    sectionRequirementsIntro:
+      "Every intake already needs the applicant's profile (name, IC, date of birth, gender, citizenship, education, contact), an IC copy, an academic certificate and a photo. Choose anything extra here. The list cannot change once the first application arrives.",
+    requirementDocuments: "Extra documents",
+    requirementInformation: "Extra information",
+    requirementLevel: { NONE: "Not needed", OPTIONAL: "Optional", REQUIRED: "Required" },
     title: "Title",
     titleHint: "A distinct title is required.",
     locked: "Locked",

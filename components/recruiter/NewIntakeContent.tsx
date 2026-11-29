@@ -23,6 +23,7 @@ export async function NewIntakeContent() {
       <IntakeForm
         mode="create"
         initial={toFormValues(defaultIntakeInput(malaysiaToday()))}
+        initialRequirements={[]}
         locks={NO_FIELD_LOCKS}
       />
     </RecruiterPage>
