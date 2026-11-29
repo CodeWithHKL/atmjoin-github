@@ -241,6 +241,8 @@ corrections after finalize. Offer response and waitlist are in scope.
 - How many waitlisted ranks to keep, and the offer response window
 - Whether over-selecting above the quota is normal practice
 - Who authorizes publishing an intake in the real process
+- How long applicant data is kept (the privacy policy says "as long as needed for
+  recruitment and as the law requires", to be confirmed)
 
 ## Commands
 - `npm run dev` / `npm run build` / `npm run lint` / `npm run typecheck`
