@@ -210,3 +210,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Law: the Personal Data Protection Act 2010 generally does not apply to federal government bodies, so the page says data is handled "in line with the principles of" the Act rather than claiming the Act applies.
 - Retention: "as long as needed for recruitment and as the law requires", tagged "To be confirmed by ATM". PROPOSED; added to the known unknowns.
 - Privacy requests (copy of data, corrections the applicant cannot make, closing an account) go through `/guide/contact`; the page says the portal cannot do these itself yet.
+
+## 2026-11-29 (Accessibility statement)
+- `/accessibility`, linked from the footer. Same layout and voice as the privacy policy: both pages now render through `components/legal/LegalPage.tsx` (title band, prototype notice, contents list, numbered `LegalSection`s), with content in `components/legal/accessibilityData.ts` and `privacyData.ts`.
+- Target stated: WCAG 2.1 AA, "partly meets", not independently tested. The statement lists only features that exist (theme modes, keyboard focus outline, labels and live messages, slideshow pause, password show/hide, colour plus words, chart summaries and tables, reduced motion and transparency).
+- Known issues it lists: no "Skip to main content" link (WCAG 2.4.1, level A; not yet built), the theme circle and navbar slide still play with reduced motion (owner's choice), faint field borders and strength bar over the darkest poster patches, uploaded scans are images, English only. Testing so far: keyboard, phone and desktop widths, both themes, calculated contrast; no automated checker (axe) and no testing with assistive-technology users. When an issue is fixed, update the statement.

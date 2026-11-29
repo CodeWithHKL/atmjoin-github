@@ -11,6 +11,7 @@ Backend and the UI for all three roles are built and committed. The public pages
 ## More changes 2026-11-29 (committed)
 - Title bands get a bottom line in dark mode: `--band-edge` token (transparent in light, `#333` in dark), on all 16 bands.
 - `/privacy` built (see decisions 2026-11-29): `app/(public)/privacy/page.tsx`, `components/legal/LegalPage.tsx` and `LegalSection.tsx`, content in `components/legal/privacyData.ts`, e2e in `tests/e2e/legal.spec.ts`.
+- `/accessibility` built on the same `LegalPage` component (see decisions 2026-11-29).
 
 ## Login and signup layout (2026-11-29, committed)
 - The yellow edge on the "Ready to apply?" strip is now on top and bottom (`border-y-4`).
