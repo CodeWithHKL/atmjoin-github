@@ -185,7 +185,7 @@ test("an IC number is revealed only with a reason, and the audit log never holds
     await signUpWithProfile(applicant);
     await applicant.goto(`/careers/intakes/${intake.code}`);
     await applicant.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(applicant, "Apply", true);
+    await confirmDialog(applicant, "Apply");
     await expect(applicant.getByText("Your application was submitted.")).toBeVisible();
     await applicant.goto("/applications");
     const code =

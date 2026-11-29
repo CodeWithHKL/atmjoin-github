@@ -28,8 +28,8 @@ function intakeDetails(facts: IntakeConfirmFacts): { label: string; value: strin
 }
 
 /**
- * Applying names the intake in full and asks for a fresh six-digit number to be typed back, so
- * nobody applies to the wrong drive by a stray click.
+ * Applying names the intake in full, so the applicant can see it is the one they mean. A plain
+ * confirmation is enough: a mistaken application can be withdrawn before the Interview stage.
  */
 export function applyConfirmOptions(
   facts: IntakeConfirmFacts,
@@ -39,11 +39,13 @@ export function applyConfirmOptions(
   return {
     ...questionOptions(question, { confirmLabel }),
     details: intakeDetails(facts),
-    confirmNumber: newConfirmNumber(),
   };
 }
 
-/** Withdrawing cannot be undone once the intake closes, so it asks for a typed number too. */
+/**
+ * Withdrawing cannot be undone once the intake closes, and reapplying while it is open joins the back
+ * of the queue, so it also asks for a fresh six-digit number to be typed back.
+ */
 export function withdrawConfirmOptions(facts: IntakeConfirmFacts & { applicationCode: string }): ConfirmOptions {
   return {
     ...questionOptions(text.withdrawQuestion, { confirmLabel: messages.applications.withdraw, tone: "danger" }),

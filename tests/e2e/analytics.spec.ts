@@ -11,7 +11,7 @@ test("a recruiter sees an intake's analytics once someone has applied", async ({
     await signUpWithProfile(page);
     await page.goto(`/careers/intakes/${intake.code}`);
     await page.getByRole("button", { name: "Apply now" }).click();
-    await confirmDialog(page, "Apply", true);
+    await confirmDialog(page, "Apply");
     await expect(page.getByText("Your application was submitted.")).toBeVisible();
 
     const recruiter = await recruiterContext.newPage();
