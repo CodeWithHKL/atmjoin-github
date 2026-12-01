@@ -14,7 +14,7 @@ export const STORY_SAMPLE_NOTICE =
   "Sample story. The person, their words and the photo are placeholders written for this student project. The photo is a stand-in and does not show the person named.";
 
 export const STORY_DETAILS: Record<string, StoryDetail> = {
-  aisyah: {
+  ariana: {
     quote:
       "I came in wanting a job that mattered. Every day, the work I do helps keep people safe.",
     whyIJoined: [
@@ -40,7 +40,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Keep your maths sharp and learn to stay calm when something changes at the last minute. Both matter more than you expect.",
   },
-  hafiz: {
+  khairul: {
     quote: "A ship is a small town at sea, and everyone in it depends on everyone else.",
     whyIJoined: [
       "I wanted a career that would take me further than my home state. The Navy offered that, and a sense of responsibility I had not found anywhere else.",
@@ -52,7 +52,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Listen to the senior sailors. They have seen most problems before, and they will teach you if you show you want to learn.",
   },
-  nurul: {
+  marina: {
     quote: "When someone is hurt, the first few minutes count. I want to be ready for them.",
     whyIJoined: [
       "I always wanted to work in health care, but I also wanted something more active than a hospital ward. Training as a medical assistant in the Army gave me both.",
@@ -64,17 +64,19 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Stay fit and stay calm. Patients take their cue from you, so if you are steady, they feel safer.",
   },
-  faiz: {
-    quote: "If the message does not get through, nothing else works. That is my job.",
+  "ryu-tao": {
+    quote:
+      "My patients are the people who look after everyone else. I make sure they can keep going.",
     whyIJoined: [
-      "I liked taking radios and old phones apart as a boy. When I found out the Army had a role built around keeping people connected, I applied the same month.",
+      "I always knew I wanted to be a doctor, but after medical school I did not want to spend my whole career in one hospital. The Army offered medicine with a purpose, and a chance to work wherever people needed me.",
+      "My father served, and I grew up seeing how much soldiers rely on each other. Looking after them felt like the right way to serve too.",
     ],
     myWork: [
-      "I set up and run the radio and data links a unit needs in the field, often somewhere with no signal at all. When something breaks, I find the fault and fix it fast.",
-      "On exercise I might move the same equipment several times a day, so the job is as physical as it is technical.",
+      "In camp I run clinics, carry out health checks and help keep the unit fit to deploy. In the field I work from a field medical tent, treating whatever comes in and deciding who needs to move to a hospital.",
+      "I also lead and train the medical assistants in my team. The more they can do confidently on their own, the safer everyone is when we are spread out.",
     ],
     advice:
-      "Be curious about how things work, and do not be afraid to ask. Nobody expects you to know everything on day one.",
+      "Finish your studies well and keep yourself fit. A military doctor still has to march, carry kit and think clearly when tired.",
   },
   hakim: {
     quote: "Our team only hits the target when every person does their part, every time.",
@@ -88,7 +90,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Build your fitness before you apply, and get used to working with others. In a crew, being reliable matters more than being the strongest.",
   },
-  danial: {
+  ilham: {
     quote: "Standing watch at night, you realise how much the ship trusts you.",
     whyIJoined: [
       "I come from a fishing family, so the sea was always part of my life. The Navy let me stay close to it and learn far more than I could at home.",
@@ -112,7 +114,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Take your swimming and fitness seriously, and learn to keep a clear head under pressure. Panic is the real danger underwater.",
   },
-  lina: {
+  nur: {
     quote: "At sea, the nearest hospital can be days away. That makes our team important.",
     whyIJoined: [
       "I trained in health care and wanted to use it somewhere I would be truly needed. A ship at sea is about as needed as it gets.",
@@ -124,7 +126,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Get a solid grounding in first aid and be ready to make decisions on your own. At sea, you are often the most medically trained person around.",
   },
-  nadia: {
+  farah: {
     quote: "The first time I flew solo, I knew I had found the right job.",
     whyIJoined: [
       "I wanted to fly from the time I was small, and I never let anyone talk me out of it. Studying hard and staying fit through university got me to the selection stage.",
@@ -136,7 +138,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Start early on your fitness and your studies, and be patient. Pilot training is long, and steady progress beats a fast start.",
   },
-  aziz: {
+  ahmad: {
     quote: "Every aircraft that takes off safely has my team's work in it.",
     whyIJoined: [
       "I trained as a technician after school and wanted to work on something bigger than cars. Aircraft were the obvious next step.",
@@ -148,7 +150,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
     advice:
       "Be patient and precise. In this job, a careful technician is worth more than a fast one.",
   },
-  farah: {
+  "mei-xia": {
     quote: "From the tower, I can see the whole picture. Keeping it safe is my job.",
     whyIJoined: [
       "I liked jobs where you have to think fast and keep many things in your head at once. A friend took me to see a control tower, and I knew right away.",
