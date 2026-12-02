@@ -11,6 +11,20 @@ A unified recruitment portal for the Malaysian Armed Forces (ATM). It brings Arm
 - **Super admins** manage recruiters, see every intake read-only, and view system-wide analytics and the audit log.
 - Three tracks (Officer, Enlistment, Specialist) share the same five-stage pipeline. Outcomes for Aptitude, Medical and Physical are derived from entered measurements by pure, unit-tested functions.
 
+## Screenshots
+
+Captured from the seeded demo data.
+
+| | |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) **Public home page** | ![Find your fit](docs/screenshots/find-your-fit.png) **Find your fit** |
+| ![Applicant applications](docs/screenshots/applicant-applications.png) **Applicant: application progress** | ![Recruiter intakes](docs/screenshots/recruiter-intakes.png) **Recruiter: intakes** |
+| ![Stage results](docs/screenshots/recruiter-stage-results.png) **Recruiter: stage results** | ![Final selection](docs/screenshots/recruiter-final-selection.png) **Recruiter: final selection** |
+| ![Recruiter analytics](docs/screenshots/recruiter-analytics.png) **Recruiter: analytics** | ![Admin metrics](docs/screenshots/admin-metrics.png) **Admin: cross-branch metrics** |
+
+![Audit log](docs/screenshots/admin-audit-log.png)
+**Admin: audit log**
+
 ## Stack
 
 Next.js (App Router), React, TypeScript, PostgreSQL, Prisma, Auth.js (credentials, bcrypt), Zod, Recharts. Reads happen in Server Components and writes in Server Actions. Route Handlers are used only for auth and streaming uploaded files. Tests use Vitest (unit and integration) and Playwright (end to end).
