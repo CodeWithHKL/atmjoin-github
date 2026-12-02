@@ -5,7 +5,14 @@ A unified recruitment portal for the Malaysian Armed Forces (Angkatan Tentera Ma
 Final year project for the Bachelor of Computer Science (Software Engineering), Universiti Tenaga Nasional.
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,postgres,prisma,nodejs,vitest,playwright,eslint&perline=10" alt="Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Node.js, Vitest, Playwright, ESLint" />
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,postgres,prisma,nodejs,vitest&perline=8" alt="Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Node.js, Vitest" />
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Auth.js-000000?logo=authjs&logoColor=white" alt="Auth.js" />
+  <img src="https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=white" alt="Zod" />
+  <img src="https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white" alt="Playwright" />
+  <img src="https://img.shields.io/badge/ESLint-4B32C3?logo=eslint&logoColor=white" alt="ESLint" />
+  <img src="https://img.shields.io/badge/Recharts-22B5BF" alt="Recharts" />
 </p>
 
 > **Disclaimer.** This is a student project with mock data only. It is not affiliated with the Malaysian Armed Forces. The eligibility, scoring and offer rules are assumptions made for the project, not confirmed ATM rules (see [Limitations](#limitations) and [docs/decisions.md](docs/decisions.md)). Branch logos and photos are used for demonstration only.
