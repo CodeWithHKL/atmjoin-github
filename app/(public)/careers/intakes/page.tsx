@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FindYourFit } from "@/components/site/FindYourFit";
 import { IntakeResults } from "@/components/careers/IntakeResults";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Intakes | ATM Join" };
 
@@ -34,9 +35,11 @@ export default function IntakesPage({
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Intakes
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Intakes"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Every recruitment drive that is open or opening soon. Filter by branch, track or status
             to find yours.

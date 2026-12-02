@@ -6,6 +6,7 @@ import { EligibilityBasics } from "@/components/eligibility/EligibilityBasics";
 import { EligibilityTracks } from "@/components/eligibility/EligibilityTracks";
 import { FitnessBand } from "@/components/eligibility/FitnessBand";
 import { DocumentsChecklist } from "@/components/eligibility/DocumentsChecklist";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Eligibility | ATM Join" };
 
@@ -27,9 +28,11 @@ export default function EligibilityPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Eligibility
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Eligibility"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Check that you meet the requirements before you apply. Start with the basics, then see
             what your track asks for.

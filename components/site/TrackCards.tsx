@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TRACKS } from "../careers/tracks";
+import { RevealHeading } from "./RevealHeading";
 
 export function TrackCards() {
   return (
@@ -11,9 +12,10 @@ export function TrackCards() {
     >
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 max-w-3xl">
-          <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            Choose your track
-          </h2>
+          <RevealHeading
+            className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
+            text="Choose your track"
+          />
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
             Three ways to serve. Pick the track that matches your qualifications, then see the
             intakes open to you.

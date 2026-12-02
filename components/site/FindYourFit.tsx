@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Info, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { RevealHeading } from "./RevealHeading";
 
 const FACTS: { label: string; icon: LucideIcon }[] = [
   { label: "About 2 minutes", icon: Clock },
@@ -34,9 +35,11 @@ export function FindYourFit() {
       />
       <div className="mx-auto flex max-w-7xl flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-3xl">
-          <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            Find your fit
-          </h2>
+          <RevealHeading
+            as="h2"
+            className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
+            text="Find your fit"
+          />
           <p className="mt-4 text-base sm:text-lg">
             Not sure which branch or track suits you? Answer a few quick questions and get a
             suggestion.

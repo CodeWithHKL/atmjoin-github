@@ -459,6 +459,14 @@
   }
 }
 
+/* Headings wait, hidden, until the reveal script runs. Without scripting they stay visible,
+   so the text is never lost. Reduced motion is ignored on purpose (owner's choice). */
+@media (scripting: enabled) {
+  [data-reveal="pending"] {
+    visibility: hidden;
+  }
+}
+
 /* Logout is a form button (it posts to a Server Action) but looks like the links around it */
 .nd-acct-menu button {
   display: block;

@@ -6,6 +6,7 @@ import { RequirementGroup } from "@/components/eligibility/RequirementGroup";
 import { ApplySteps } from "@/components/guide/ApplySteps";
 import { BeforeYouStart } from "@/components/guide/BeforeYouStart";
 import { TIPS } from "@/components/guide/applyData";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "How to apply | ATM Join" };
 
@@ -33,9 +34,11 @@ export default function HowToApplyPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            How to apply
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="How to apply"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Six steps from choosing an intake to following your progress.
           </p>
@@ -61,8 +64,8 @@ export default function HowToApplyPage() {
             </h2>
             <p className="mt-4 max-w-2xl text-(--muted) sm:text-lg">
               You will be notified in the portal as your application moves forward. It goes through
-              five stages, in the same order, and ends with an offer, a place on the waitlist, or not
-              being selected.
+              five stages, in the same order, and ends with an offer, a place on the waitlist, or
+              not being selected.
             </p>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold sm:text-base">
               <Link

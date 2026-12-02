@@ -3,15 +3,17 @@ import { ArrowRight } from "lucide-react";
 import { StoryCard } from "../life/StoryCard";
 import { BRANCH_ONLY, FEATURED, OTHERS } from "../life/stories";
 import type { Story } from "../life/stories";
+import { RevealHeading } from "./RevealHeading";
 
 export function PeopleStories() {
   return (
     <section className="border-t border-(--line) px-6 py-20 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 max-w-3xl">
-          <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            People stories
-          </h2>
+          <RevealHeading
+            className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
+            text="People stories"
+          />
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
             See what a career could look like.
           </p>
@@ -53,9 +55,10 @@ export function BranchStories({
     <section className="border-t border-(--line) px-6 py-20 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 max-w-3xl">
-          <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            {branchName} people stories
-          </h2>
+          <RevealHeading
+            className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
+            text={`${branchName} people stories`}
+          />
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
             See what a career could look like.
           </p>

@@ -7,6 +7,7 @@ import { ProcessStepper } from "@/components/site/ProcessStepper";
 import { FindYourFit } from "@/components/site/FindYourFit";
 import { CareerDoors } from "@/components/careers/CareerDoors";
 import { CareerFields } from "@/components/careers/CareerFields";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Careers | ATM Join" };
 
@@ -28,9 +29,11 @@ export default function CareersPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Careers
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Careers"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             From the field to the flight line, the ATM has a place for your skills. See where you
             could fit and how to get started.

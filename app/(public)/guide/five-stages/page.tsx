@@ -7,6 +7,7 @@ import { BenefitsNav } from "@/components/life/BenefitsNav";
 import { StageSection } from "@/components/guide/StageSection";
 import { StagesOverview } from "@/components/guide/StagesOverview";
 import { STAGES } from "@/components/process/stages";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "The five stages | ATM Join" };
 
@@ -39,9 +40,11 @@ export default function FiveStagesPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            The five stages
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="The five stages"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Every application follows the same five stages, in the same order. See what happens in
             each one and how to prepare.

@@ -7,6 +7,7 @@ import { BenefitGroup } from "@/components/life/BenefitGroup";
 import { BenefitsNav } from "@/components/life/BenefitsNav";
 import { PayScale } from "@/components/life/PayScale";
 import { BENEFIT_GROUPS } from "@/components/life/data";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Benefits | ATM Join" };
 
@@ -34,9 +35,11 @@ export default function BenefitsPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Benefits
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Benefits"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             What you and your family receive while you serve, and after. Pay, housing, healthcare,
             education and more.

@@ -5,6 +5,7 @@ import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { GuideDoors } from "@/components/guide/GuideDoors";
 import { JourneySteps } from "@/components/guide/JourneySteps";
 import { QuickAnswers } from "@/components/guide/QuickAnswers";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Guide | ATM Join" };
 
@@ -26,9 +27,11 @@ export default function GuidePage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Guide
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Guide"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Everything you need to apply, from your first click to your result.
           </p>

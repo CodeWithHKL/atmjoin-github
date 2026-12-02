@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { BranchInfo } from "../branches/data";
 import type { Story } from "./stories";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 // Like the branch hero: the photo behind, the colour bar of the service along the bottom, then who they are and
 // their own line
@@ -72,9 +73,11 @@ export function StoryHero({
             <p className="font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--on-dark)/80">
               {`${branch.name} (${branch.abbr})`}
             </p>
-            <h1 className="font-(family-name:--font-rajdhani) text-6xl font-bold uppercase leading-none tracking-tight sm:text-7xl lg:text-8xl">
-              {story.name}
-            </h1>
+            <RevealHeading
+              as="h1"
+              className="font-(family-name:--font-rajdhani) text-6xl font-bold uppercase leading-none tracking-tight sm:text-7xl lg:text-8xl"
+              text={story.name}
+            />
           </div>
         </div>
 

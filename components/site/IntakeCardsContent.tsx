@@ -8,6 +8,7 @@ import { malaysiaNow } from "@/lib/clock";
 import { listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { listPublicIntakes } from "@/lib/queries/intakes";
 import { TRACKS } from "../careers/tracks";
+import { RevealHeading } from "./RevealHeading";
 
 const MAX_CARDS = 3;
 
@@ -38,9 +39,10 @@ export async function IntakeCardsContent({ branch, track }: { branch?: string; t
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 max-w-3xl">
           <div>
-            <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-              {label ? `Open ${label} intakes` : "Open intakes now"}
-            </h2>
+            <RevealHeading
+              className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
+              text={label ? `Open ${label} intakes` : "Open intakes now"}
+            />
             <p className="mt-4 text-base text-(--muted) sm:text-lg">
               {label
                 ? `Apply to a current ${label} recruitment drive.`

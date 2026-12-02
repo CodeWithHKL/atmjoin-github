@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { STAGES as STEPS } from "../process/stages";
+import { RevealHeading } from "./RevealHeading";
 
 // Vertical on mobile (line runs down the left), horizontal from md up (line runs across at marker height)
 export function ProcessStepper() {
@@ -8,9 +9,10 @@ export function ProcessStepper() {
     <section className="border-t border-(--line) px-6 py-20 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <header className="mb-12 max-w-3xl">
-          <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            How it works
-          </h2>
+          <RevealHeading
+            className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
+            text="How it works"
+          />
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
             When you apply for an intake, you will go through a set of phases. Every application
             follows the same five stages, in the same order.

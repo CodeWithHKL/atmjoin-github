@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Anchor, ArrowRight, Plane, Shield } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BRANCHES } from "../branches/data";
+import { RevealHeading } from "./RevealHeading";
 
 // Landing cards use their own portrait-friendly photos, not the /branches page photos
 const CARD_PHOTOS: Record<string, { image: string; alt: string }> = {
@@ -38,9 +39,10 @@ export function BranchCards({ exclude }: { exclude?: string }) {
     <section className="px-6 py-20 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 max-w-3xl">
-          <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            {exclude ? "Other branches" : "Angkatan Tentera Malaysia (ATM)"}
-          </h2>
+          <RevealHeading
+            className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
+            text={exclude ? "Other branches" : "Angkatan Tentera Malaysia (ATM)"}
+          />
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
             {exclude
               ? "Compare with the other services."

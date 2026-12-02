@@ -4,6 +4,7 @@ import { FindYourFit } from "@/components/site/FindYourFit";
 import { TrackSection } from "@/components/careers/TrackSection";
 import { TrackCompare } from "@/components/careers/TrackCompare";
 import { TRACKS } from "@/components/careers/tracks";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Tracks | ATM Join" };
 
@@ -31,9 +32,11 @@ export default function TracksPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Tracks
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Tracks"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Three ways to serve. See what each track involves, how a career grows, and which one
             suits you.

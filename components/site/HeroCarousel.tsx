@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { RevealHeading } from "./RevealHeading";
 
 const INTERVAL_MS = 5000;
 
@@ -135,9 +136,11 @@ export function HeroCarousel() {
               className={`col-start-1 row-start-1 transition-all duration-700 ease-out ${i === index ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
             >
               {i === 0 ? (
-                <h1 className="whitespace-pre-line font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">
-                  {s.title}
-                </h1>
+                <RevealHeading
+                  as="h1"
+                  className="whitespace-pre-line font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl"
+                  text={s.title}
+                />
               ) : (
                 <h2 className="whitespace-pre-line font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">
                   {s.title}

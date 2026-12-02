@@ -5,6 +5,7 @@ import { FindYourFit } from "@/components/site/FindYourFit";
 import { BranchSection } from "@/components/branches/BranchSection";
 import { BranchCompare } from "@/components/branches/BranchCompare";
 import { BRANCHES } from "@/components/branches/data";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Branches | ATM Join" };
 
@@ -26,9 +27,11 @@ export default function BranchesPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Branches
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Branches"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Three services, one mission: defending Malaysia on land, at sea and in the air. Find the
             one that fits you.

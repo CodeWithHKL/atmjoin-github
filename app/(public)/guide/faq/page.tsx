@@ -4,6 +4,7 @@ import { ArrowRight, Info } from "lucide-react";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { FaqSearch } from "@/components/guide/FaqSearch";
 import { FAQ_GROUPS } from "@/components/guide/faq";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "FAQ | ATM Join" };
 
@@ -31,9 +32,11 @@ export default function FaqPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            FAQ
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="FAQ"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Answers to the questions people ask most about joining the ATM.
           </p>

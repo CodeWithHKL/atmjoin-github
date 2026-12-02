@@ -6,6 +6,7 @@ import { StoryFilters } from "@/components/life/StoryFilters";
 import type { StoryQuery } from "@/components/life/StoryFilters";
 import { STORIES } from "@/components/life/stories";
 import { BRANCHES } from "@/components/branches/data";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 type Params = { [key: string]: string | string[] | undefined };
 
@@ -52,9 +53,11 @@ export async function StoriesContent({ searchParams }: { searchParams: Promise<P
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            People stories
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="People stories"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Real people, real careers. Meet the people who serve, and see what your own career could
             look like.

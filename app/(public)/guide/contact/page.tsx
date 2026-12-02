@@ -6,6 +6,7 @@ import { RequirementGroup } from "@/components/eligibility/RequirementGroup";
 import { ContactMain } from "@/components/guide/ContactMain";
 import { ServiceContacts } from "@/components/guide/ServiceContacts";
 import { BEFORE_CONTACT, MESSAGE_CHECKLIST } from "@/components/guide/contactData";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Contact | ATM Join" };
 
@@ -33,9 +34,11 @@ export default function ContactPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Contact
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Contact"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Get in touch with the right team.
           </p>

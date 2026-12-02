@@ -12,6 +12,7 @@ import {
   OFFER_STEPS,
   WAITLIST_STEPS,
 } from "@/components/guide/offersData";
+import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Offers and waitlist | ATM Join" };
 
@@ -39,9 +40,11 @@ export default function OffersAndWaitlistPage() {
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            Offers and waitlist
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text="Offers and waitlist"
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             What happens when your application is complete, and what to do next.
           </p>
@@ -105,9 +108,9 @@ export default function OffersAndWaitlistPage() {
             How you are told
           </h2>
           <p className="mt-3 max-w-2xl text-(--muted)">
-            Your result appears under My applications, and you get a notification in the portal
-            when it changes. The portal does not send email or text messages, so log in to check.
-            If something looks wrong,{" "}
+            Your result appears under My applications, and you get a notification in the portal when
+            it changes. The portal does not send email or text messages, so log in to check. If
+            something looks wrong,{" "}
             <Link href="/guide/contact" className="nd-sub font-semibold text-(--fg)">
               contact us
             </Link>
