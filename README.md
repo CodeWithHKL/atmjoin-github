@@ -4,6 +4,10 @@ A unified recruitment portal for the Malaysian Armed Forces (Angkatan Tentera Ma
 
 Final year project for the Bachelor of Computer Science (Software Engineering), Universiti Tenaga Nasional.
 
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,postgres,prisma,nodejs,vitest,playwright,eslint&perline=10" alt="Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Node.js, Vitest, Playwright, ESLint" />
+</p>
+
 > **Disclaimer.** This is a student project with mock data only. It is not affiliated with the Malaysian Armed Forces. The eligibility, scoring and offer rules are assumptions made for the project, not confirmed ATM rules (see [Limitations](#limitations) and [docs/decisions.md](docs/decisions.md)). Branch logos and photos are used for demonstration only.
 
 ## Why this project
