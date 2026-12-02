@@ -5,6 +5,7 @@ import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { GuideDoors } from "@/components/guide/GuideDoors";
 import { JourneySteps } from "@/components/guide/JourneySteps";
 import { QuickAnswers } from "@/components/guide/QuickAnswers";
+import { SectionBackdrop } from "@/components/site/SectionBackdrop";
 import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Guide | ATM Join" };
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: "Guide | ATM Join" };
 export default function GuidePage() {
   return (
     <>
-      <section className="border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+      <section className="relative isolate overflow-hidden border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+        <SectionBackdrop src="/bands/guide.jpg" focus="50% 40%" tone="band" />
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Breadcrumb" className="text-sm text-(--on-dark)/70">
             <ol className="flex items-center gap-2">

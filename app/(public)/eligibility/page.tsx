@@ -6,6 +6,7 @@ import { EligibilityBasics } from "@/components/eligibility/EligibilityBasics";
 import { EligibilityTracks } from "@/components/eligibility/EligibilityTracks";
 import { FitnessBand } from "@/components/eligibility/FitnessBand";
 import { DocumentsChecklist } from "@/components/eligibility/DocumentsChecklist";
+import { SectionBackdrop } from "@/components/site/SectionBackdrop";
 import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Eligibility | ATM Join" };
@@ -13,7 +14,8 @@ export const metadata: Metadata = { title: "Eligibility | ATM Join" };
 export default function EligibilityPage() {
   return (
     <>
-      <section className="border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+      <section className="relative isolate overflow-hidden border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+        <SectionBackdrop src="/bands/eligibility.jpg" focus="50% 55%" tone="band" />
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Breadcrumb" className="text-sm text-(--on-dark)/70">
             <ol className="flex items-center gap-2">

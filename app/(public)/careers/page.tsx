@@ -7,6 +7,7 @@ import { ProcessStepper } from "@/components/site/ProcessStepper";
 import { FindYourFit } from "@/components/site/FindYourFit";
 import { CareerDoors } from "@/components/careers/CareerDoors";
 import { CareerFields } from "@/components/careers/CareerFields";
+import { SectionBackdrop } from "@/components/site/SectionBackdrop";
 import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Careers | ATM Join" };
@@ -14,7 +15,8 @@ export const metadata: Metadata = { title: "Careers | ATM Join" };
 export default function CareersPage() {
   return (
     <>
-      <section className="border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+      <section className="relative isolate overflow-hidden border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+        <SectionBackdrop src="/bands/careers.jpg" focus="50% 35%" tone="band" />
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Breadcrumb" className="text-sm text-(--on-dark)/70">
             <ol className="flex items-center gap-2">
