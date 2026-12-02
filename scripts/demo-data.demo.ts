@@ -12,7 +12,7 @@ import { intakeInput, signInAs } from "../tests/integration/helpers";
 // Fake data only. Same password as the seeded demo accounts.
 const DEMO_PASSWORD = "Demo-Passw0rd!";
 
-// DEMO_SET=2 loads a spare copy with its own titles and accounts, for retaking a recording after the
+// DEMO_SET=2 loads a spare copy with its own titles and accounts, for reloading the data after the
 // irreversible steps (final selection, finalizing Verification) were used up. Set 1 is the default.
 const DEMO_SETS = {
   "1": {

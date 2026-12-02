@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ATMJoin
 
-## Getting Started
+A unified recruitment portal for the Malaysian Armed Forces (ATM). It brings Army (TDM), Navy (TLDM) and Air Force (TUDM) recruitment into one site and one data model. Final-year software engineering project.
 
-First, run the development server:
+> All data in this repository is fictional. The portal is not affiliated with the Malaysian Armed Forces, and the eligibility, scoring and selection rules are assumptions made for the project (see [docs/decisions.md](docs/decisions.md)).
+
+## What it does
+
+- **Applicants** sign up, build a profile, browse open intakes, apply, upload documents, and follow their application through each stage with in-app notifications.
+- **Recruiters** (one branch each) create and publish intakes with eligibility criteria, review applicants, and run five stages: Verification, Aptitude, Medical, Physical and Interview. They flag, finalize and then run the final selection with a quota and waitlist.
+- **Super admins** manage recruiters, see every intake read-only, and view system-wide analytics and the audit log.
+- Three tracks (Officer, Enlistment, Specialist) share the same five-stage pipeline. Outcomes for Aptitude, Medical and Physical are derived from entered measurements by pure, unit-tested functions.
+
+## Stack
+
+Next.js (App Router), React, TypeScript, PostgreSQL, Prisma, Auth.js (credentials, bcrypt), Zod, Recharts. Reads happen in Server Components and writes in Server Actions. Route Handlers are used only for auth and streaming uploaded files. Tests use Vitest (unit and integration) and Playwright (end to end).
+
+## Getting started
+
+Requires Node.js 20+ and a running PostgreSQL instance.
 
 ```bash
+npm install
+cp .env.example .env        # set DATABASE_URL and AUTH_SECRET
+npm run db:generate
+npm run db:migrate
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The seed creates demo accounts that share the password `Demo-Passw0rd!`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role        | Email                                  |
+| ----------- | -------------------------------------- |
+| Super admin | `admin@demo.atmjoin.test`              |
+| Recruiter   | `recruiter.army@`, `recruiter.navy@` or `recruiter.air_force@demo.atmjoin.test` |
+| Applicant   | `applicant@demo.atmjoin.test`          |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Uploaded documents are written to `STORAGE_DIR` (default `./storage`), outside the public web root.
 
-## Learn More
+### Optional: populated demo intakes
 
-To learn more about Next.js, take a look at the following resources:
+`scripts/demo-data.demo.ts` pushes a full intake through the real Server Actions against your dev database, and `scripts/demo-documents.demo.ts` uploads three sample images for each applicant (set `DEMO_DOCS_DIR` to a folder holding `IC Demo.jpg`, `Passport Image Demo.jpg` and `SPM Certificate Demo.jpg`; you supply your own placeholders).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx vitest run --config vitest.demo.config.ts
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Command                    | Purpose                                              |
+| -------------------------- | ---------------------------------------------------- |
+| `npm run dev` / `build` / `start` | Development server, production build, production server |
+| `npm test`                 | Unit tests                                           |
+| `npm run test:integration` | Integration tests (creates a separate `<db>_test` database) |
+| `npm run e2e`              | Playwright end-to-end tests                          |
+| `npm run lint` / `typecheck` / `format` | Code quality                            |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/          routes (public, auth, staff), server actions, route handlers
+components/   UI components
+lib/          domain logic: eligibility, stage outcomes, selection, analytics, queries
+prisma/       schema, migrations, seed
+tests/        integration and end-to-end tests
+docs/         decisions log
+```
+
+## Design decisions
+
+[docs/decisions.md](docs/decisions.md) records each rule, whether it was confirmed or an assumption, and why.
