@@ -8,6 +8,7 @@ import type { Door } from "@/components/careers/CareerDoors";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { BenefitHighlights } from "@/components/life/BenefitHighlights";
 import { ServiceLife } from "@/components/life/ServiceLife";
+import { SectionBackdrop } from "@/components/site/SectionBackdrop";
 import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Life in ATM | ATM Join" };
@@ -30,7 +31,8 @@ const DOORS: Door[] = [
 export default function LifeInAtmPage() {
   return (
     <>
-      <section className="border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+      <section className="relative isolate overflow-hidden border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+        <SectionBackdrop src="/bands/life.jpg" focus="50% 40%" tone="band" />
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Breadcrumb" className="text-sm text-(--on-dark)/70">
             <ol className="flex items-center gap-2">

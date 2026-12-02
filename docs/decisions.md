@@ -321,9 +321,11 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Left as "To be confirmed by ATM" (ATM policy, not the portal's): age limits, fees, selection duration, missing a stage, postings, retests, reporting, data retention.
 
 ## 2026-12-02 (Photo backgrounds and heading reveal)
-- Three page-hero backgrounds in `public/bands/`, shown by `components/site/SectionBackdrop.tsx` (a photo under a theme-token scrim, heavier on the left, so light text keeps AA contrast). All are public domain works of the U.S. military from Wikimedia Commons, the same rule as `public/hero`, resized to 1600 px wide:
+- Page-hero backgrounds in `public/bands/`, shown by `components/site/SectionBackdrop.tsx` (a photo under a theme-token scrim, heavier on the left, so light text keeps AA contrast). All are public domain works of the U.S. military from Wikimedia Commons, the same rule as `public/hero`, resized to 1600 px wide:
   - `eligibility.jpg` (Eligibility hero): same series, (9050550).jpg (Royal Malaysian Navy recruits, push-ups).
   - `careers.jpg` (Careers hero): "Survival in the Tropics- Malaysian Army Shares Essential Jungle Training with U S and Australian Soldiers (9191510).jpg".
   - `guide.jpg` (Guide hero): same series, (9191505).jpg.
+  - `life.jpg` (Life in ATM hero): same Survival series, (9191514).jpg.
+  - Branches hero is three panels side by side (`TriptychBackdrop`, only the first on a phone): `branches-army.jpg` = same Survival series (9191507).jpg; `branches-navy.jpg` = "US Navy 100609-N-0995C-019 U.S. and Royal Malaysian Navy Sailors train on a bridge team simulator during Cooperation Afloat Readiness and Training (CARAT) Malaysia 2010.jpg"; `branches-air-force.jpg` = "RMAF-USAF Cope Taufan 2012 (120411-F-LX290-007).jpg" (a Royal Malaysian Air Force crewman). All public domain.
 - "How it works" was tried with a photo and went back to plain: next to "Find your fit" (also a navy photo band) on the landing page the two read as one block. Keep one photo band per stretch of the page. Other page heroes and "Service life" are left plain for now.
 - The public headings use the airforce.com-style block reveal (`components/site/RevealHeading.tsx`): once per heading per browser session (sessionStorage), and it plays even with reduced motion on (owner's choice, as with the navbar slide). With scripting off the text stays visible. CONFIRMED by owner.

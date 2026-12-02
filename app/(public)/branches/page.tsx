@@ -5,6 +5,7 @@ import { FindYourFit } from "@/components/site/FindYourFit";
 import { BranchSection } from "@/components/branches/BranchSection";
 import { BranchCompare } from "@/components/branches/BranchCompare";
 import { BRANCHES } from "@/components/branches/data";
+import { TriptychBackdrop } from "@/components/site/TriptychBackdrop";
 import { RevealHeading } from "@/components/site/RevealHeading";
 
 export const metadata: Metadata = { title: "Branches | ATM Join" };
@@ -12,7 +13,15 @@ export const metadata: Metadata = { title: "Branches | ATM Join" };
 export default function BranchesPage() {
   return (
     <>
-      <section className="border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+      <section className="relative isolate overflow-hidden border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
+        <TriptychBackdrop
+          tone="band"
+          panels={[
+            { src: "/bands/branches-army.jpg", focus: "25% 40%" },
+            { src: "/bands/branches-navy.jpg", focus: "80% 40%" },
+            { src: "/bands/branches-air-force.jpg", focus: "55% 40%" },
+          ]}
+        />
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Breadcrumb" className="text-sm text-(--on-dark)/70">
             <ol className="flex items-center gap-2">
