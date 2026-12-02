@@ -5,6 +5,7 @@ import { PageNav } from "@/components/portal/PageNav";
 import { ApplicationStatus } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { listIntakeApplicants } from "@/lib/queries/applications";
+import { IntakeSearchForm } from "./IntakeSearchForm";
 import { IntakeWorkspace } from "./IntakeWorkspace";
 
 const text = messages.recruiter.applicants;
@@ -31,9 +32,12 @@ export async function ApplicantsList({
   const status =
     Object.values(ApplicationStatus).find((value) => value === first(query.status)) ?? "";
 
+  const q = (first(query.q) ?? "").trim().slice(0, 80);
+
   const hrefFor = (next: string, page: number) => {
     const search = new URLSearchParams();
     if (next) search.set("status", next);
+    if (q) search.set("q", q);
     if (page > 1) search.set("page", String(page));
     const suffix = search.toString();
     return `/recruiter/intakes/${id}/applicants${suffix ? `?${suffix}` : ""}`;
@@ -44,6 +48,7 @@ export async function ApplicantsList({
       {async (intake) => {
         const result = await listIntakeApplicants(intake.id, {
           status: status || undefined,
+          q,
           page: first(query.page),
         });
         if (!result) return null;
@@ -58,8 +63,19 @@ export async function ApplicantsList({
                 hrefFor={(next) => hrefFor(next, 1)}
               />
             </div>
+            <div className="mt-4">
+              <IntakeSearchForm
+                basePath={`/recruiter/intakes/${id}/applicants`}
+                query={q}
+                filterName="status"
+                filterValue={status}
+                label={text.search}
+                buttonLabel={text.searchButton}
+                clearLabel={text.clearSearch}
+              />
+            </div>
             {result.items.length === 0 ? (
-              <p className="mt-8 text-(--muted)">{text.empty}</p>
+              <p className="mt-8 text-(--muted)">{q ? text.noMatches : text.empty}</p>
             ) : (
               <ul className="mt-8 divide-y divide-(--line) border-y border-(--line)">
                 {result.items.map((row) => (

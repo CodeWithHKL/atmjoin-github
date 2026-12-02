@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseApplicantSearch } from "@/lib/applicant-search";
+import { intakeSearchWhere, parseApplicantSearch } from "@/lib/applicant-search";
 
 describe("parseApplicantSearch", () => {
   it("finds nothing to search in an empty box", () => {
@@ -25,5 +25,25 @@ describe("parseApplicantSearch", () => {
   it("treats anything else, part of an IC number included, as a name", () => {
     expect(parseApplicantSearch("Siti")).toEqual({ by: "name", value: "Siti" });
     expect(parseApplicantSearch("030615")).toEqual({ by: "name", value: "030615" });
+  });
+});
+
+describe("intakeSearchWhere", () => {
+  it("adds no condition for an empty box", () => {
+    expect(intakeSearchWhere(undefined)).toEqual({});
+    expect(intakeSearchWhere("  ")).toEqual({});
+  });
+
+  it("matches part of a name or a code, ignoring case", () => {
+    expect(intakeSearchWhere(" hafiz ")).toEqual({
+      OR: [
+        { fullNameAtApply: { contains: "hafiz", mode: "insensitive" } },
+        { code: { contains: "hafiz", mode: "insensitive" } },
+      ],
+    });
+  });
+
+  it("never searches IC number or email", () => {
+    expect(JSON.stringify(intakeSearchWhere("030615141234"))).not.toMatch(/ic|email/i);
   });
 });

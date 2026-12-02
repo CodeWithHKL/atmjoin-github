@@ -6,6 +6,7 @@ import { PageNav } from "@/components/portal/PageNav";
 import { ResultOutcome, Stage } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import { getStageResultDetail, listStageWorklist } from "@/lib/queries/stages";
+import { IntakeSearchForm } from "./IntakeSearchForm";
 import { IntakeWorkspace } from "./IntakeWorkspace";
 import { ResultForm } from "./ResultForm";
 import { StageResultSummary } from "./StageResultSummary";
@@ -36,9 +37,12 @@ export async function StageWorklist({
   const outcome =
     Object.values(ResultOutcome).find((value) => value === first(query.outcome)) ?? "";
 
+  const q = (first(query.q) ?? "").trim().slice(0, 80);
+
   const hrefFor = (next: string, page: number) => {
     const search = new URLSearchParams();
     if (next) search.set("outcome", next);
+    if (q) search.set("q", q);
     if (page > 1) search.set("page", String(page));
     const suffix = search.toString();
     return `/recruiter/intakes/${id}/stages/${stageSlug}${suffix ? `?${suffix}` : ""}`;
@@ -56,6 +60,7 @@ export async function StageWorklist({
       {async (intake) => {
         const result = await listStageWorklist(intake.id, stage, {
           outcome: outcome || undefined,
+          q,
           page: first(query.page),
         });
         if (!result) notFound();
@@ -77,9 +82,20 @@ export async function StageWorklist({
                 hrefFor={(next) => hrefFor(next, 1)}
               />
             </div>
+            <div className="mt-4">
+              <IntakeSearchForm
+                basePath={`/recruiter/intakes/${id}/stages/${stageSlug}`}
+                query={q}
+                filterName="outcome"
+                filterValue={outcome}
+                label={text.search}
+                buttonLabel={text.searchButton}
+                clearLabel={text.clearSearch}
+              />
+            </div>
 
             {result.items.length === 0 ? (
-              <p className="mt-8 text-(--muted)">{text.emptyWorklist}</p>
+              <p className="mt-8 text-(--muted)">{q ? text.noMatches : text.emptyWorklist}</p>
             ) : (
               <ul className="mt-8 space-y-4">
                 {result.items.map((row, index) => (

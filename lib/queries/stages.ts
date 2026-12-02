@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ResultOutcome, Stage, type DocumentKind } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
+import { intakeSearchWhere } from "@/lib/applicant-search";
 import { effectiveOffer } from "@/lib/application-rules";
 import { requireApplicant, requireRecruiter, requireRole } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaNow, malaysiaToday, toMalaysiaDateTime } from "@/lib/clock";
@@ -86,6 +87,7 @@ async function stageOverview(where: Prisma.IntakeWhereInput & { id: string }): P
 }
 
 const worklistFilterSchema = z.object({
+  q: z.string().trim().max(80).optional().catch(undefined),
   outcome: z.enum(ResultOutcome).optional().catch(undefined),
   page: pageParamSchema,
 });
@@ -125,9 +127,12 @@ export async function listStageWorklist(
   const where: Prisma.StageResultWhereInput = {
     stage,
     ...(filters.outcome ? { outcome: filters.outcome } : {}),
-    application: stageRow?.finalizedAt
-      ? { intakeId: intake.id, status: { not: "WITHDRAWN" } }
-      : { intakeId: intake.id, status: "IN_PROGRESS", currentStage: stage },
+    application: {
+      ...(stageRow?.finalizedAt
+        ? { intakeId: intake.id, status: { not: "WITHDRAWN" } }
+        : { intakeId: intake.id, status: "IN_PROGRESS", currentStage: stage }),
+      ...intakeSearchWhere(filters.q),
+    },
   };
   const [rows, total] = await Promise.all([
     prisma.stageResult.findMany({

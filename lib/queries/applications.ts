@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ApplicationStatus, type Branch, type Track } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
+import { intakeSearchWhere } from "@/lib/applicant-search";
 import { effectiveOffer } from "@/lib/application-rules";
 import { requireApplicant, requireRecruiter } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaToday } from "@/lib/clock";
@@ -8,6 +9,7 @@ import { prisma } from "@/lib/db";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 
 const filterSchema = z.object({
+  q: z.string().trim().max(80).optional().catch(undefined),
   status: z.enum(ApplicationStatus).optional().catch(undefined),
   page: pageParamSchema,
 });
@@ -103,6 +105,7 @@ export async function listIntakeApplicants(
   const where: Prisma.ApplicationWhereInput = {
     intakeId: intake.id,
     ...(filters.status ? { status: filters.status } : {}),
+    ...intakeSearchWhere(filters.q),
   };
   const [rows, total] = await Promise.all([
     prisma.application.findMany({

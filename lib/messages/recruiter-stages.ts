@@ -43,6 +43,10 @@ export const recruiterStageMessages = {
       `${n} ${n === 1 ? "result is" : "results are"} flagged and need a decision.`,
     worklistTitle: (stage: string) => `${stage} results`,
     filterOutcome: "Outcome",
+    search: "Search by name or application code",
+    searchButton: "Search",
+    clearSearch: "Clear",
+    noMatches: "No applicants match your search.",
     all: "All",
     outcome: { PENDING: "Pending", PASSED: "Passed", FAILED: "Failed", FLAGGED: "Flagged" },
     emptyWorklist: "No applicants are at this stage.",
@@ -90,6 +94,10 @@ export const recruiterStageMessages = {
   applicants: {
     title: "Applicants",
     intro: "Names only in this list. Open an applicant to see their details and documents.",
+    search: "Search by name or application code",
+    searchButton: "Search",
+    clearSearch: "Clear",
+    noMatches: "No applicants match your search.",
     statusLabel: "Status",
     all: "All",
     status: {
