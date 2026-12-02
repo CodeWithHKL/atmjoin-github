@@ -95,7 +95,7 @@ export function BranchSection({ branch: b, flip }: { branch: BranchInfo; flip: b
           <div className="mt-10 flex flex-wrap gap-3">
             <Link
               href={`/branches/${b.slug}`}
-              className="nd-btn-wipe nd-btn-solid inline-flex items-center gap-3 font-(family-name:--font-rajdhani) sm:px-8"
+              className="nd-btn-wipe nd-btn-solid nd-btn-on-photo inline-flex items-center gap-3 font-(family-name:--font-rajdhani) sm:px-8"
               style={solid}
             >
               <span>{`Explore ${b.name}`}</span>
@@ -104,6 +104,8 @@ export function BranchSection({ branch: b, flip }: { branch: BranchInfo; flip: b
             <Link
               href={`/careers/intakes?branch=${b.slug}`}
               className="nd-btn-wipe inline-flex items-center gap-3 font-(family-name:--font-rajdhani) sm:px-8"
+              // The default outline follows the page foreground, which is dark in light mode and vanishes on the dark photo
+              style={{ borderColor: b.accent }}
             >
               <span>{`View ${b.name} intakes`}</span>
             </Link>

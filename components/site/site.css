@@ -300,6 +300,16 @@
   color: var(--bg);
 }
 
+/* Solid button on a dark photo band: the default hover wipe is --fg, which is black in light mode and disappears into the photo, so wipe white instead */
+.nd-btn-solid.nd-btn-on-photo::before {
+  background: var(--on-dark);
+}
+.nd-btn-solid.nd-btn-on-photo:hover,
+.nd-btn-solid.nd-btn-on-photo:focus-visible {
+  border-color: var(--on-dark);
+  color: var(--on-light);
+}
+
 /* Branch card button: outlined in the branch colour, fill wipes in from the pointer side (--bc fill, --bt text) */
 .nd-branch-btn {
   position: relative;
