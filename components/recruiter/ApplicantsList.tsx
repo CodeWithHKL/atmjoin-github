@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { ApplicationStatus } from "@/generated/prisma/enums";
@@ -91,9 +92,7 @@ export async function ApplicantsList({
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="border border-(--line) px-2.5 py-1 text-xs font-bold uppercase tracking-wider">
-                        {text.status[row.status]}
-                      </span>
+                      <ApplicationStatusBadge status={row.status} />
                       <Link
                         href={`/recruiter/intakes/${intake.id}/applicants/${row.id}`}
                         className="nd-sub text-sm font-semibold"
