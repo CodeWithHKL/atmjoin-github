@@ -89,6 +89,8 @@ export const messages = {
     rejectedAt: (stage: string) => `Not selected. You did not pass the ${stage} stage.`,
     rejectedFinal: "Not selected for this intake.",
     withdrawn: "You withdrew this application.",
+    cancelledBy: "This intake was cancelled by the recruiting team, so your application was withdrawn. You are free to apply to another intake.",
+    cancelReasonLabel: "Reason given",
     waitlisted: "You are on the waitlist. You will be told if a place opens up.",
     selectedPending: (deadline: string) =>
       `Congratulations, you are selected. Accept or decline your offer by the end of ${deadline}.`,
@@ -204,6 +206,8 @@ export const messages = {
       "selection.promoted": () =>
         "A place opened up and you moved up from the waitlist. Open your applications to answer the offer.",
       "announcement.posted": () => "A recruiter posted a new announcement.",
+      "intake.cancelled": (title: string) =>
+        `${title ? `The intake "${title}"` : "An intake you applied to"} was cancelled by the recruiting team, so your application was withdrawn. Open your applications to read the reason. You are free to apply to another intake.`,
     },
     unknown: "You have a new update.",
   },

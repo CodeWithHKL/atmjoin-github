@@ -341,3 +341,12 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Rules are unchanged: strictly ranking order, one transaction under the same intake lock (a batch is all or nothing), each promoted applicant gets a fresh offer window from the promotion day, a notification, and their own audit entry.
 - An explicit number above the free places (or above what the waitlist holds) is refused, not shortened. Only "fill" clamps to what fits.
 - Owner approved on 2026-12-03. Whether real practice promotes in batches is still unconfirmed by ATM.
+
+## 2026-12-03 (Cancel intake)
+- A recruiter can cancel a PUBLISHED intake of their own branch, for an intake created in error. New intake status CANCELLED, with `cancelledAt` and a plain-text `cancelReason` (10 to 500 characters, shown to the applicants).
+- Allowed only before final selection has run (Interview stage not finalized), so nobody is withdrawn from a place they were offered. After that the intake is wound down with Complete. A draft with no applications is deleted, not cancelled.
+- Irreversible in v1 (no corrections, no reopening). Cancelled intakes are kept for the record and fully frozen (no edits).
+- Every live application (in progress, waitlisted, selected) becomes WITHDRAWN with `withdrawnByCancel = true`, so applicants see "cancelled by the recruiting team" and the reason instead of "you withdrew". Withdrawn applications do not count toward the cap of 2, so the applicants can apply elsewhere at once.
+- Each affected applicant gets an in-app notification. The audit log gets one entry for the intake and one per application, naming fields only; the free-text reason is kept out of it.
+- Stronger confirmation: the dialog asks for the reason and a fresh six-digit number typed back (the same pattern as withdrawing and answering an offer), and the server also requires the intake's own code. The cancel locks the intake and its stage rows, so it cannot race with a stage finalize.
+- Owner approved on 2026-12-03.

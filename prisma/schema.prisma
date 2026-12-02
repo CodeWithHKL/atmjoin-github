@@ -41,6 +41,8 @@ enum IntakeStatus {
   DRAFT
   PUBLISHED
   COMPLETED
+  // Ended by a recruiter before final selection (created in error); its live applications are withdrawn.
+  CANCELLED
 }
 
 // Declared in pipeline order.
@@ -187,21 +189,24 @@ model Document {
 }
 
 model Intake {
-  id          String       @id @default(cuid())
-  code        String       @unique
-  branch      Branch
-  track       Track
-  title       String
-  quota       Int
+  id           String       @id @default(cuid())
+  code         String       @unique
+  branch       Branch
+  track        Track
+  title        String
+  quota        Int
   // Instants. Entered and shown as Malaysia wall-clock time; closesAt is the end of its minute.
-  opensAt     DateTime     @db.Timestamptz
-  closesAt    DateTime     @db.Timestamptz
-  location    String
-  status      IntakeStatus @default(DRAFT)
-  completedAt DateTime?
-  createdById String
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  opensAt      DateTime     @db.Timestamptz
+  closesAt     DateTime     @db.Timestamptz
+  location     String
+  status       IntakeStatus @default(DRAFT)
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  // Plain text shown to the applicants who were withdrawn.
+  cancelReason String?
+  createdById  String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   // Criteria live on the intake as data.
   weightAcademic    Int
@@ -294,6 +299,8 @@ model Application {
   citizenMalaysianAtApply Boolean
   appliedAt               DateTime          @default(now())
   withdrawnAt             DateTime?
+  // Withdrawn because the recruiter cancelled the intake, not by the applicant.
+  withdrawnByCancel       Boolean           @default(false)
 
   offerResponse    OfferResponse?
   offerDeadline    DateTime?      @db.Date

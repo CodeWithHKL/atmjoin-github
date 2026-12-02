@@ -111,7 +111,7 @@ export async function getAdminAnalytics(
   );
 
   const slices = selected.map((branch): BranchSlice => {
-    const intakesByStatus: Record<IntakeStatus, number> = { DRAFT: 0, PUBLISHED: 0, COMPLETED: 0 };
+    const intakesByStatus: Record<IntakeStatus, number> = { DRAFT: 0, PUBLISHED: 0, COMPLETED: 0, CANCELLED: 0 };
     let quota = 0;
     for (const row of intakeRows) {
       if (row.branch !== branch) continue;

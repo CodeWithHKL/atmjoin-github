@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canCancelIntake,
   canCompleteIntake,
   canDeleteIntake,
   checkIntakeEdit,
@@ -90,6 +91,23 @@ describe("lifecycle guards", () => {
     expect(canCompleteIntake({ status: "PUBLISHED", interviewFinalized: false })).toBe(false);
     expect(canCompleteIntake({ status: "PUBLISHED", interviewFinalized: true })).toBe(true);
     expect(canCompleteIntake({ status: "DRAFT", interviewFinalized: true })).toBe(false);
+  });
+  it("cancels only a published intake that has not run final selection", () => {
+    expect(canCancelIntake({ status: "PUBLISHED", interviewFinalized: false })).toBe(true);
+    expect(canCancelIntake({ status: "PUBLISHED", interviewFinalized: true })).toBe(false);
+    expect(canCancelIntake({ status: "DRAFT", interviewFinalized: false })).toBe(false);
+    expect(canCancelIntake({ status: "COMPLETED", interviewFinalized: false })).toBe(false);
+    expect(canCancelIntake({ status: "CANCELLED", interviewFinalized: false })).toBe(false);
+  });
+  it("freezes a cancelled intake completely", () => {
+    const state = { status: "CANCELLED", applicationCount: 0, verificationFinalized: false } as const;
+    expect(intakeFieldLocks(state)).toMatchObject({ all: true, criteria: "CANCELLED" });
+    expect(
+      checkIntakeEdit({ ...state, opensAt: "2026-12-01T00:00", closesAt: "2026-12-10T00:00" }, ["title"], {
+        opensAt: "2026-12-01T00:00",
+        closesAt: "2026-12-10T00:00",
+      }),
+    ).toBe("CANCELLED");
   });
 });
 

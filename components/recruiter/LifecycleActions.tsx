@@ -8,8 +8,9 @@ import { questionOptions } from "@/components/feedback/ask";
 import type { ConfirmOptions } from "@/components/feedback/ConfirmDialog";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import type { IntakeStatus } from "@/generated/prisma/enums";
-import { canCompleteIntake, canDeleteIntake } from "@/lib/intake-rules";
+import { canCancelIntake, canCompleteIntake, canDeleteIntake } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
+import { CancelIntakeButton } from "./CancelIntakeButton";
 
 const text = messages.recruiter.overview;
 const errors = messages.recruiter.form.errors;
@@ -17,11 +18,15 @@ const errors = messages.recruiter.form.errors;
 // The buttons only offer what the lifecycle rules allow; the server checks the same rules again
 export function LifecycleActions({
   intakeId,
+  intakeCode,
+  intakeTitle,
   status,
   applicationCount,
   interviewFinalized,
 }: {
   intakeId: string;
+  intakeCode: string;
+  intakeTitle: string;
   status: IntakeStatus;
   applicationCount: number;
   interviewFinalized: boolean;
@@ -54,8 +59,14 @@ export function LifecycleActions({
 
   const canComplete = canCompleteIntake({ status, interviewFinalized });
   const canDelete = canDeleteIntake({ status, applicationCount });
+  const canCancel = canCancelIntake({ status, interviewFinalized });
 
   if (status === "COMPLETED") return null;
+  if (status === "CANCELLED") {
+    return (
+      <p className="border border-(--line) p-5 text-sm text-(--muted)">{text.cancelledNote}</p>
+    );
+  }
 
   return (
     <div className="space-y-4 border border-(--line) p-5">
@@ -117,6 +128,19 @@ export function LifecycleActions({
           >
             <span>{text.complete}</span>
           </button>
+        </div>
+      )}
+      {canCancel && (
+        <div className="border-t border-(--line) pt-4">
+          <p className="max-w-xl text-sm text-(--muted)">{text.cancelHelp}</p>
+          <div className="mt-3">
+            <CancelIntakeButton
+              intakeId={intakeId}
+              intakeCode={intakeCode}
+              intakeTitle={intakeTitle}
+              applicationCount={applicationCount}
+            />
+          </div>
         </div>
       )}
       <ActionFeedback message={message} onClose={() => setMessage(null)} />

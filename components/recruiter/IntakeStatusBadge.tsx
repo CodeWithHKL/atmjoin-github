@@ -6,6 +6,7 @@ export const INTAKE_STATUS_COLOUR: Record<IntakeStatus, string> = {
   DRAFT: "var(--intake-draft)",
   PUBLISHED: "var(--intake-published)",
   COMPLETED: "var(--intake-completed)",
+  CANCELLED: "var(--intake-cancelled)",
 };
 
 export function IntakeStatusBadge({ status }: { status: IntakeStatus }) {

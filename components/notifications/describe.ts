@@ -6,6 +6,7 @@ import { messages } from "@/lib/messages/en";
 const text = messages.notifications.text;
 
 const stageParams = z.object({ stage: z.enum(Stage) });
+const intakeParams = z.object({ intakeTitle: z.string().max(200) });
 
 /** Notification text from its stored kind and params. An unknown kind or odd params still reads sensibly. */
 export function describeNotification(kind: string, params: unknown): string {
@@ -18,6 +19,10 @@ export function describeNotification(kind: string, params: unknown): string {
       return text["stage.rejected"](stageName);
     case "schedule.set":
       return text["schedule.set"](stageName);
+    case "intake.cancelled": {
+      const intake = intakeParams.safeParse(params);
+      return text["intake.cancelled"](intake.success ? intake.data.intakeTitle : "");
+    }
     case "selection.selected":
     case "selection.waitlisted":
     case "selection.rejected":

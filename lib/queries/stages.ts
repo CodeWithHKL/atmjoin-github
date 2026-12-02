@@ -186,6 +186,8 @@ export interface MyProgress {
   status: string;
   currentStage: Stage;
   rejectedAtStage: Stage | null;
+  /** Set when a recruiter cancelled the intake and so withdrew this application; the reason is plain text. */
+  cancelled: { reason: string } | null;
   steps: ProgressStep[];
   /** Present once selected or promoted. Never includes rank or scores. */
   offer: { state: string; deadline: string } | null;
@@ -209,9 +211,10 @@ export async function getMyProgress(applicationId: string): Promise<MyProgress |
       status: true,
       currentStage: true,
       rejectedAtStage: true,
+      withdrawnByCancel: true,
       offerResponse: true,
       offerDeadline: true,
-      intake: { select: { title: true, stages: { select: { stage: true, finalizedAt: true, scheduledOn: true, scheduledTime: true, venue: true } } } },
+      intake: { select: { title: true, cancelReason: true, stages: { select: { stage: true, finalizedAt: true, scheduledOn: true, scheduledTime: true, venue: true } } } },
       results: { select: { stage: true, outcome: true } },
     },
   });
@@ -247,6 +250,10 @@ export async function getMyProgress(applicationId: string): Promise<MyProgress |
     status: application.status,
     currentStage: application.currentStage,
     rejectedAtStage: application.rejectedAtStage,
+    cancelled:
+      application.withdrawnByCancel && application.intake.cancelReason
+        ? { reason: application.intake.cancelReason }
+        : null,
     offer: offerState && offerDeadline ? { state: offerState, deadline: offerDeadline } : null,
     steps,
     schedule,

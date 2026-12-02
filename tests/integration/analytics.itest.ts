@@ -99,7 +99,7 @@ describe("branch analytics", () => {
 
     signInAs(army.id);
     const analytics = await getBranchAnalytics({});
-    expect(analytics.intakesByStatus).toEqual({ DRAFT: 0, PUBLISHED: 1, COMPLETED: 0 });
+    expect(analytics.intakesByStatus).toEqual({ DRAFT: 0, PUBLISHED: 1, COMPLETED: 0, CANCELLED: 0 });
     expect(analytics.applications.total).toBe(1);
     expect(analytics.intakes.items.map((row) => row.title)).toEqual(["Army drive"]);
     expect(analytics.intakes.items[0]).toMatchObject({ applications: 1, selected: 0 });

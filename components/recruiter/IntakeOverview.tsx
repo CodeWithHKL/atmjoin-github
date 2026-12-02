@@ -8,7 +8,7 @@ import { LifecycleActions } from "./LifecycleActions";
 const text = messages.recruiter.overview;
 
 export function IntakeOverview({ intake }: { intake: BranchIntakeDetail }) {
-  const completed = intake.status === "COMPLETED";
+  const completed = intake.status === "COMPLETED" || intake.status === "CANCELLED";
   const locked = intake.applicationCount > 0;
   const locks = intakeFieldLocks(intake);
   return (
@@ -19,6 +19,8 @@ export function IntakeOverview({ intake }: { intake: BranchIntakeDetail }) {
       </p>
       <LifecycleActions
         intakeId={intake.id}
+        intakeCode={intake.code}
+        intakeTitle={intake.input.title}
         status={intake.status}
         applicationCount={intake.applicationCount}
         interviewFinalized={intake.interviewFinalized}

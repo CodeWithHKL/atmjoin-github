@@ -15,7 +15,7 @@ export const recruiterMessages = {
     announcements: "Announcements",
     analytics: "Analytics",
   },
-  status: { DRAFT: "Draft", PUBLISHED: "Published", COMPLETED: "Completed" },
+  status: { DRAFT: "Draft", PUBLISHED: "Published", COMPLETED: "Completed", CANCELLED: "Cancelled" },
   track: { OFFICER: "Officer", ENLISTMENT: "Enlistment", SPECIALIST: "Specialist" },
   intakes: {
     title: "Intakes",
@@ -103,6 +103,7 @@ export const recruiterMessages = {
     lockReason: {
       APPLICATIONS: "Locked because applications exist.",
       COMPLETED: "Locked because the intake is completed.",
+      CANCELLED: "Locked because the intake was cancelled.",
     },
     closeShortenOnly: "Can be shortened but not extended, because Verification is finalized.",
     track: "Track",
@@ -145,9 +146,11 @@ export const recruiterMessages = {
       title_taken: "Another intake of your branch already has this title.",
       requirements_locked: "The requirements cannot change once anyone has applied.",
       wrong_status: "That is not possible for an intake in this status.",
+      not_confirmed: "The confirmation did not match. Nothing was changed.",
     },
     editBlocked: {
       COMPLETED: "A completed intake cannot be changed.",
+      CANCELLED: "A cancelled intake cannot be changed.",
       CRITERIA_LOCKED: "Track and criteria cannot change once applications exist.",
       OPEN_DATE_LOCKED: "The open time cannot change once applications exist.",
       CLOSE_EXTENSION_LOCKED: "The close time cannot be extended once Verification is finalized.",
@@ -169,6 +172,22 @@ export const recruiterMessages = {
     confirmComplete: "Mark this intake as completed? Waitlist promotions will stop.",
     delete: "Delete draft",
     confirmDelete: "Delete this draft? This cannot be undone.",
+    cancel: "Cancel intake",
+    cancelHelp:
+      "Use this if the intake was created by mistake. Every live application is withdrawn and the applicants are told why. It cannot be undone, and it is only possible before final selection.",
+    cancelTitle: "Cancel this intake?",
+    cancelWarning: (n: number) =>
+      n === 0
+        ? "No one has applied yet. The intake will be closed for good and cannot be reopened."
+        : `${n} ${n === 1 ? "application" : "applications"} will be withdrawn and the applicants notified. This cannot be undone.`,
+    cancelReasonLabel: "Reason (shown to the applicants)",
+    cancelReasonHint: (n: number) => `At least 10 characters. ${n} of 500 used.`,
+    cancelConfirm: "Cancel intake",
+    cancelKeep: "Keep intake",
+    cancelling: "Cancelling...",
+    cancelDone: (n: number) =>
+      n === 0 ? "Intake cancelled." : `Intake cancelled. ${n} ${n === 1 ? "application was" : "applications were"} withdrawn.`,
+    cancelledNote: "This intake was cancelled. It is kept for the record and cannot be reopened.",
     published: "Intake published.",
     completed: "Intake marked as completed.",
     deleted: "Draft deleted.",

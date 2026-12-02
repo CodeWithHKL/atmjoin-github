@@ -1,12 +1,15 @@
 "use server";
 
 import type { Branch, Stage, Track } from "@/generated/prisma/client";
+import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { AuthorizationError, assertBranchScope, requireRecruiter } from "@/lib/auth/authz";
 import { fromMalaysiaDateTime, toMalaysiaDateTime } from "@/lib/clock";
 import { nextCode } from "@/lib/codes";
+import { matchesConfirmCode } from "@/lib/confirmation";
 import { prisma } from "@/lib/db";
 import {
+  canCancelIntake,
   canCompleteIntake,
   canDeleteIntake,
   checkIntakeEdit,
@@ -38,6 +41,7 @@ export type IntakeActionError =
   | { ok: false; error: "overlap"; overlaps: OverlappingIntake[] }
   | { ok: false; error: "edit_blocked"; reason: IntakeEditError }
   | { ok: false; error: "wrong_status" }
+  | { ok: false; error: "not_confirmed" }
   | { ok: false; error: "requirements_locked" };
 
 export type IntakeActionResult<T extends object = object> = ({ ok: true } & T) | IntakeActionError;
@@ -360,6 +364,90 @@ export async function deleteDraftIntake(intakeId: string): Promise<IntakeActionR
       });
     });
     return { ok: true };
+  } catch (error) {
+    return guard(error);
+  }
+}
+
+const cancelSchema = z.object({
+  intakeId: z.string().min(1).max(64),
+  // Plain text shown to the applicants who are withdrawn; rendered as text, never as markup
+  reason: z.string().trim().min(10).max(500),
+  confirmCode: z.string().max(40),
+});
+
+/**
+ * Ends an intake created in error: the intake becomes CANCELLED and every live application is withdrawn
+ * (flagged as withdrawn by the cancel, so applicants see why). It is irreversible in v1, like finalizing.
+ * Allowed only before final selection, so nobody loses a place they were already offered.
+ * `confirmCode` is the intake's own code, sent by the page after the recruiter typed the six-digit number.
+ */
+export async function cancelIntake(input: unknown): Promise<IntakeActionResult<{ withdrawn: number }>> {
+  try {
+    const recruiter = await requireRecruiter();
+    const parsed = cancelSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "invalid" };
+    const { intakeId, reason, confirmCode } = parsed.data;
+
+    const intake = await prisma.intake.findUnique({
+      where: { id: intakeId },
+      select: { branch: true, code: true, title: true },
+    });
+    if (!intake) return { ok: false, error: "not_found" };
+    assertBranchScope(recruiter, intake.branch);
+    if (!matchesConfirmCode(confirmCode, intake.code)) return { ok: false, error: "not_confirmed" };
+
+    return await prisma.$transaction(async (tx): Promise<IntakeActionResult<{ withdrawn: number }>> => {
+      // The intake row and every stage row, so a finalize in flight either finishes first (and the
+      // checks below see it) or waits for the cancel and then finds the intake no longer published.
+      const locked = await tx.$queryRaw<{ status: string }[]>`
+        SELECT status FROM "Intake" WHERE id = ${intakeId} FOR UPDATE`;
+      const stages = await tx.$queryRaw<{ stage: string; finalizedAt: Date | null }[]>`
+        SELECT stage, "finalizedAt" FROM "IntakeStage" WHERE "intakeId" = ${intakeId} FOR UPDATE`;
+      const current = locked[0];
+      if (!current) return { ok: false, error: "not_found" };
+      const allowed = canCancelIntake({
+        status: current.status as "PUBLISHED",
+        interviewFinalized: stages.some((row) => row.stage === "INTERVIEW" && row.finalizedAt !== null),
+      });
+      if (!allowed) return { ok: false, error: "wrong_status" };
+
+      const now = new Date();
+      await tx.intake.update({ where: { id: intakeId }, data: { status: "CANCELLED", cancelledAt: now, cancelReason: reason } });
+
+      const live = await tx.application.findMany({
+        where: { intakeId, status: { in: ["IN_PROGRESS", "WAITLISTED", "SELECTED"] } },
+        select: { id: true, applicant: { select: { userId: true } } },
+      });
+      await tx.application.updateMany({
+        where: { id: { in: live.map((row) => row.id) } },
+        data: { status: "WITHDRAWN", withdrawnAt: now, withdrawnByCancel: true },
+      });
+      await tx.notification.createMany({
+        data: live.map((row) => ({ userId: row.applicant.userId, kind: "intake.cancelled", params: { intakeTitle: intake.title } })),
+      });
+
+      // The reason is free text, so it is stored on the intake and kept out of the audit log
+      await writeAudit(tx, {
+        actorId: recruiter.id,
+        actorRole: "recruiter",
+        action: "intake.cancel",
+        entityType: "Intake",
+        entityId: intakeId,
+        changedFields: ["status", "cancelledAt", "cancelReason"],
+      });
+      for (const row of live) {
+        await writeAudit(tx, {
+          actorId: recruiter.id,
+          actorRole: "recruiter",
+          action: "application.withdraw_by_cancel",
+          entityType: "Application",
+          entityId: row.id,
+          changedFields: ["status", "withdrawnAt", "withdrawnByCancel"],
+        });
+      }
+      return { ok: true, withdrawn: live.length };
+    });
   } catch (error) {
     return guard(error);
   }

@@ -131,7 +131,7 @@ export async function getBranchAnalytics(rawFilters: unknown, clock: Clock = sys
 
   const statusRows = await prisma.$queryRaw<{ status: IntakeStatus; count: number }[]>`
     SELECT i.status, COUNT(*)::int AS count FROM "Intake" i WHERE i.branch = ${branch}::"Branch" GROUP BY i.status`;
-  const intakesByStatus: Record<IntakeStatus, number> = { DRAFT: 0, PUBLISHED: 0, COMPLETED: 0 };
+  const intakesByStatus: Record<IntakeStatus, number> = { DRAFT: 0, PUBLISHED: 0, COMPLETED: 0, CANCELLED: 0 };
   for (const row of statusRows) intakesByStatus[row.status] = row.count;
 
   const applications = await prisma.$queryRaw<ApplicationGroupRow[]>`
@@ -150,7 +150,7 @@ export async function getBranchAnalytics(rawFilters: unknown, clock: Clock = sys
     WHERE i.branch = ${branch}::"Branch"
     GROUP BY 1 ORDER BY 1`;
 
-  const total = intakesByStatus.DRAFT + intakesByStatus.PUBLISHED + intakesByStatus.COMPLETED;
+  const total = intakesByStatus.DRAFT + intakesByStatus.PUBLISHED + intakesByStatus.COMPLETED + intakesByStatus.CANCELLED;
   const page = await prisma.intake.findMany({
     where: { branch },
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],

@@ -311,11 +311,11 @@ describe("cross-branch metrics", () => {
 
     signInAs(admin.id);
     const metrics = await getCrossBranchMetrics();
-    expect(metrics.ARMY.intakesByStatus).toEqual({ DRAFT: 0, PUBLISHED: 1, COMPLETED: 0 });
+    expect(metrics.ARMY.intakesByStatus).toEqual({ DRAFT: 0, PUBLISHED: 1, COMPLETED: 0, CANCELLED: 0 });
     expect(metrics.ARMY.applicationsByStatus).toMatchObject({ IN_PROGRESS: 1, SELECTED: 2 });
     expect(metrics.ARMY.inProgressByStage.VERIFICATION).toBe(1);
     expect(metrics.ARMY.offers).toEqual({ PENDING: 0, ACCEPTED: 1, DECLINED: 0, NO_RESPONSE: 1 });
-    expect(metrics.NAVY.intakesByStatus).toEqual({ DRAFT: 1, PUBLISHED: 0, COMPLETED: 0 });
+    expect(metrics.NAVY.intakesByStatus).toEqual({ DRAFT: 1, PUBLISHED: 0, COMPLETED: 0, CANCELLED: 0 });
     expect(metrics.AIR_FORCE.applicationsByStatus.IN_PROGRESS).toBe(0);
 
     const everything = JSON.stringify(metrics);

@@ -42,6 +42,7 @@
   --intake-draft: #6b7280;
   --intake-published: #15803d;
   --intake-completed: #1d4ed8;
+  --intake-cancelled: #b91c1c;
   /* Stage progress: done (white text), current (dark text on yellow, with a darker edge for borders), tint behind the current card */
   --stage-done: #475569;
   --stage-current: #facc15;

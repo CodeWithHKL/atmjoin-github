@@ -41,6 +41,7 @@ export const CRITERIA_FIELDS = [
 
 export type IntakeEditError =
   | "COMPLETED"
+  | "CANCELLED"
   | "CRITERIA_LOCKED"
   | "OPEN_DATE_LOCKED"
   | "CLOSE_EXTENSION_LOCKED"
@@ -66,6 +67,7 @@ export function checkIntakeEdit(
   next: { opensAt: string; closesAt: string },
 ): IntakeEditError | null {
   if (state.status === "COMPLETED") return "COMPLETED";
+  if (state.status === "CANCELLED") return "CANCELLED";
   if (next.closesAt <= next.opensAt) return "CLOSE_BEFORE_OPEN";
   if (state.applicationCount === 0) return null;
 
@@ -77,7 +79,7 @@ export function checkIntakeEdit(
   return null;
 }
 
-export type LockReason = "COMPLETED" | "APPLICATIONS";
+export type LockReason = "COMPLETED" | "CANCELLED" | "APPLICATIONS";
 
 export interface IntakeFieldLocks {
   /** Why track, criteria, weights and benchmarks are frozen, or null when they can change. */
@@ -95,12 +97,20 @@ export function intakeFieldLocks(
   state: Pick<IntakeEditState, "status" | "applicationCount" | "verificationFinalized">,
 ): IntakeFieldLocks {
   const completed = state.status === "COMPLETED";
-  const reason: LockReason | null = completed ? "COMPLETED" : state.applicationCount > 0 ? "APPLICATIONS" : null;
+  const cancelled = state.status === "CANCELLED";
+  const ended = completed || cancelled;
+  const reason: LockReason | null = completed
+    ? "COMPLETED"
+    : cancelled
+      ? "CANCELLED"
+      : state.applicationCount > 0
+        ? "APPLICATIONS"
+        : null;
   return {
     criteria: reason,
     opensAt: reason,
-    all: completed,
-    closeCanOnlyShorten: !completed && state.applicationCount > 0 && state.verificationFinalized,
+    all: ended,
+    closeCanOnlyShorten: !ended && state.applicationCount > 0 && state.verificationFinalized,
   };
 }
 
@@ -119,4 +129,13 @@ export function canDeleteIntake(state: { status: IntakeStatus; applicationCount:
 /** COMPLETED only after final selection has run, i.e. the Interview stage is finalized. */
 export function canCompleteIntake(state: { status: IntakeStatus; interviewFinalized: boolean }): boolean {
   return state.status === "PUBLISHED" && state.interviewFinalized;
+}
+
+/**
+ * A published intake can be cancelled until final selection has run. After that offers exist and the
+ * intake is wound down with Complete instead, so nobody is withdrawn from a place they were given.
+ * A draft with no applications is deleted, not cancelled.
+ */
+export function canCancelIntake(state: { status: IntakeStatus; interviewFinalized: boolean }): boolean {
+  return state.status === "PUBLISHED" && !state.interviewFinalized;
 }

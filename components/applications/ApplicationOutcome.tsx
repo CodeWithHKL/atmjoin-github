@@ -17,7 +17,16 @@ export function ApplicationOutcome({ row, progress }: { row: MyApplicationRow; p
         </p>
       );
     case "WITHDRAWN":
-      return <p>{text.withdrawn}</p>;
+      return progress.cancelled ? (
+        <div className="space-y-2">
+          <p>{text.cancelledBy}</p>
+          <p className="text-sm">
+            <span className="font-semibold">{text.cancelReasonLabel}:</span> {progress.cancelled.reason}
+          </p>
+        </div>
+      ) : (
+        <p>{text.withdrawn}</p>
+      );
     case "WAITLISTED":
       return <p>{text.waitlisted}</p>;
     case "SELECTED": {

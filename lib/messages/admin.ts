@@ -9,7 +9,7 @@ export const adminMessages = {
     applications: "Applications",
     inProgress: "In progress by stage",
     offers: "Offers",
-    intakeStatus: { DRAFT: "Draft", PUBLISHED: "Published", COMPLETED: "Completed" },
+    intakeStatus: { DRAFT: "Draft", PUBLISHED: "Published", COMPLETED: "Completed", CANCELLED: "Cancelled" },
     applicationStatus: {
       IN_PROGRESS: "In progress",
       SELECTED: "Selected",
