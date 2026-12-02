@@ -18,7 +18,7 @@ export type SelectionActionError =
   | { ok: false; error: "invalid" | "forbidden" | "not_found" | "intake_not_published" }
   | { ok: false; error: "preview_changed" }
   | { ok: false; error: "blocked"; blockers: FinalizeBlocker[] }
-  | { ok: false; error: "no_free_place" | "waitlist_empty" | "not_waitlisted" | "not_next" }
+  | { ok: false; error: "no_free_place" | "waitlist_empty" | "not_waitlisted" | "not_next" | "too_many" }
   | { ok: false; error: "not_selected" | "already_responded" | "deadline_passed" | "not_confirmed" };
 
 export type SelectionActionResult<T extends object = object> = ({ ok: true } & T) | SelectionActionError;
@@ -311,6 +311,92 @@ export async function promoteNextWaitlisted(input: unknown): Promise<SelectionAc
       return { ok: true, applicationId: next.id };
     });
   } catch (error) {
+    return guard(error);
+  }
+}
+
+const promoteBatchSchema = z.object({
+  intakeId: idField,
+  /** How many to promote. Left out means "fill every free place the waitlist can cover". */
+  count: z.number().int().min(1).max(1000).optional(),
+});
+
+/** Rolls the whole batch back if any promotion in it no longer applies. */
+class BatchConflict extends Error {}
+
+/**
+ * Promotes the top-ranked waitlisted applicants in one transaction, so a batch is all or nothing. Same lock
+ * and rules as promoteNextWaitlisted, which stays for the one-person case. An explicit count above the free
+ * places is refused rather than quietly shortened; "fill" (no count) takes as many as fit.
+ */
+export async function promoteWaitlistedBatch(input: unknown): Promise<SelectionActionResult<{ promoted: number }>> {
+  try {
+    const recruiter = await requireRecruiter();
+    const parsed = promoteBatchSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "invalid" };
+    const { intakeId, count } = parsed.data;
+
+    const intake = await prisma.intake.findUnique({ where: { id: intakeId }, select: { branch: true } });
+    if (!intake) return { ok: false, error: "not_found" };
+    assertBranchScope(recruiter, intake.branch);
+
+    return await prisma.$transaction(async (tx): Promise<SelectionActionResult<{ promoted: number }>> => {
+      const locked = await tx.$queryRaw<{ status: string; quota: number }[]>`
+        SELECT status, quota FROM "Intake" WHERE id = ${intakeId} FOR UPDATE`;
+      const current = locked[0];
+      if (!current) return { ok: false, error: "not_found" };
+      if (current.status !== "PUBLISHED") return { ok: false, error: "intake_not_published" };
+
+      const today = malaysiaToday();
+      const selected = await tx.application.findMany({
+        where: { intakeId, status: "SELECTED" },
+        select: { status: true, currentStage: true, offerResponse: true, offerDeadline: true },
+      });
+      const free = freePlaces(selected.map(facts), current.quota, today);
+      if (free < 1) return { ok: false, error: "no_free_place" };
+      if (count !== undefined && count > free) return { ok: false, error: "too_many" };
+
+      const next = await tx.application.findMany({
+        where: { intakeId, status: "WAITLISTED" },
+        orderBy: { rank: "asc" },
+        take: count ?? free,
+        select: { id: true, applicant: { select: { userId: true } } },
+      });
+      if (next.length === 0) return { ok: false, error: "waitlist_empty" };
+      // An explicit count the waitlist cannot cover is refused too, so the recruiter sees why
+      if (count !== undefined && next.length < count) return { ok: false, error: "waitlist_empty" };
+
+      const promoted = await tx.application.updateMany({
+        where: { id: { in: next.map((row) => row.id) }, status: "WAITLISTED" },
+        data: {
+          status: "SELECTED",
+          offerResponse: "PENDING",
+          offerDeadline: toDateOnly(addDays(today, OFFER_WINDOW_DAYS)),
+          offerRespondedAt: null,
+          promotedAt: new Date(),
+        },
+      });
+      // Someone left the waitlist meanwhile (a withdrawal): undo the batch instead of promoting fewer
+      if (promoted.count !== next.length) throw new BatchConflict();
+
+      await tx.notification.createMany({
+        data: next.map((row) => ({ userId: row.applicant.userId, kind: "selection.promoted" })),
+      });
+      // One entry per person, so each application's history reads the same as a single promotion
+      for (const row of next) {
+        await writeAudit(tx, {
+          actorId: recruiter.id,
+          actorRole: "recruiter",
+          action: "selection.promote",
+          entityType: "Application",
+          entityId: row.id,
+          changedFields: ["status", "offerResponse", "offerDeadline", "promotedAt"],
+        });
+      }
+      return { ok: true, promoted: next.length };
+    });
+  } catch (error) {
+    if (error instanceof BatchConflict) return { ok: false, error: "not_waitlisted" };
     return guard(error);
   }
 }

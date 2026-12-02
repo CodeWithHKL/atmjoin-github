@@ -335,3 +335,9 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
   number the recruiter sees in the preview. Two candidates showing the same score are tied and
   fall through to aptitude points, then application order. Owner's decision.
 - The tie-break order itself (total, aptitude, application order) is still a PROPOSED assumption.
+
+## 2026-12-03 (Batch waitlist promotion)
+- The Selection tab can promote several waitlisted applicants in one confirmation: a chosen number, or "fill all free places". The one-person button stays.
+- Rules are unchanged: strictly ranking order, one transaction under the same intake lock (a batch is all or nothing), each promoted applicant gets a fresh offer window from the promotion day, a notification, and their own audit entry.
+- An explicit number above the free places (or above what the waitlist holds) is refused, not shortened. Only "fill" clamps to what fits.
+- Owner approved on 2026-12-03. Whether real practice promotes in batches is still unconfirmed by ATM.

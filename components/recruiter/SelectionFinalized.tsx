@@ -4,6 +4,7 @@ import { PageNav } from "@/components/portal/PageNav";
 import { firstParam, type SearchParams } from "@/components/portal/search-params";
 import { messages } from "@/lib/messages/en";
 import { getSelectionSummary, listSelection } from "@/lib/queries/selection";
+import { PromoteWaitlistForm } from "./PromoteWaitlistForm";
 import { PromoteButton } from "./SelectionActions";
 
 const text = messages.recruiter.selection;
@@ -58,6 +59,15 @@ export async function SelectionFinalized({
           intakeId={intakeId}
           nextApplicationId={summary.nextWaitlistedId}
           disabled={!published || summary.freePlaces === 0 || !summary.nextWaitlistedId}
+        />
+      </div>
+
+      <div className="mt-6">
+        <PromoteWaitlistForm
+          intakeId={intakeId}
+          freePlaces={summary.freePlaces}
+          waitlisted={summary.waitlisted}
+          disabled={!published}
         />
       </div>
 

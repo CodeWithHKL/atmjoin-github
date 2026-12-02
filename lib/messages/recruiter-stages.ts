@@ -192,6 +192,16 @@ export const recruiterStageMessages = {
     confirmPromote:
       "Give the free place to the next waitlisted applicant? They get a fresh offer window.",
     promoted: "Promoted.",
+    batchTitle: "Promote several at once",
+    batchHint: (free: number, waitlisted: number) =>
+      `${free} free ${free === 1 ? "place" : "places"}, ${waitlisted} waiting. Promotion follows the ranking.`,
+    batchCountLabel: "How many to promote",
+    batchPromote: "Promote",
+    batchFill: (n: number) => `Fill all free places (${n})`,
+    batchPromoting: "Promoting...",
+    confirmBatch: (n: number) =>
+      `Promote the next ${n} waitlisted ${n === 1 ? "applicant" : "applicants"} in ranking order? Each gets a fresh offer window and is notified. This cannot be undone.`,
+    batchDone: (n: number) => `${n} ${n === 1 ? "applicant" : "applicants"} promoted.`,
     empty: "Nobody here.",
     errors: {
       invalid: "Something went wrong. Please try again.",
@@ -205,6 +215,7 @@ export const recruiterStageMessages = {
       waitlist_empty: "The waitlist is empty.",
       not_waitlisted: "That applicant is not on the waitlist.",
       not_next: "Someone else is next on the waitlist now. Reload.",
+      too_many: "That is more than the free places. Lower the number or fill the free places.",
     } as Record<string, string>,
   },
   announcements: {

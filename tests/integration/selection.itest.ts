@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { completeIntake, createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
-import { finalizeInterview, promoteNextWaitlisted, respondToOffer } from "@/app/actions/selection";
+import { finalizeInterview, promoteNextWaitlisted, promoteWaitlistedBatch, respondToOffer } from "@/app/actions/selection";
 import { enterStageResult, finalizeStage } from "@/app/actions/stage";
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
@@ -431,6 +431,65 @@ describe("what applicants see", () => {
     expect(rejected).toMatchObject({ status: "REJECTED", rejectedAtStage: "INTERVIEW" });
     const shown = JSON.stringify([selected, waitlisted, rejected]);
     expect(shown).not.toMatch(/rank|points|score/i);
+  });
+});
+
+describe("batch waitlist promotion", () => {
+  it("promotes a chosen number in ranking order, then fills what is left, never above the free places", async () => {
+    const cohort = await confirmedSelection(10, 4, [9]);
+    for (const index of [0, 1, 2]) {
+      signInAs(cohort.people[index].userId);
+      await respondConfirmed(cohort.people[index].applicationId, "DECLINED");
+    }
+    await signInAsRecruiter(cohort);
+    expect(await getSelectionSummary(cohort.intakeId)).toMatchObject({ freePlaces: 3, waitlisted: 4 });
+
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 4 })).toEqual({ ok: false, error: "too_many" });
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 0 })).toEqual({ ok: false, error: "invalid" });
+    expect(await prisma.application.count({ where: { intakeId: cohort.intakeId, status: "WAITLISTED" } })).toBe(4);
+
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 2 })).toEqual({ ok: true, promoted: 2 });
+    const promotedIds = (
+      await prisma.application.findMany({ where: { intakeId: cohort.intakeId, promotedAt: { not: null } }, select: { id: true } })
+    ).map((row) => row.id);
+    expect(promotedIds.sort()).toEqual([cohort.people[4].applicationId, cohort.people[5].applicationId].sort());
+
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: true, promoted: 1 });
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: false, error: "no_free_place" });
+    expect(await prisma.notification.count({ where: { kind: "selection.promoted" } })).toBe(3);
+    expect(await prisma.auditLog.count({ where: { action: "selection.promote" } })).toBe(3);
+    expect(await prisma.application.count({ where: { intakeId: cohort.intakeId, status: "WAITLISTED" } })).toBe(1);
+  });
+
+  it("fills only as many as the waitlist can cover, and refuses an explicit count it cannot", async () => {
+    const cohort = await confirmedSelection(4, 2, []);
+    for (const index of [0, 1]) {
+      signInAs(cohort.people[index].userId);
+      await respondConfirmed(cohort.people[index].applicationId, "DECLINED");
+    }
+    await signInAsRecruiter(cohort);
+    // 2 free places, but only 2 waitlisted: asking for 3 is over the free places; fill takes both
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 3 })).toEqual({ ok: false, error: "too_many" });
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: true, promoted: 2 });
+  });
+
+  it("gives two racing fills one batch, and turns away another branch", async () => {
+    const cohort = await confirmedSelection(8, 3, []);
+    for (const index of [0, 1, 2]) {
+      signInAs(cohort.people[index].userId);
+      await respondConfirmed(cohort.people[index].applicationId, "DECLINED");
+    }
+    await signInAsRecruiter(cohort);
+    const results = await Promise.all([
+      promoteWaitlistedBatch({ intakeId: cohort.intakeId }),
+      promoteWaitlistedBatch({ intakeId: cohort.intakeId }),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(await prisma.application.count({ where: { intakeId: cohort.intakeId, promotedAt: { not: null } } })).toBe(3);
+
+    const navy = await createRecruiter("NAVY");
+    signInAs(navy.id);
+    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: false, error: "forbidden" });
   });
 });
 
