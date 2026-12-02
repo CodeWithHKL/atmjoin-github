@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { BRANCHES } from "./data";
 import type { BranchInfo } from "./data";
 
@@ -33,7 +34,16 @@ export function BranchCompare() {
                   className="border border-(--line) border-t-4 p-4 font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight"
                   style={{ borderTopColor: b.accent }}
                 >
-                  {b.name}
+                  <span className="flex items-center gap-3">
+                    <Image
+                      src={b.logo.src}
+                      alt=""
+                      width={b.logo.width}
+                      height={b.logo.height}
+                      className="h-12 w-auto shrink-0"
+                    />
+                    {b.name}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -67,7 +77,14 @@ export function BranchCompare() {
               className="border border-(--line) border-t-4 bg-(--bg) p-5"
               style={{ borderTopColor: b.accent }}
             >
-              <h3 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
+              <h3 className="flex items-center gap-3 font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
+                <Image
+                  src={b.logo.src}
+                  alt=""
+                  width={b.logo.width}
+                  height={b.logo.height}
+                  className="h-12 w-auto shrink-0"
+                />
                 {b.name}
               </h3>
               <dl className="mt-3 space-y-3 text-sm">
