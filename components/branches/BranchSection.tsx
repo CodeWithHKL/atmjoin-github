@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+import { CamoBackground } from "@/components/site/CamoBackground";
 import type { BranchInfo } from "./data";
 
 // One service: photo on one side, details on the other; flips side on alternate rows (desktop only)
@@ -11,8 +12,9 @@ export function BranchSection({ branch: b, flip }: { branch: BranchInfo; flip: b
   return (
     <section
       id={b.slug}
-      className="scroll-mt-24 border-t border-(--line) px-6 py-16 sm:px-8 lg:px-12 lg:py-20"
+      className="relative isolate scroll-mt-24 overflow-hidden border-t border-(--line) px-6 py-16 sm:px-8 lg:px-12 lg:py-20"
     >
+      <CamoBackground tint={b.accent} />
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div
           className={`relative aspect-[4/3] overflow-hidden bg-(--on-light) ${flip ? "lg:order-2" : ""}`}
