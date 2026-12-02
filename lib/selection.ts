@@ -64,6 +64,14 @@ function points(fraction: number, weight: number): number {
   return Math.round(fraction * weight * 1e6) / 1e6;
 }
 
+/**
+ * Ranking works on the 2-decimal score the recruiter sees, so two candidates who show the same
+ * number are tied and fall through to the aptitude and application-order tie-breaks.
+ */
+function rankingPoints(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 export interface Candidate {
   id: string;
   /** Application order: the last tie-break. */
@@ -103,7 +111,7 @@ export interface SelectionRules {
  * 1. Anyone who did not pass every stage is rejected.
  * 2. The rest are scored: each area is a 0-1 fraction times the intake's weight.
  *    Medical is pass/fail only and carries no weight.
- * 3. Rank by total points, then aptitude points, then application order.
+ * 3. Rank by total points (to 2 decimals), then aptitude points, then application order.
  * 4. Top `quota` are selected, the next `waitlistDepth` waitlisted, the rest rejected.
  *    If the quota exceeds the number of passers, all of them are selected.
  */
@@ -140,8 +148,8 @@ export function computeFinalSelection(candidates: readonly Candidate[], rules: S
         id: candidate.id,
         decision: "REJECTED",
         rank: null,
-        totalPoints: Math.round(total * 1e6) / 1e6,
-        aptitudePoints,
+        totalPoints: rankingPoints(total),
+        aptitudePoints: rankingPoints(aptitudePoints),
         reason: "NOT_RANKED",
       },
     });

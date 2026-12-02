@@ -329,3 +329,9 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
   - Branches hero is three panels side by side (`TriptychBackdrop`, only the first on a phone): `branches-army.jpg` = same Survival series (9191507).jpg; `branches-navy.jpg` = "US Navy 100609-N-0995C-019 U.S. and Royal Malaysian Navy Sailors train on a bridge team simulator during Cooperation Afloat Readiness and Training (CARAT) Malaysia 2010.jpg"; `branches-air-force.jpg` = "RMAF-USAF Cope Taufan 2012 (120411-F-LX290-007).jpg" (a Royal Malaysian Air Force crewman). All public domain.
 - "How it works" was tried with a photo and went back to plain: next to "Find your fit" (also a navy photo band) on the landing page the two read as one block. Keep one photo band per stretch of the page. Other page heroes and "Service life" are left plain for now.
 - The public headings use the airforce.com-style block reveal (`components/site/RevealHeading.tsx`): once per heading per browser session (sessionStorage), and it plays even with reduced motion on (owner's choice, as with the navbar slide). With scripting off the text stays visible. CONFIRMED by owner.
+
+## 2026-12-02 (Selection ranks on the 2-decimal score)
+- Final selection ranks on total points and aptitude points rounded to 2 decimals, the same
+  number the recruiter sees in the preview. Two candidates showing the same score are tied and
+  fall through to aptitude points, then application order. Owner's decision.
+- The tie-break order itself (total, aptitude, application order) is still a PROPOSED assumption.

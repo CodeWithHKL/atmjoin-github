@@ -75,8 +75,17 @@ describe("computeFinalSelection", () => {
   it("computes points as fraction x weight and leaves medical unweighted", () => {
     const [only] = computeFinalSelection([candidate("a", 1)], rules());
     // academic 3.2/4*30 = 24, aptitude 0.7*25 = 17.5, physical 2/3*20 = 13.333333, interview 0.7*25 = 17.5
-    expect(only.totalPoints).toBeCloseTo(24 + 17.5 + 13.333333 + 17.5, 5);
+    expect(only.totalPoints).toBe(72.33);
     expect(only.aptitudePoints).toBe(17.5);
+  });
+
+  it("treats totals that show the same 2-decimal score as tied", () => {
+    // 72.3333 vs 72.3303 both show 72.33, so the earlier application wins despite the lower raw total.
+    const decisions = computeFinalSelection(
+      [candidate("late", 2, { cgpa: 3.2 }), candidate("early", 1, { cgpa: 3.1996 })],
+      rules({ quota: 1, waitlistDepth: 1 }),
+    );
+    expect(decisions.find((decision) => decision.id === "early")?.rank).toBe(1);
   });
 
   it("breaks ties on aptitude points, then application order", () => {
