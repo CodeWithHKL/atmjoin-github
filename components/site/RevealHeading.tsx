@@ -14,6 +14,24 @@ const BLOCK_MIN_S = 0.5;
 const BLOCK_SPREAD_S = 1 / 3;
 const CLEAR_MAX_DELAY_S = 0.2;
 
+// Remembered per heading text for the browser session, so a reload or a return to the page
+// shows the text straight away. Storage can be blocked, in which case it just plays again.
+const seenKey = (text: string) => `reveal-seen:${text}`;
+const hasSeen = (text: string) => {
+  try {
+    return window.sessionStorage.getItem(seenKey(text)) === "1";
+  } catch {
+    return false;
+  }
+};
+const markSeen = (text: string) => {
+  try {
+    window.sessionStorage.setItem(seenKey(text), "1");
+  } catch {
+    // Not remembering is harmless.
+  }
+};
+
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
 export function RevealHeading({ as: Tag = "h2", className, text }: RevealHeadingProps) {
@@ -23,9 +41,15 @@ export function RevealHeading({ as: Tag = "h2", className, text }: RevealHeading
     const heading = headingRef.current;
     if (!heading) return;
 
+    if (hasSeen(text)) {
+      heading.dataset.reveal = "done";
+      return;
+    }
+
     // Plays even with reduced motion on (owner's choice, as with the navbar slide).
     let frame = 0;
     const play = () => {
+      markSeen(text);
       const letters = Array.from(heading.querySelectorAll<HTMLElement>("[data-letter]"));
       const startedAt = performance.now();
       // Read the colour before blanking: the letters are transparent while the boxes show, so
@@ -76,7 +100,7 @@ export function RevealHeading({ as: Tag = "h2", className, text }: RevealHeading
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [text]);
 
   // Words stay unbreakable so lines wrap between words only; a newline in the text is kept as a
   // line break. The spans are hidden from screen readers; the sr-only copy carries the real text.
