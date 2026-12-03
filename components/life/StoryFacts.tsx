@@ -9,8 +9,6 @@ export function StoryFacts({ facts, branch }: { facts: Facts; branch: BranchInfo
     { label: "Branch", value: branch.name },
     { label: "Track", value: track?.name ?? "" },
     { label: "Years in service", value: String(facts.yearsServed) },
-    { label: "Home state", value: facts.homeState },
-    { label: "Joined with", value: facts.joinedWith },
   ];
   return (
     <dl

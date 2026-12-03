@@ -7,10 +7,7 @@ import type { Track } from "@/components/careers/tracks";
 
 export interface StoryFacts {
   track: Track["id"];
-  homeState: string;
   yearsServed: number;
-  /** The qualification they joined with, as they would say it. */
-  joinedWith: string;
 }
 
 export interface StoryDay {
@@ -44,7 +41,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   ariana: {
     quote:
       "I came in wanting a job that mattered. Every day, the work I do helps keep people safe.",
-    facts: { track: "officer", homeState: "Perak", yearsServed: 6, joinedWith: "Degree in international relations" },
+    facts: { track: "officer", yearsServed: 6 },
     whyIJoined: [
       "I grew up in Ipoh, the eldest of three. My mother taught geography, so our dining table was always covered in atlases and newspapers. I studied international relations at university and assumed I would end up in an office somewhere, writing reports about places I would never see.",
       "In my final year a lecturer asked me, quite bluntly, whether I wanted to write about decisions or be in the room when they were made. I went home and read everything I could find about the Army. My parents were surprised. My younger brother thought it was the coolest thing I had ever done.",
@@ -81,7 +78,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   kamarudin: {
     quote: "Up there, the plan only works if every number on my chart is right.",
-    facts: { track: "officer", homeState: "Pahang", yearsServed: 9, joinedWith: "Degree in mathematics" },
+    facts: { track: "officer", yearsServed: 9 },
     whyIJoined: [
       "I grew up in a small town in Pahang, close enough to an air base that the aircraft flew right over our house. My friends covered their ears. I ran outside. My father ran a motorcycle workshop, and he used to say I would end up either fixing engines or flying above them.",
       "At school I was better at maths than at anything else, and I liked puzzles with one right answer. When I found out that navigators spend their days working out exactly where an aircraft is, where it is going and how much fuel it needs to get there, I knew that was my puzzle.",
@@ -118,7 +115,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   khairul: {
     quote: "A ship is a small town at sea, and everyone in it depends on everyone else.",
-    facts: { track: "officer", homeState: "Sarawak", yearsServed: 11, joinedWith: "Degree in mechanical engineering" },
+    facts: { track: "officer", yearsServed: 11 },
     whyIJoined: [
       "I am from Kuching. My grandfather was a fisherman on the Sarawak River, and some of my earliest memories are of sitting in his boat at dawn while he told me stories about the sea. I studied mechanical engineering because I liked knowing how things worked, but I could not picture myself in a factory for thirty years.",
       "I wanted a career that would take me further than my home state, and I wanted responsibility early. The Navy offered both. When I told my grandfather, he laughed and said I was finally going to see what was past the river mouth.",
@@ -154,7 +151,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   marina: {
     quote: "When someone is hurt, the first few minutes count. I want to be ready for them.",
-    facts: { track: "enlistment", homeState: "Kedah", yearsServed: 5, joinedWith: "SPM" },
+    facts: { track: "enlistment", yearsServed: 5 },
     whyIJoined: [
       "I grew up in a kampung outside Alor Setar, surrounded by paddy fields. When I was fourteen, my uncle fell from a ladder during harvest. Nobody knew what to do, and we waited a long time for help. He recovered, but I never forgot how helpless everyone felt.",
       "After that I wanted to work in health care, but I also knew I would go crazy in one building every day. I wanted to be outside, moving, useful. A cousin who was serving told me about medical assistants in the Army, and it sounded like exactly what I was looking for.",
@@ -191,7 +188,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   "ryu-tao": {
     quote:
       "My patients are the people who look after everyone else. I make sure they can keep going.",
-    facts: { track: "specialist", homeState: "Penang", yearsServed: 4, joinedWith: "Degree in medicine" },
+    facts: { track: "specialist", yearsServed: 4 },
     whyIJoined: [
       "I grew up in George Town above my family's hardware shop. My father served before I was born, and his old photographs hung on the stairs. He did not talk about it much, but when he did, it was always about the people, never the equipment.",
       "I always knew I wanted to be a doctor. After medical school and my first hospital posting, though, I realised I did not want to spend my whole career in one building. The Army offered medicine with a clear purpose, and the chance to work wherever people needed me.",
@@ -228,7 +225,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   hakim: {
     quote: "Our team only hits the target when every person does their part, every time.",
-    facts: { track: "enlistment", homeState: "Terengganu", yearsServed: 7, joinedWith: "SPM" },
+    facts: { track: "enlistment", yearsServed: 7 },
     whyIJoined: [
       "I come from a fishing family in Terengganu. My father and my brothers go out before dawn, and I went with them from the time I could hold a rope. It taught me that hard work is normal and that a team is only as good as its weakest person.",
       "I was not a great student. I liked football and fixing things more than books. After SPM my friends were going to the city to work in factories, and I did not want that. One of my football coaches had served in the artillery, and he talked about it like it was the best team he had ever played in.",
@@ -264,7 +261,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   ilham: {
     quote: "Standing watch at night, you realise how much the ship trusts you.",
-    facts: { track: "enlistment", homeState: "Johor", yearsServed: 3, joinedWith: "SPM" },
+    facts: { track: "enlistment", yearsServed: 3 },
     whyIJoined: [
       "I am from Muar. My family runs a small mee bandung stall near the river, and I grew up serving customers after school. I liked people, but I did not want to stay at the stall forever. I wanted to see something bigger.",
       "My older cousin joined the Navy, and every time he came home he had new stories and looked more sure of himself. After SPM I told my parents I wanted to try. My mother cried. My father packed extra food for me.",
@@ -300,7 +297,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   zul: {
     quote: "Under the water it is quiet, but your mind has to be working the whole time.",
-    facts: { track: "enlistment", homeState: "Sabah", yearsServed: 8, joinedWith: "SPM" },
+    facts: { track: "enlistment", yearsServed: 8 },
     whyIJoined: [
       "I grew up on the east coast of Sabah, where the sea is part of everyday life. As kids we free-dived for fun, holding our breath and chasing fish around the reef. I did not know it could be a job.",
       "After SPM I joined the Navy as a sailor because I wanted to stay close to the sea. A few years later, I saw the divers training, and something clicked. They were calm, precise and incredibly fit. I wanted to be like them.",
@@ -336,7 +333,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   nur: {
     quote: "At sea, the nearest hospital can be days away. That makes our team important.",
-    facts: { track: "enlistment", homeState: "Melaka", yearsServed: 6, joinedWith: "Diploma in nursing" },
+    facts: { track: "enlistment", yearsServed: 6 },
     whyIJoined: [
       "I am from Melaka. My mother is a nurse, and I grew up hearing hospital stories at the dinner table. When I finished my diploma in nursing, everyone expected me to go to a hospital like her.",
       "I worked in a private clinic for a year first. It was good experience, but I felt something was missing. A friend in the Navy told me about medical assistants at sea, how you have to handle things on your own because there is no hospital nearby. That challenge was exactly what I was looking for.",
@@ -372,7 +369,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   farah: {
     quote: "The first time I flew solo, I knew I had found the right job.",
-    facts: { track: "officer", homeState: "Selangor", yearsServed: 7, joinedWith: "Degree in aerospace engineering" },
+    facts: { track: "officer", yearsServed: 7 },
     whyIJoined: [
       "I grew up in Shah Alam, not far from the airport. As a child, I used to go with my father to watch the planes take off. While other kids were waving at the passengers, I was looking at the cockpit.",
       "I studied aerospace engineering because I wanted to understand how aircraft really work. But the more I learned, the more I knew I wanted to be the one flying them. During my final year, I went to a career fair and spoke to an Air Force pilot. By the end of the conversation, I had decided.",
@@ -408,7 +405,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   ahmad: {
     quote: "Every aircraft that takes off safely has my team's work in it.",
-    facts: { track: "enlistment", homeState: "Negeri Sembilan", yearsServed: 10, joinedWith: "Diploma in mechanical engineering" },
+    facts: { track: "enlistment", yearsServed: 10 },
     whyIJoined: [
       "I grew up in Seremban, and I was always taking things apart. Radios, fans, my bicycle, my brother's toy car, which he still has not forgiven me for. My parents were patient, mostly.",
       "I did a diploma in mechanical engineering and worked at a car workshop for a while. It was fine, but cars started to feel small. An uncle who worked on aircraft in the Air Force told me what his work was like, and I could not stop thinking about it.",
@@ -444,7 +441,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
   },
   "mei-xia": {
     quote: "From the tower, I can see the whole picture. Keeping it safe is my job.",
-    facts: { track: "specialist", homeState: "Kuala Lumpur", yearsServed: 5, joinedWith: "Degree in physics" },
+    facts: { track: "specialist", yearsServed: 5 },
     whyIJoined: [
       "I grew up in Kuala Lumpur, in a busy family where everyone talked at the same time. Maybe that is why I am good at listening to five things at once. I studied physics because I liked understanding complicated systems.",
       "After graduating, I did not know what I wanted to do. A friend's father, who had worked in air traffic control, said I had the right kind of brain for it: calm, organised and quick. I did not know the Air Force had air traffic controllers until I looked it up that night.",
