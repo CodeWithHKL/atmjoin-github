@@ -140,8 +140,8 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   };
 
   const working = await login();
-  await expect(working).toHaveURL("/");
-  await working.goto("/recruiter/intakes");
+  // A recruiter lands straight on their own intakes
+  await expect(working).toHaveURL("/recruiter/intakes");
   await expect(working.getByText("Navy Officer Cadet Intake 2027")).toBeVisible();
 
   // Search for the new account and open its page
@@ -169,7 +169,7 @@ test("the super admin creates a recruiter, who can log in until deactivated", as
   const withOld = await login();
   await expect(withOld.getByRole("main").getByRole("alert")).toBeVisible();
   const withNew = await login(newPassword);
-  await expect(withNew).toHaveURL("/");
+  await expect(withNew).toHaveURL("/recruiter/intakes");
 
   // Deactivate it from the same page
   await page.getByRole("button", { name: "Deactivate" }).click();

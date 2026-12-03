@@ -62,7 +62,13 @@ export async function logInAs(page: Page, email: string): Promise<void> {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL("/");
+  // Each role lands on its own home page (lib/auth/home.ts)
+  const home = email.startsWith("recruiter.")
+    ? "/recruiter/intakes"
+    : email.startsWith("admin@")
+      ? "/admin/metrics"
+      : "/";
+  await expect(page).toHaveURL(home);
 }
 
 // The app asks before anything irreversible, in a modal. Answers it by pressing its confirm button.

@@ -382,3 +382,6 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - At final selection, an applicant who failed the interview (or whose results were incomplete) is REJECTED with rejectedAtStage = INTERVIEW. An applicant who passed every stage but ranked outside the quota is REJECTED with no rejection stage.
 - Why: everyone used to be recorded at INTERVIEW, so applicants who passed the interview were told "You did not pass the Interview stage", and the "Final selection" bar of the rejection charts (recruiter, intake and super admin analytics) was always 0. Now they read "Not selected for this intake." and count under Final selection.
 - Existing rows: migration `20261203150000_not_ranked_no_stage` clears the stage for rejected applications whose interview result is PASSED. Owner approved 2026-12-03.
+
+## 2026-12-03 (Staff land in their own area after login)
+- After logging in, a recruiter goes straight to `/recruiter/intakes` and a super admin to `/admin/metrics` (the first item of each role's menu). Applicants still land on the home page. The choice lives in `homePathFor` (`lib/auth/home.ts`), an exhaustive switch on the role. Owner asked for it on 2026-12-03.

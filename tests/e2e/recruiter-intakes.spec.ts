@@ -102,6 +102,8 @@ test("the Recruiter button is filled with the recruiter's branch colour", async 
   for (const [email, colour] of expected) {
     await page.context().clearCookies();
     await logInAs(page, email);
+    // The button is on the public site; recruiters land in their own area, so open the home page
+    await page.goto("/");
     const button = page.getByRole("link", { name: "Recruiter", exact: true });
     await expect(button).toBeVisible();
     await expect(button).toHaveCSS("background-color", colour);

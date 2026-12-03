@@ -3,6 +3,8 @@
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn, signOut } from "@/auth";
+import { homePathFor } from "@/lib/auth/home";
+import { prisma } from "@/lib/db";
 import { loginSchema } from "@/lib/validation/auth";
 
 export type LoginResult = { ok: false; error: "invalid" | "credentials" };
@@ -22,8 +24,9 @@ export async function logIn(formData: FormData): Promise<LoginResult> {
     if (error instanceof AuthError) return { ok: false, error: "credentials" };
     throw error;
   }
-  // Role dashboards do not exist yet, so everyone lands on the home page.
-  redirect("/");
+  // Staff land in their own area, applicants on the home page
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { role: true } });
+  redirect(user ? homePathFor(user.role) : "/");
 }
 
 export async function logOut(): Promise<void> {
