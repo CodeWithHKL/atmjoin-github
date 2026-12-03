@@ -56,7 +56,7 @@ export function BranchHero({ branch: b }: { branch: BranchInfo }) {
           />
           <div>
             <p className="font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--on-dark)/80">
-              {b.abbr}
+              {b.malayName}
             </p>
             <RevealHeading
               as="h1"
