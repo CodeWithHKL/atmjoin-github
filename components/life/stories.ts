@@ -40,8 +40,8 @@ export const OTHERS: Story[] = [
     branch: "navy",
     name: "Khairul",
     role: "Navy Officer",
-    image: "/stories/navy-khairul.jpg",
-    alt: "A Royal Malaysian Navy officer in ceremonial dress uniform with medals and gold aiguillette",
+    image: "/stories/navy-khairul-whites.jpg",
+    alt: "A Royal Malaysian Navy officer in white ceremonial uniform with medals and gold aiguillette",
     position: "50% 25%",
   },
   {
