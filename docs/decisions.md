@@ -359,3 +359,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - COMPLETED no longer stops anything; it marks the drive as finished.
 - Public guide page renamed from `/guide/offers-and-waitlist` to `/guide/offers` (no redirect from the old address); FAQ "What does a waitlist place mean?" replaced by "What if I do not answer my offer in time?".
 - Whether the real ATM process keeps a waitlist remains a known unknown.
+
+## 2026-12-03 (Staff intake list: dates and order)
+- Each row shows the open and close date-times on their own line under the title. The labels change tense with the date ("Opens / Closes" ahead, "Opened / Closed" past), which replaces the "Closed" chip. The "Open" and "Opens later" chips stay. Applies to the recruiter and super admin lists (shared component).
+- Order stays newest created first (owner's choice 2026-12-03, after trying an order grouped by what needs attention: simpler to explain, and the status and stage filters cover the rest).

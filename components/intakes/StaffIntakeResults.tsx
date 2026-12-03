@@ -36,14 +36,17 @@ export function StaffIntakeResults({
       ) : (
         <ul className="mt-3 divide-y divide-(--line) border-y border-(--line)">
           {result.items.map((intake) => {
-            const timing =
-              intake.status !== "PUBLISHED"
-                ? null
-                : intake.visibility === "OPEN"
-                  ? list.open
-                  : intake.visibility === "UPCOMING"
-                    ? list.upcoming
-                    : list.closed;
+            const published = intake.status === "PUBLISHED";
+            // The tense of the date labels says whether the intake has opened or closed, so no "Closed" chip is needed
+            const opened = intake.visibility !== "UPCOMING";
+            const closed = intake.visibility === "CLOSED";
+            const timing = !published
+              ? null
+              : intake.visibility === "OPEN"
+                ? list.open
+                : intake.visibility === "UPCOMING"
+                  ? list.upcoming
+                  : null;
             return (
               <li
                 key={intake.id}
@@ -56,10 +59,19 @@ export function StaffIntakeResults({
                   >
                     {intake.title}
                   </Link>
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                    <span>
+                      {opened ? list.opened : list.opens}{" "}
+                      <span className="font-semibold">{formatDateTime(intake.opensAt)}</span>
+                    </span>
+                    <span>
+                      {closed ? list.closed : list.closes}{" "}
+                      <span className="font-semibold">{formatDateTime(intake.closesAt)}</span>
+                    </span>
+                  </p>
                   <p className="mt-1 text-sm text-(--muted)">
                     {allBranches && `${messages.admin.branch[intake.branch]} · `}
-                    {intake.code} · {text.track[intake.track]} · {formatDateTime(intake.opensAt)} to{" "}
-                    {formatDateTime(intake.closesAt)} · {list.places(intake.quota)} ·{" "}
+                    {intake.code} · {text.track[intake.track]} · {list.places(intake.quota)} ·{" "}
                     {list.applications(intake.applicationCount)}
                   </p>
                 </div>
