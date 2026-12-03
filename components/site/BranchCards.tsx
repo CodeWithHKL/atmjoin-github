@@ -41,7 +41,7 @@ export function BranchCards({ exclude }: { exclude?: string }) {
         <header className="mb-10 max-w-3xl">
           <RevealHeading
             className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl"
-            text={exclude ? "Other branches" : "Angkatan Tentera Malaysia (ATM)"}
+            text={exclude ? "Other branches" : "Angkatan Tentera Malaysia"}
           />
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
             {exclude
