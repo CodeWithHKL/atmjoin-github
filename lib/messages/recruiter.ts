@@ -47,7 +47,6 @@ export const recruiterMessages = {
   branchApplicants: {
     title: "Applicants",
     intro: "Everyone who has applied to your branch, newest first, with every application they made here.",
-    statusLabel: "Status",
     trackLabel: "Track",
     branchLabel: "Branch",
     all: "All",

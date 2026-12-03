@@ -98,13 +98,13 @@ describe("the branch applicants list", () => {
     expect(JSON.stringify(page)).not.toContain(ali.profile!.icNumber);
   });
 
-  it("filters by status, track, intake and year, showing the person's latest matching application", async () => {
+  it("filters by track, intake and year, showing the person's latest matching application, and ignores status", async () => {
     const { army, officer, enlistment } = await scenario();
     signInAs(army.id);
-    const withdrawn = await listBranchApplicants({ status: "WITHDRAWN" });
-    expect(
-      withdrawn.items.map((row) => [row.name, row.latest.intakeTitle, row.latest.status]),
-    ).toEqual([["Ali bin Abu", "Army Officer Drive", "WITHDRAWN"]]);
+    // There is no status filter: a stray one in the URL is ignored
+    expect((await listBranchApplicants({ status: "WITHDRAWN" })).total).toBe(
+      (await listBranchApplicants({})).total,
+    );
     expect((await listBranchApplicants({ track: "OFFICER" })).items.map((row) => row.name)).toEqual(
       ["Ali bin Abu"],
     );

@@ -24,7 +24,6 @@ type Scope = { branch: Branch } | { branch: null };
 
 const filterSchema = z.object({
   q: z.string().trim().max(80).optional().catch(undefined),
-  status: z.enum(ApplicationStatus).optional().catch(undefined),
   track: z.enum(Track).optional().catch(undefined),
   intakeId: z.string().min(1).max(64).optional().catch(undefined),
   year: z.coerce.number().int().min(2000).max(2100).optional().catch(undefined),
@@ -84,7 +83,6 @@ async function listApplicants(
 
   const where: Prisma.ApplicationWhereInput = {
     intake: { ...inScope, ...(filters.track ? { track: filters.track } : {}) },
-    ...(filters.status ? { status: filters.status } : {}),
     ...(filters.intakeId ? { intakeId: filters.intakeId } : {}),
     ...(year ? { appliedAt: { gte: year.start, lt: year.end } } : {}),
     ...(search?.by === "code" ? { code: search.value } : {}),

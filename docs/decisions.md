@@ -363,3 +363,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 ## 2026-12-03 (Staff intake list: dates and order)
 - Each row shows the open and close date-times on their own line under the title. The labels change tense with the date ("Opens / Closes" ahead, "Opened / Closed" past), which replaces the "Closed" chip. The "Open" and "Opens later" chips stay. Applies to the recruiter and super admin lists (shared component).
 - Order stays newest created first (owner's choice 2026-12-03, after trying an order grouped by what needs attention: simpler to explain, and the status and stage filters cover the rest).
+
+## 2026-12-03 (No status filter on the branch-wide Applicants list)
+- The recruiter's Applicants page and the super admin's `/admin/applicants` lose the Status filter. The list is one row per person, and a person can hold applications in several states, so filtering people by one application's status was confusing (the row's badge changed with the filter). Status stays filterable on each intake's own Applicants page.
+- Rows are unchanged: each shows the person's latest application within the other filters (track, intake, year, search), newest application first. A `status` left in an old URL is ignored. Owner approved 2026-12-03.

@@ -1,18 +1,11 @@
 import { FilterChips } from "@/components/portal/FilterChips";
-import { ApplicationStatus, Branch, Track } from "@/generated/prisma/enums";
+import { Branch, Track } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import type { ApplicantFilterOptions } from "@/lib/queries/branch-applicants";
 import { applicantsHref, type ApplicantFilters } from "./applicant-filters";
 
 const text = messages.recruiter.branchApplicants;
 
-const STATUS_OPTIONS = [
-  { id: "", label: text.all },
-  ...Object.values(ApplicationStatus).map((status) => ({
-    id: status,
-    label: messages.recruiter.applicants.status[status],
-  })),
-];
 const TRACK_OPTIONS = [
   { id: "", label: text.all },
   ...Object.values(Track).map((track) => ({ id: track, label: messages.recruiter.track[track] })),
@@ -24,8 +17,8 @@ const BRANCH_OPTIONS = [
 
 const control = "mt-1.5 w-full border border-(--line) bg-(--bg) px-3 py-2 text-base";
 
-// Branch (super admin only), status and track as chips; search, intake and year in one plain GET form, so every
-// view has a shareable URL
+// Branch (super admin only) and track as chips; search, intake and year in one plain GET form, so every view has a
+// shareable URL. No status filter: a person can hold applications in several states, and status is filtered per intake.
 export function ApplicantFiltersBar({
   basePath,
   filters,
@@ -49,12 +42,6 @@ export function ApplicantFiltersBar({
         />
       )}
       <FilterChips
-        label={text.statusLabel}
-        options={STATUS_OPTIONS}
-        activeId={filters.status}
-        hrefFor={(id) => applicantsHref(basePath, { ...filters, status: id }, 1)}
-      />
-      <FilterChips
         label={text.trackLabel}
         options={TRACK_OPTIONS}
         activeId={filters.track}
@@ -65,7 +52,6 @@ export function ApplicantFiltersBar({
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1fr_auto] lg:items-start"
       >
         {filters.branch && <input type="hidden" name="branch" value={filters.branch} />}
-        {filters.status && <input type="hidden" name="status" value={filters.status} />}
         {filters.track && <input type="hidden" name="track" value={filters.track} />}
         <div>
           <label htmlFor="q" className="block text-sm font-semibold">

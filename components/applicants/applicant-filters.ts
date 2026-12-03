@@ -1,8 +1,7 @@
-import { ApplicationStatus, Branch, Track } from "@/generated/prisma/enums";
+import { Branch, Track } from "@/generated/prisma/enums";
 
 /** The applicants list's filters as they sit in the URL; empty means "any". */
 export interface ApplicantFilters {
-  status: string;
   track: string;
   intakeId: string;
   year: string;
@@ -19,7 +18,6 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 export function readApplicantFilters(params: Params): ApplicantFilters {
   const year = first(params.year) ?? "";
   return {
-    status: Object.values(ApplicationStatus).find((value) => value === first(params.status)) ?? "",
     track: Object.values(Track).find((value) => value === first(params.track)) ?? "",
     intakeId: (first(params.intakeId) ?? "").slice(0, 64),
     year: /^\d{4}$/.test(year) ? year : "",
