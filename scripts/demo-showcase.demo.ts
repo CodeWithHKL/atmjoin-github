@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import bcrypt from "bcryptjs";
 import { expect, it } from "vitest";
 import { postAnnouncement } from "@/app/actions/announcement";
@@ -23,7 +24,9 @@ import { intakeInput, signInAs } from "../tests/integration/helpers";
 const DEMO_PASSWORD = "Demo-Passw0rd!";
 const STAGES: Stage[] = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"];
 
-// The sample document images in the project root (not committed), sent as each applicant's core documents
+// The sample document images (not committed), sent as each applicant's core documents. DEMO_DOCS_DIR is the folder
+// holding them (the project root by default).
+const DOCS_DIR = process.env.DEMO_DOCS_DIR ?? process.cwd();
 const DOCUMENT_FILES = {
   IC_COPY: { file: "IC Demo.jpg", name: "ic-copy.jpg" },
   ACADEMIC_CERTIFICATE: { file: "SPM Certificate Demo.jpg", name: "certificate.jpg" },
@@ -146,7 +149,7 @@ async function makeApplicant(track: Track): Promise<Applicant> {
 }
 
 const fileBytes = Object.fromEntries(
-  Object.entries(DOCUMENT_FILES).map(([kind, { file }]) => [kind, readFileSync(file)]),
+  Object.entries(DOCUMENT_FILES).map(([kind, { file }]) => [kind, readFileSync(path.join(DOCS_DIR, file))]),
 ) as Record<keyof typeof DOCUMENT_FILES, Buffer>;
 
 async function addCoreDocuments(profileId: string): Promise<void> {
