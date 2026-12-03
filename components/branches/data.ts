@@ -23,6 +23,8 @@ export interface BranchInfo {
   name: string;
   // Official abbreviation shown next to the name
   abbr: string;
+  // The service's full Malay name, which the abbreviation stands for
+  malayName: string;
   tagline: string;
   // One short blurb for the landing card
   summary: string;
@@ -62,6 +64,7 @@ export const BRANCHES: BranchInfo[] = [
     slug: "army",
     name: "Army",
     abbr: "TDM",
+    malayName: "Tentera Darat Malaysia",
     tagline: "The nation's land force",
     summary:
       "The nation's land force. Train for operations in every terrain and build discipline, leadership and brotherhood.",
@@ -164,6 +167,7 @@ export const BRANCHES: BranchInfo[] = [
     slug: "navy",
     name: "Navy",
     abbr: "TLDM",
+    malayName: "Tentera Laut Diraja Malaysia",
     tagline: "Guarding Malaysia's waters",
     summary:
       "Guard Malaysia's waters aboard modern ships. From the bridge to the engine room, serve at sea with the Royal Malaysian Navy.",
@@ -259,6 +263,7 @@ export const BRANCHES: BranchInfo[] = [
     slug: "air-force",
     name: "Air Force",
     abbr: "TUDM",
+    malayName: "Tentera Udara Diraja Malaysia",
     tagline: "Protecting our airspace",
     summary:
       "Protect our airspace and answer the call in a crisis. Fly, maintain and support the aircraft of the Royal Malaysian Air Force.",

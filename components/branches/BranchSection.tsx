@@ -48,7 +48,7 @@ export function BranchSection({ branch: b, flip }: { branch: BranchInfo; flip: b
             />
             <div>
               <p className="font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--on-dark)/75">
-                {b.abbr}
+                {b.malayName}
               </p>
               <h2 className="font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight lg:text-6xl">
                 {b.name}
