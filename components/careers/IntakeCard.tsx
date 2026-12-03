@@ -53,7 +53,9 @@ export function IntakeCard({ intake: i }: { intake: Intake }) {
           )}
         </div>
 
-        <h3 className="mt-3 font-(family-name:--font-rajdhani) text-2xl font-bold uppercase leading-tight tracking-tight sm:text-3xl">
+        {/* At least two lines tall (leading-tight is 1.25em a line), so the details below line up across cards
+            whether or not the title wraps */}
+        <h3 className="mt-3 min-h-[2.5em] font-(family-name:--font-rajdhani) text-2xl font-bold uppercase leading-tight tracking-tight sm:text-3xl">
           {i.title}
         </h3>
 
