@@ -373,3 +373,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Fix: every Prisma client (app and seed) is built with `createDbAdapter` in `lib/db-adapter.ts`, which runs the database session in UTC. The pages still show Malaysia time (lib/clock). An integration test checks the raw stored instant.
 - Also fixed: the daily applications charts (recruiter, intake and super admin analytics) counted each application on its UTC day; they now use its Malaysia day.
 - The dev database was reset and re-seeded (owner approved 2026-12-03), since the wrong and the correct stored times could not be told apart. The bulk demo was reloaded at the Interview stage (selection not confirmed).
+
+## 2026-12-03 (Year filter on the recruiter analytics)
+- `/recruiter/analytics` is shown for one year at a time, defaulting to the current year (Malaysia time), with "All years" as an option: the same rule as the super admin's metrics. An intake belongs to the year it opens in, and all its applications, results and offers follow it, so an intake is never split across years. The tiles, both charts and the intake table follow the year; each intake's own Analytics tab is not filtered.
+- A year dropdown rather than a date range: the numbers describe recruitment drives, and a date range on application dates would split an intake's numbers. Owner approved 2026-12-03. No track filter (kept simple).

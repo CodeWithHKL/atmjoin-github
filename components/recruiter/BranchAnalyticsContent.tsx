@@ -7,6 +7,8 @@ import { StatTile, StatTiles } from "@/components/analytics/StatTile";
 import { PageNav } from "@/components/portal/PageNav";
 import { messages } from "@/lib/messages/en";
 import { getBranchAnalytics } from "@/lib/queries/analytics";
+import { currentMalaysiaYear, yearParam } from "@/lib/year-selection";
+import { AnalyticsYearSelect } from "./AnalyticsYearSelect";
 import { IntakeStatusBadge } from "./IntakeStatusBadge";
 import { RecruiterPage } from "./RecruiterPage";
 
@@ -28,13 +30,22 @@ export async function BranchAnalyticsContent({ searchParams }: { searchParams: P
       intro={text.branchIntro}
       breadcrumbs={[{ label: messages.recruiter.intakes.title, href: "/recruiter/intakes" }, { label: text.title }]}
     >
-      <BranchAnalytics page={first(params.page)} />
+      <BranchAnalytics page={first(params.page)} year={first(params.year)} />
     </RecruiterPage>
   );
 }
 
-async function BranchAnalytics({ page }: { page: string | undefined }) {
-  const analytics = await getBranchAnalytics({ page });
+async function BranchAnalytics({ page, year }: { page: string | undefined; year: string | undefined }) {
+  const analytics = await getBranchAnalytics({ page, year });
+  // The plain URL means this year, so the year is only kept in links when another one is shown
+  const yearValue = yearParam(analytics.year, currentMalaysiaYear());
+  const pageHref = (next: number) => {
+    const search = new URLSearchParams();
+    if (yearValue) search.set("year", yearValue);
+    if (next > 1) search.set("page", String(next));
+    const query = search.toString();
+    return query ? `/recruiter/analytics?${query}` : "/recruiter/analytics";
+  };
   const { applications, intakes } = analytics;
   const rejectionRows = analytics.rejections.map((entry) => ({
     label: entry.point === "FINAL_SELECTION" ? text.rejections.finalSelection : messages.stage[entry.point],
@@ -44,6 +55,10 @@ async function BranchAnalytics({ page }: { page: string | undefined }) {
 
   return (
     <div className="space-y-8">
+      <div className="space-y-2">
+        <AnalyticsYearSelect years={analytics.years} year={analytics.year} />
+        <p className="text-sm text-(--muted)">{text.yearNote}</p>
+      </div>
       <StatTiles>
         <StatTile label={text.tiles.applications} value={applications.total} />
         <StatTile label={text.tiles.selected} value={applications.byStatus.SELECTED} />
@@ -164,7 +179,7 @@ async function BranchAnalytics({ page }: { page: string | undefined }) {
         <PageNav
           page={intakes.page}
           pageCount={intakes.pageCount}
-          hrefFor={(next) => (next > 1 ? `/recruiter/analytics?page=${next}` : "/recruiter/analytics")}
+          hrefFor={pageHref}
         />
       </section>
     </div>

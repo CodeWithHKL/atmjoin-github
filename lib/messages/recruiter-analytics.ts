@@ -8,6 +8,10 @@ export const recruiterAnalyticsMessages = {
     countsNote: "Withdrawn applicants are left out of the stage funnel.",
     viewTable: "View as table",
     noData: "Nothing to show yet.",
+    yearLabel: "Year",
+    allYears: "All years",
+    showYear: "Show",
+    yearNote: "An intake counts in the year it opens, with all its applications, results and offers.",
     tiles: {
       applications: "Applications",
       quota: "Quota",

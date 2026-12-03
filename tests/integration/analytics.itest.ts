@@ -98,7 +98,8 @@ describe("branch analytics", () => {
     await applyAs("a3", navyIntake);
 
     signInAs(army.id);
-    const analytics = await getBranchAnalytics({});
+    // The test intakes open in 2000, so every year is asked for
+    const analytics = await getBranchAnalytics({ year: "all" });
     expect(analytics.intakesByStatus).toEqual({ DRAFT: 0, PUBLISHED: 1, COMPLETED: 0, CANCELLED: 0 });
     expect(analytics.applications.total).toBe(1);
     expect(analytics.intakes.items.map((row) => row.title)).toEqual(["Army drive"]);
@@ -106,7 +107,7 @@ describe("branch analytics", () => {
     expect(analytics.intakes.total).toBe(1);
 
     signInAs(navy.id);
-    expect((await getBranchAnalytics({})).applications.total).toBe(2);
+    expect((await getBranchAnalytics({ year: "all" })).applications.total).toBe(2);
   });
 
   it("splits the intake table into pages of ten", async () => {
@@ -115,14 +116,44 @@ describe("branch analytics", () => {
       await publishedIntake(recruiter.id, `Drive ${String(index).padStart(2, "0")}`);
     }
     signInAs(recruiter.id);
-    const first = await getBranchAnalytics({ page: 1 });
-    const second = await getBranchAnalytics({ page: 2 });
+    const first = await getBranchAnalytics({ page: 1, year: "all" });
+    const second = await getBranchAnalytics({ page: 2, year: "all" });
     expect(first.intakes).toMatchObject({ total: 12, pageCount: 2 });
     expect(first.intakes.items).toHaveLength(10);
     expect(second.intakes.items).toHaveLength(2);
   });
 
-  it("counts each application on its Malaysia calendar day", async () => {
+  it("shows one year at a time, by the year each intake opened, defaulting to this year", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const old = await publishedIntake(recruiter.id, "Old drive");
+    await applyAs("o1", old);
+    const current = await publishedIntake(recruiter.id, "Current drive");
+    await applyAs("c1", current);
+    await applyAs("c2", current);
+    // Open the second one this year (Malaysia time); intakeInput opens in 2000
+    const thisYear = Number(
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur", year: "numeric" }).format(new Date()),
+    );
+    await prisma.intake.update({ where: { id: current }, data: { opensAt: new Date(Date.UTC(thisYear, 0, 15)) } });
+
+    signInAs(recruiter.id);
+    const byDefault = await getBranchAnalytics({});
+    expect(byDefault.year).toBe(thisYear);
+    expect(byDefault.intakes.items.map((row) => row.title)).toEqual(["Current drive"]);
+    expect(byDefault.applications.total).toBe(2);
+    expect(byDefault.years).toEqual([thisYear, 2000]);
+
+    const in2000 = await getBranchAnalytics({ year: "2000" });
+    expect(in2000.intakes.items.map((row) => row.title)).toEqual(["Old drive"]);
+    expect(in2000.applications.total).toBe(1);
+    expect(in2000.intakesByStatus.PUBLISHED).toBe(1);
+
+    expect((await getBranchAnalytics({ year: "all" })).applications.total).toBe(3);
+    // Junk falls back to this year
+    expect((await getBranchAnalytics({ year: "abc" })).year).toBe(thisYear);
+  });
+
+  it("counts each application on its Malaysia calendar day and each intake in its Malaysia year", async () => {
     const recruiter = await createRecruiter("ARMY");
     const intake = await publishedIntake(recruiter.id, "Early hours drive");
     await applyAs("e1", intake);
@@ -130,6 +161,10 @@ describe("branch analytics", () => {
     await prisma.application.updateMany({ where: { intakeId: intake }, data: { appliedAt: new Date("2026-02-28T18:00:00Z") } });
 
     signInAs(recruiter.id);
-    expect((await getBranchAnalytics({})).daily[0]).toMatchObject({ day: "2026-03-01", count: 1 });
+    const analytics = await getBranchAnalytics({ year: "all" });
+    expect(analytics.daily[0]).toMatchObject({ day: "2026-03-01", count: 1 });
+    // intakeInput opens at 00:00 on 1 January 2000, Malaysia time (31 December 1999 in UTC)
+    expect(analytics.years).toContain(2000);
+    expect(analytics.years).not.toContain(1999);
   });
 });
