@@ -6,6 +6,7 @@ import { enterStageResult, finalizeStage } from "@/app/actions/stage";
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { MAX_DOCUMENTS_PER_APPLICANT, MAX_DOCUMENT_BYTES } from "@/lib/documents";
+import { getApplicantForAdmin } from "@/lib/queries/branch-applicants";
 import { listApplicationDocuments, listMyDocuments } from "@/lib/queries/documents";
 import { listStageWorklist } from "@/lib/queries/stages";
 import { fileExists } from "@/lib/storage";
@@ -240,6 +241,28 @@ describe("downloading", () => {
     expect(listed?.missing).toEqual([]);
     expect(listed?.documents).toHaveLength(3);
     expect(JSON.stringify(listed)).not.toContain(applicant.id);
+  });
+
+  it("lets a super admin open the files sent with an application in any branch, and records that they did", async () => {
+    const { applicant, applicationId, core } = await applicantWhoApplied();
+    signInAs(applicant.id);
+    const later = await upload("OTHER", png("later.png"));
+    if (!later.ok) throw new Error("setup failed");
+    const { applicantId } = await prisma.application.findUniqueOrThrow({ where: { id: applicationId } });
+
+    const admin = await createSuperAdmin();
+    signInAs(admin.id);
+    const person = await getApplicantForAdmin(applicantId);
+    const listed = person?.applications[0].documents ?? [];
+    expect(listed.map((document) => document.id).sort()).toEqual(Object.values(core).sort());
+    expect(JSON.stringify(listed)).not.toContain("storagePath");
+
+    expect((await download(core.PHOTO)).status).toBe(200);
+    // Not sent with any application: not part of recruitment, so not the admin's to open
+    expect((await download(later.documentId)).status).toBe(404);
+    const views = await prisma.auditLog.findMany({ where: { action: "document.view" } });
+    expect(views).toHaveLength(1);
+    expect(views[0]).toMatchObject({ actorId: admin.id, actorRole: "super_admin", entityId: core.PHOTO });
   });
 
   it("answers 401 to anonymous callers and an identical 404 to everyone not entitled", async () => {

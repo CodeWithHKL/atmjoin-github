@@ -385,3 +385,8 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 
 ## 2026-12-03 (Staff land in their own area after login)
 - After logging in, a recruiter goes straight to `/recruiter/intakes` and a super admin to `/admin/metrics` (the first item of each role's menu). Applicants still land on the home page. The choice lives in `homePathFor` (`lib/auth/home.ts`), an exhaustive switch on the role. Owner asked for it on 2026-12-03.
+
+## 2026-12-03 (Super admins open applicants' documents)
+- Super admins may open any file sent with an application, in every branch. CONFIRMED by owner 2026-12-03 (answers the open question "should super admins be able to open document files?").
+- Same rule as recruiters: only files sent with an application, so a file uploaded after applying, and never sent, stays the applicant's own. Each view writes a `document.view` audit entry with role super_admin (the id only, never the file name). PROPOSED detail.
+- The super admin's applicant page lists the files sent under each application, with a View link that opens in a new tab.

@@ -229,7 +229,7 @@ export const adminMessages = {
       "As submitted with their latest application. Each application keeps its own copy.",
     applicationsTitle: "Applications",
     applicationsIntro:
-      "Newest first, across every branch, with the Medical result where one is entered.",
+      "Newest first, across every branch, with the Medical result where one is entered and the files sent.",
     medicalTitle: "Medical",
     noMedical: "No medical result yet.",
     height: (cm: number) => `${cm} cm`,
@@ -237,5 +237,8 @@ export const adminMessages = {
     fit: "Fit for service",
     notFit: "Not fit for service",
     note: "Doctor's note",
+    documentsTitle: "Documents sent",
+    noDocuments: "No files were sent with this application.",
+    viewDocument: (kind: string) => `View ${kind} (opens in a new tab)`,
   },
 };

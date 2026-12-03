@@ -4,6 +4,7 @@ import {
   ApplicationStatus,
   Branch,
   Track,
+  type DocumentKind,
   type EducationLevel,
   type Gender,
   type OfferResponse,
@@ -220,6 +221,14 @@ export interface BranchApplicantApplication {
   appliedOn: string;
   /** Only on the super admin's page, which has no per-intake page to open; null until it is entered. */
   medical?: ApplicantMedical | null;
+  /** Only on the super admin's page: the files sent with this application (never the storage path). */
+  documents?: ApplicantSentDocument[];
+}
+
+export interface ApplicantSentDocument {
+  id: string;
+  kind: DocumentKind;
+  fileName: string;
 }
 
 /** What the applicant submitted about themselves with their latest application in scope, IC number included. */
@@ -303,6 +312,13 @@ async function applicantRecord(
         },
       })
     : [];
+  const sentDocuments = withMedical
+    ? await prisma.applicationDocument.findMany({
+        where: { applicationId: { in: rows.map((row) => row.id) } },
+        orderBy: [{ kind: "asc" }, { id: "asc" }],
+        select: { applicationId: true, document: { select: { id: true, kind: true, fileName: true } } },
+      })
+    : [];
   const today = malaysiaToday();
   const [latest] = rows;
   return {
@@ -349,6 +365,9 @@ async function applicantRecord(
                     doctorNote: medical.doctorNote,
                   }
                 : null,
+              documents: sentDocuments
+                .filter((entry) => entry.applicationId === row.id)
+                .map((entry) => entry.document),
             }
           : {}),
       };

@@ -4,6 +4,7 @@ import { formatDate } from "@/components/careers/intakes";
 import { messages } from "@/lib/messages/en";
 import type { BranchApplicantApplication } from "@/lib/queries/branch-applicants";
 import { ApplicantMedicalLine } from "./ApplicantMedicalLine";
+import { ApplicantSentDocuments } from "./ApplicantSentDocuments";
 
 const text = messages.recruiter.branchApplicants;
 
@@ -57,6 +58,9 @@ export function ApplicantApplications({
               <p className="mt-1 text-sm">{outcomeLine(application)}</p>
               {application.medical !== undefined && (
                 <ApplicantMedicalLine medical={application.medical} />
+              )}
+              {application.documents !== undefined && (
+                <ApplicantSentDocuments documents={application.documents} />
               )}
             </div>
             <div className="flex flex-wrap items-center gap-4">

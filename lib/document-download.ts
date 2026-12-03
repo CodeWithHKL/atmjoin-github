@@ -9,7 +9,8 @@ import { fileExists, openFile } from "@/lib/storage";
  * Who may open a document: the applicant who owns it, and recruiters of a branch whose intake
  * received it with an application (including a file the applicant has since replaced). A file
  * uploaded after applying is not part of any application, so recruiters cannot open it. Super
- * admins are not included: they do not review applicants.
+ * admins may open any file sent with an application in any branch (owner's decision 2026-12-03),
+ * under the same rule. Every staff view is audited.
  * Unauthorised and missing documents look identical (404), so ids can't be probed.
  */
 export async function serveDocument(documentId: string): Promise<Response> {
@@ -29,7 +30,7 @@ export async function serveDocument(documentId: string): Promise<Response> {
   });
   if (!document) return notFound();
 
-  let viewedBy: "owner" | "recruiter";
+  let viewedBy: "owner" | "recruiter" | "super_admin";
   if (user.role === "applicant" && document.profile.userId === user.id) {
     viewedBy = "owner";
   } else if (user.role === "recruiter" && user.branch) {
@@ -39,6 +40,13 @@ export async function serveDocument(documentId: string): Promise<Response> {
     });
     if (!submitted) return notFound();
     viewedBy = "recruiter";
+  } else if (user.role === "super_admin") {
+    const submitted = await prisma.applicationDocument.findFirst({
+      where: { documentId: document.id },
+      select: { id: true },
+    });
+    if (!submitted) return notFound();
+    viewedBy = "super_admin";
   } else {
     return notFound();
   }
@@ -46,11 +54,13 @@ export async function serveDocument(documentId: string): Promise<Response> {
   if (!(await fileExists(document.storagePath))) return notFound();
 
   // Staff views of someone else's document are recorded before any byte is sent.
-  if (viewedBy === "recruiter") {
+  if (viewedBy !== "owner") {
+    // A const keeps the narrowed role inside the callback
+    const actorRole = viewedBy;
     await prisma.$transaction((tx) =>
       writeAudit(tx, {
         actorId: user.id,
-        actorRole: "recruiter",
+        actorRole,
         action: "document.view",
         entityType: "Document",
         entityId: document.id,

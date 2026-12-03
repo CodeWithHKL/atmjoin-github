@@ -223,6 +223,10 @@ test("a super admin finds an applicant in any branch and sees their details and 
     const applications = page.getByRole("region", { name: "Applications" });
     await expect(applications).toContainText(intake.title);
     await expect(applications).toContainText("Medical: No medical result yet.");
+    // The files sent with the application open for the super admin
+    const photoLink = applications.getByRole("link", { name: /View Passport-size photograph/ });
+    const photoResponse = await page.request.get((await photoLink.getAttribute("href")) ?? "");
+    expect(photoResponse.status()).toBe(200);
   } finally {
     await applicantContext.close();
     retireIntake(intake.id);
