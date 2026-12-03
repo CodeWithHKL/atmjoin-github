@@ -30,7 +30,7 @@ ATM Join answers this with one portal:
 
 ## Screenshots
 
-Captured in the dark theme from the showcase demo data (every name and number is invented).
+Captured in the light theme from the showcase demo data (every name and number is invented).
 
 | | |
 | --- | --- |
