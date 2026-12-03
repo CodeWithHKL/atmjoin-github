@@ -350,3 +350,12 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Each affected applicant gets an in-app notification. The audit log gets one entry for the intake and one per application, naming fields only; the free-text reason is kept out of it.
 - Stronger confirmation: the dialog asks for the reason and a fresh six-digit number typed back (the same pattern as withdrawing and answering an offer), and the server also requires the intake's own code. The cancel locks the intake and its stage rows, so it cannot race with a stage finalize.
 - Owner approved on 2026-12-03.
+
+## 2026-12-03 (Waitlist removed)
+- Owner's decision: the waitlist and waitlist promotion are removed completely. Final selection now gives SELECTED to the top N (the quota) and REJECTED (reason "Outside quota") to every other passer. Supersedes "Batch waitlist promotion" above and the W = N default.
+- A declined or lapsed offer leaves its place unfilled; nobody is moved up. Known limitation for the report. The Selection tab still shows quota, held and unfilled places, and the selected list with each offer's state.
+- Database: `WAITLISTED` dropped from `ApplicationStatus` (type rebuilt) and `Application.promotedAt` dropped, migration `20261203120000_remove_waitlist`. Rows still waitlisted at migration time became REJECTED at INTERVIEW with no rank; old waitlist and promotion notifications were replaced by the "not selected" or "selected" notice that now holds. Past `selection.promote` audit entries stay (append-only).
+- The active-application cap counts IN_PROGRESS and SELECTED with a pending or accepted offer.
+- COMPLETED no longer stops anything; it marks the drive as finished.
+- Public guide page renamed from `/guide/offers-and-waitlist` to `/guide/offers` (no redirect from the old address); FAQ "What does a waitlist place mean?" replaced by "What if I do not answer my offer in time?".
+- Whether the real ATM process keeps a waitlist remains a known unknown.

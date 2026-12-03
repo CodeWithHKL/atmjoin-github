@@ -103,7 +103,6 @@ export const recruiterStageMessages = {
     status: {
       IN_PROGRESS: "In progress",
       SELECTED: "Selected",
-      WAITLISTED: "Waitlisted",
       REJECTED: "Rejected",
       WITHDRAWN: "Withdrawn",
     },
@@ -155,7 +154,6 @@ export const recruiterStageMessages = {
     proposedNote: "The ranking and the point formulas are proposals, not confirmed ATM rules.",
     blockedTitle: "Final selection cannot run yet:",
     selected: "Selected",
-    waitlisted: "Waitlisted",
     rejected: "Rejected",
     all: "All",
     rank: "Rank",
@@ -164,21 +162,20 @@ export const recruiterStageMessages = {
     reasons: {
       FAILED_INTERVIEW: "Did not pass the interview",
       INCOMPLETE_RESULTS: "Did not pass every stage",
-      NOT_RANKED: "Outside quota and waitlist",
+      NOT_RANKED: "Outside quota",
     } as Record<string, string>,
     confirm: "Confirm final selection",
     confirming: "Confirming...",
     confirmQuestion:
-      "Finalize the Interview stage and apply this selection? Selected, waitlisted and rejected applicants will be notified. This cannot be undone.",
-    confirmDone: (selected: number, waitlisted: number, rejected: number) =>
-      `Done. ${selected} selected, ${waitlisted} waitlisted, ${rejected} rejected.`,
+      "Finalize the Interview stage and apply this selection? Selected and rejected applicants will be notified. This cannot be undone.",
+    confirmDone: (selected: number, rejected: number) => `Done. ${selected} selected, ${rejected} rejected.`,
     summaryTitle: "Places",
     quota: "Quota",
     held: "Held",
-    free: "Free",
-    waitlistCount: "On waitlist",
-    selectedTab: "Selected",
-    waitlistTab: "Waitlist",
+    free: "Unfilled",
+    freeNote:
+      "A declined or unanswered offer leaves its place unfilled. There is no waitlist, so nobody is moved up.",
+    selectedTab: "Selected applicants",
     offer: "Offer",
     offerDeadline: "Respond by",
     offerState: {
@@ -187,21 +184,6 @@ export const recruiterStageMessages = {
       DECLINED: "Declined",
       NO_RESPONSE: "No response",
     } as Record<string, string>,
-    promote: "Promote next waitlisted applicant",
-    promoting: "Promoting...",
-    confirmPromote:
-      "Give the free place to the next waitlisted applicant? They get a fresh offer window.",
-    promoted: "Promoted.",
-    batchTitle: "Promote several at once",
-    batchHint: (free: number, waitlisted: number) =>
-      `${free} free ${free === 1 ? "place" : "places"}, ${waitlisted} waiting. Promotion follows the ranking.`,
-    batchCountLabel: "How many to promote",
-    batchPromote: "Promote",
-    batchFill: (n: number) => `Fill all free places (${n})`,
-    batchPromoting: "Promoting...",
-    confirmBatch: (n: number) =>
-      `Promote the next ${n} waitlisted ${n === 1 ? "applicant" : "applicants"} in ranking order? Each gets a fresh offer window and is notified. This cannot be undone.`,
-    batchDone: (n: number) => `${n} ${n === 1 ? "applicant" : "applicants"} promoted.`,
     empty: "Nobody here.",
     errors: {
       invalid: "Something went wrong. Please try again.",
@@ -211,11 +193,6 @@ export const recruiterStageMessages = {
       preview_changed:
         "The result changed since you previewed it. Reload to review the new proposal.",
       blocked: "Final selection cannot run yet.",
-      no_free_place: "There is no free place to give.",
-      waitlist_empty: "The waitlist is empty.",
-      not_waitlisted: "That applicant is not on the waitlist.",
-      not_next: "Someone else is next on the waitlist now. Reload.",
-      too_many: "That is more than the free places. Lower the number or fill the free places.",
     } as Record<string, string>,
   },
   announcements: {

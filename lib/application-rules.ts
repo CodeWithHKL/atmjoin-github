@@ -23,7 +23,6 @@ export function effectiveOffer(
 export function isActiveApplication(application: ApplicationFacts, today: string): boolean {
   switch (application.status) {
     case "IN_PROGRESS":
-    case "WAITLISTED":
       return true;
     case "SELECTED": {
       const offer = effectiveOffer(application, today);

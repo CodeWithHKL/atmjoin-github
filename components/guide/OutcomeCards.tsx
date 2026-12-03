@@ -1,20 +1,20 @@
 import { OUTCOMES } from "./offersData";
 
-// The three possible results, each an anchor to its section below
+// The two possible results, each an anchor to its section below
 export function OutcomeCards() {
   return (
     <section className="px-6 py-12 sm:px-8 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 max-w-3xl">
           <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
-            Three possible results
+            Two possible results
           </h2>
           <p className="mt-4 text-base text-(--muted) sm:text-lg">
             Here is what each one means and what you do next.
           </p>
         </header>
 
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {OUTCOMES.map((o) => {
             const Icon = o.icon;
             return (

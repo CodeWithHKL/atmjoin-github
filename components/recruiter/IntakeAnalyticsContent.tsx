@@ -40,7 +40,6 @@ export async function IntakeAnalyticsContent({ params }: { params: Promise<{ id:
                 note={text.tiles.placesHeldHelp(applications.placesHeld, analytics.intake.quota)}
               />
               <StatTile label={text.tiles.selected} value={applications.byStatus.SELECTED} />
-              <StatTile label={text.tiles.waitlisted} value={applications.byStatus.WAITLISTED} />
               <StatTile label={text.tiles.rejected} value={applications.byStatus.REJECTED} />
               <StatTile label={text.tiles.withdrawn} value={applications.byStatus.WITHDRAWN} />
             </StatTiles>

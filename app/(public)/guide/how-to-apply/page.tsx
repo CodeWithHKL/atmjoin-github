@@ -64,8 +64,7 @@ export default function HowToApplyPage() {
             </h2>
             <p className="mt-4 max-w-2xl text-(--muted) sm:text-lg">
               You will be notified in the portal as your application moves forward. It goes through
-              five stages, in the same order, and ends with an offer, a place on the waitlist, or
-              not being selected.
+              five stages, in the same order, and ends with an offer or not being selected.
             </p>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold sm:text-base">
               <Link
@@ -76,10 +75,10 @@ export default function HowToApplyPage() {
                 <ArrowRight size={16} aria-hidden />
               </Link>
               <Link
-                href="/guide/offers-and-waitlist"
+                href="/guide/offers"
                 className="inline-flex items-center gap-1.5 underline decoration-(--muted) underline-offset-4 hover:decoration-(--fg)"
               >
-                Offers and waitlist
+                Offers
                 <ArrowRight size={16} aria-hidden />
               </Link>
             </div>

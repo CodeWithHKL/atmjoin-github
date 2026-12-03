@@ -13,7 +13,6 @@ export const adminMessages = {
     applicationStatus: {
       IN_PROGRESS: "In progress",
       SELECTED: "Selected",
-      WAITLISTED: "Waitlisted",
       REJECTED: "Rejected",
       WITHDRAWN: "Withdrawn",
     },
@@ -208,7 +207,6 @@ export const adminMessages = {
     applicationStatus: {
       IN_PROGRESS: "In progress",
       SELECTED: "Selected",
-      WAITLISTED: "Waitlisted",
       REJECTED: "Rejected",
       WITHDRAWN: "Withdrawn",
     },

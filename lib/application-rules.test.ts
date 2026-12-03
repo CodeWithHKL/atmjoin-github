@@ -37,9 +37,8 @@ describe("effectiveOffer", () => {
 });
 
 describe("isActiveApplication", () => {
-  it("counts in-progress, waitlisted and held offers", () => {
+  it("counts in-progress applications and held offers", () => {
     expect(isActiveApplication(base, "2027-01-01")).toBe(true);
-    expect(isActiveApplication({ ...base, status: "WAITLISTED" }, "2027-01-01")).toBe(true);
     expect(isActiveApplication(selected({}), "2027-05-10")).toBe(true);
     expect(isActiveApplication(selected({ offerResponse: "ACCEPTED" }), "2027-09-01")).toBe(true);
   });
@@ -73,7 +72,7 @@ describe("places and offer responses", () => {
       selected({}),
       selected({ offerResponse: "ACCEPTED" }),
       selected({ offerResponse: "DECLINED" }),
-      { ...base, status: "WAITLISTED" as const },
+      { ...base, status: "REJECTED" as const },
       { ...base, status: "WITHDRAWN" as const },
     ];
     expect(freePlaces(apps, quota, "2027-05-10")).toBe(1);
@@ -88,6 +87,6 @@ describe("places and offer responses", () => {
     expect(checkOfferResponse(selected({}), "2027-05-11")).toBe("DEADLINE_PASSED");
     expect(checkOfferResponse(selected({ offerResponse: "ACCEPTED" }), "2027-05-01")).toBe("ALREADY_RESPONDED");
     expect(checkOfferResponse(base, "2027-05-01")).toBe("NOT_SELECTED");
-    expect(checkOfferResponse({ ...base, status: "WAITLISTED" }, "2027-05-01")).toBe("NOT_SELECTED");
+    expect(checkOfferResponse({ ...base, status: "REJECTED" }, "2027-05-01")).toBe("NOT_SELECTED");
   });
 });

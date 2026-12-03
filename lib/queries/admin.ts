@@ -167,7 +167,7 @@ export interface BranchMetrics {
 function emptyMetrics(): BranchMetrics {
   return {
     intakesByStatus: { DRAFT: 0, PUBLISHED: 0, COMPLETED: 0, CANCELLED: 0 },
-    applicationsByStatus: { IN_PROGRESS: 0, SELECTED: 0, WAITLISTED: 0, REJECTED: 0, WITHDRAWN: 0 },
+    applicationsByStatus: { IN_PROGRESS: 0, SELECTED: 0, REJECTED: 0, WITHDRAWN: 0 },
     inProgressByStage: { VERIFICATION: 0, APTITUDE: 0, MEDICAL: 0, PHYSICAL: 0, INTERVIEW: 0 },
     offers: { PENDING: 0, ACCEPTED: 0, DECLINED: 0, NO_RESPONSE: 0 },
   };

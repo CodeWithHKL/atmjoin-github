@@ -53,7 +53,7 @@ export const MENU: MenuItem[] = [
     sub: [
       { label: "How to apply", href: "/guide/how-to-apply" },
       { label: "The five stages", href: "/guide/five-stages" },
-      { label: "Offers and waitlist", href: "/guide/offers-and-waitlist" },
+      { label: "Offers", href: "/guide/offers" },
       { label: "FAQ", href: "/guide/faq" },
       { label: "Contact", href: "/guide/contact" },
     ],

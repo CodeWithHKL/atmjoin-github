@@ -86,13 +86,13 @@ export interface Candidate {
   benchmark: PhysicalBenchmarkLimits;
 }
 
-export type SelectionDecision = "SELECTED" | "WAITLISTED" | "REJECTED";
+export type SelectionDecision = "SELECTED" | "REJECTED";
 export type RejectionReason = "FAILED_INTERVIEW" | "INCOMPLETE_RESULTS" | "NOT_RANKED";
 
 export interface ScoredDecision {
   id: string;
   decision: SelectionDecision;
-  /** 1-based, only for selected and waitlisted applicants. */
+  /** 1-based, only for selected applicants. */
   rank: number | null;
   totalPoints: number;
   aptitudePoints: number;
@@ -103,7 +103,6 @@ export interface SelectionRules {
   track: Track;
   weights: Weights;
   quota: number;
-  waitlistDepth: number;
 }
 
 /**
@@ -112,7 +111,7 @@ export interface SelectionRules {
  * 2. The rest are scored: each area is a 0-1 fraction times the intake's weight.
  *    Medical is pass/fail only and carries no weight.
  * 3. Rank by total points (to 2 decimals), then aptitude points, then application order.
- * 4. Top `quota` are selected, the next `waitlistDepth` waitlisted, the rest rejected.
+ * 4. Top `quota` are selected, the rest rejected.
  *    If the quota exceeds the number of passers, all of them are selected.
  */
 export function computeFinalSelection(candidates: readonly Candidate[], rules: SelectionRules): ScoredDecision[] {
@@ -165,7 +164,6 @@ export function computeFinalSelection(candidates: readonly Candidate[], rules: S
   const ranked = scored.map(({ entry }, index): ScoredDecision => {
     const rank = index + 1;
     if (rank <= rules.quota) return { ...entry, decision: "SELECTED", rank, reason: null };
-    if (rank <= rules.quota + rules.waitlistDepth) return { ...entry, decision: "WAITLISTED", rank, reason: null };
     return entry;
   });
   return [...ranked, ...rejected];

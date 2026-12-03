@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { completeIntake, createIntake, publishIntake, updateIntake } from "@/app/actions/intake";
-import { finalizeInterview, promoteNextWaitlisted, promoteWaitlistedBatch, respondToOffer } from "@/app/actions/selection";
+import { finalizeInterview, respondToOffer } from "@/app/actions/selection";
 import { enterStageResult, finalizeStage } from "@/app/actions/stage";
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
@@ -94,12 +94,12 @@ async function confirmedSelection(count = 6, quota = 2, failIndexes: number[] = 
 }
 
 describe("preview and confirm", () => {
-  it("previews without writing, then confirms: top quota selected, next waitlisted, rest rejected", async () => {
+  it("previews without writing, then confirms: top quota selected, the rest rejected", async () => {
     const cohort = await cohortAtInterview(6, 2);
     await scoreInterviews(cohort, [5]);
 
     const preview = await previewFinalSelection(cohort.intakeId, {});
-    expect(preview).toMatchObject({ ok: true, counts: { SELECTED: 2, WAITLISTED: 2, REJECTED: 2 } });
+    expect(preview).toMatchObject({ ok: true, counts: { SELECTED: 2, REJECTED: 4 } });
     if (!preview?.ok) return;
     // The preview wrote nothing.
     expect(await prisma.application.count({ where: { status: "IN_PROGRESS" } })).toBe(6);
@@ -112,18 +112,18 @@ describe("preview and confirm", () => {
     );
 
     const confirmed = await finalizeInterview({ intakeId: cohort.intakeId, fingerprint: preview.fingerprint });
-    expect(confirmed).toEqual({ ok: true, selected: 2, waitlisted: 2, rejected: 2 });
+    expect(confirmed).toEqual({ ok: true, selected: 2, rejected: 4 });
 
     const rows = await prisma.application.findMany({ where: { intakeId: cohort.intakeId }, orderBy: { orderNo: "asc" } });
     expect(rows.map((row) => [row.status, row.rank, row.rejectedAtStage])).toEqual([
       ["SELECTED", 1, null],
       ["SELECTED", 2, null],
-      ["WAITLISTED", 3, null],
-      ["WAITLISTED", 4, null],
+      ["REJECTED", null, "INTERVIEW"],
+      ["REJECTED", null, "INTERVIEW"],
       ["REJECTED", null, "INTERVIEW"],
       ["REJECTED", null, "INTERVIEW"],
     ]);
-    // Selected applicants get a pending offer that ends OFFER_WINDOW_DAYS from today; the waitlist has none yet.
+    // Selected applicants get a pending offer that ends OFFER_WINDOW_DAYS from today; the rest get none.
     expect(rows[0]).toMatchObject({ offerResponse: "PENDING" });
     expect(rows[0].offerDeadline?.toISOString().slice(0, 10)).toBe(addDays(malaysiaToday(), 14));
     expect(rows[2].offerResponse).toBeNull();
@@ -137,13 +137,13 @@ describe("preview and confirm", () => {
     expect(kinds).toEqual([
       "selection.rejected",
       "selection.rejected",
+      "selection.rejected",
+      "selection.rejected",
       "selection.selected",
       "selection.selected",
-      "selection.waitlisted",
-      "selection.waitlisted",
     ]);
     const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: "selection.finalize" } });
-    expect(audit.remark).toBe("selected 2, waitlisted 2, rejected 2");
+    expect(audit.remark).toBe("selected 2, rejected 4");
 
     expect(await interview(cohort.people[0].applicationId, 10)).toEqual({ ok: false, error: "stage_finalized" });
     // Intake can now be completed.
@@ -239,7 +239,7 @@ describe("offer response", () => {
     });
   });
 
-  it("does not let waitlisted, rejected or other applicants respond", async () => {
+  it("does not let rejected or other applicants respond", async () => {
     const cohort = await confirmedSelection();
     signInAs(cohort.people[2].userId);
     expect(await respondConfirmed(cohort.people[2].applicationId, "ACCEPTED")).toEqual({
@@ -276,7 +276,7 @@ describe("offer response", () => {
     expect(stored).toMatchObject({ status: "SELECTED", offerResponse: "PENDING" });
   });
 
-  it("withdraws the applicant's other applications on acceptance, freeing places elsewhere", async () => {
+  it("withdraws the applicant's other applications on acceptance", async () => {
     const first = await confirmedSelection(3, 1, []);
     // The first-ranked applicant also applies to a second, still-running intake.
     const second = await cohortAtInterview(1, 1, "Second drive");
@@ -325,60 +325,23 @@ describe("offer response", () => {
   });
 });
 
-describe("waitlist promotion", () => {
-  it("promotes the next waitlisted applicant only when a place is free", async () => {
+describe("places after selection", () => {
+  it("counts a declined offer as an unfilled place that nobody takes", async () => {
     const cohort = await confirmedSelection(6, 2, [5]);
     await signInAsRecruiter(cohort);
-    expect(await getSelectionSummary(cohort.intakeId)).toMatchObject({ quota: 2, heldPlaces: 2, freePlaces: 0, waitlisted: 2 });
-    expect(await promoteNextWaitlisted({ intakeId: cohort.intakeId })).toEqual({ ok: false, error: "no_free_place" });
+    expect(await getSelectionSummary(cohort.intakeId)).toEqual({ quota: 2, heldPlaces: 2, freePlaces: 0 });
 
     signInAs(cohort.people[0].userId);
     await respondConfirmed(cohort.people[0].applicationId, "DECLINED");
 
     await signInAsRecruiter(cohort);
-    expect(await getSelectionSummary(cohort.intakeId)).toMatchObject({ freePlaces: 1, nextWaitlistedId: cohort.people[2].applicationId });
-    // A stale click aimed at the second waitlisted applicant fails safely.
-    expect(await promoteNextWaitlisted({ intakeId: cohort.intakeId, applicationId: cohort.people[3].applicationId })).toEqual({
-      ok: false,
-      error: "not_next",
-    });
-    expect(await promoteNextWaitlisted({ intakeId: cohort.intakeId, applicationId: cohort.people[2].applicationId })).toEqual({
-      ok: true,
-      applicationId: cohort.people[2].applicationId,
-    });
-    const promoted = await prisma.application.findUniqueOrThrow({ where: { id: cohort.people[2].applicationId } });
-    expect(promoted).toMatchObject({ status: "SELECTED", offerResponse: "PENDING", rank: 3 });
-    expect(promoted.promotedAt).not.toBeNull();
-    expect(promoted.offerDeadline?.toISOString().slice(0, 10)).toBe(addDays(malaysiaToday(), 14));
-
-    // Promoting the same applicant again, or any other while full, fails safely.
-    expect(await promoteNextWaitlisted({ intakeId: cohort.intakeId, applicationId: cohort.people[2].applicationId })).toEqual({
-      ok: false,
-      error: "no_free_place",
-    });
-    expect(await prisma.notification.count({ where: { kind: "selection.promoted" } })).toBe(1);
+    expect(await getSelectionSummary(cohort.intakeId)).toEqual({ quota: 2, heldPlaces: 1, freePlaces: 1 });
+    // Without a waitlist the next-ranked applicant stays rejected.
+    const next = await prisma.application.findUniqueOrThrow({ where: { id: cohort.people[2].applicationId } });
+    expect(next).toMatchObject({ status: "REJECTED", rank: null });
   });
 
-  it("gives two recruiters racing for one free place exactly one promotion", async () => {
-    const cohort = await confirmedSelection(6, 2, [5]);
-    signInAs(cohort.people[0].userId);
-    await respondConfirmed(cohort.people[0].applicationId, "DECLINED");
-    await signInAsRecruiter(cohort);
-    const results = await Promise.all([
-      promoteNextWaitlisted({ intakeId: cohort.intakeId, applicationId: cohort.people[2].applicationId }),
-      promoteNextWaitlisted({ intakeId: cohort.intakeId, applicationId: cohort.people[2].applicationId }),
-      promoteNextWaitlisted({ intakeId: cohort.intakeId }),
-    ]);
-    expect(results.filter((result) => result.ok)).toHaveLength(1);
-    // The decliner keeps status SELECTED with a DECLINED offer; two places are held, not three.
-    expect(
-      await prisma.application.count({
-        where: { intakeId: cohort.intakeId, status: "SELECTED", offerResponse: { not: "DECLINED" } },
-      }),
-    ).toBe(2);
-  });
-
-  it("treats a lapsed offer as a free place, without any scheduled job", async () => {
+  it("treats a lapsed offer as an unfilled place, without any scheduled job", async () => {
     const cohort = await confirmedSelection(6, 2, [5]);
     const yesterday = addDays(malaysiaToday(), -1);
     await prisma.application.update({
@@ -386,34 +349,20 @@ describe("waitlist promotion", () => {
       data: { offerDeadline: new Date(`${yesterday}T00:00:00Z`) },
     });
     await signInAsRecruiter(cohort);
-    expect(await promoteNextWaitlisted({ intakeId: cohort.intakeId })).toMatchObject({ ok: true });
+    expect(await getSelectionSummary(cohort.intakeId)).toMatchObject({ freePlaces: 1 });
     // The lapsed application is still stored as SELECTED/PENDING; only reads treat it as lapsed.
     const lapsed = await prisma.application.findUniqueOrThrow({ where: { id: cohort.people[1].applicationId } });
     expect(lapsed).toMatchObject({ status: "SELECTED", offerResponse: "PENDING" });
-    const listed = await listSelection(cohort.intakeId, { status: "SELECTED" });
+    const listed = await listSelection(cohort.intakeId, {});
     expect(listed?.items.find((row) => row.applicationId === cohort.people[1].applicationId)?.offer).toBe("NO_RESPONSE");
-  });
-
-  it("stops promoting once the intake is completed, and reports an empty waitlist", async () => {
-    const cohort = await confirmedSelection(3, 1, []);
-    signInAs(cohort.people[0].userId);
-    await respondConfirmed(cohort.people[0].applicationId, "DECLINED");
-    await signInAsRecruiter(cohort);
-    expect(await completeIntake(cohort.intakeId)).toEqual({ ok: true });
-    expect(await promoteNextWaitlisted({ intakeId: cohort.intakeId })).toEqual({ ok: false, error: "intake_not_published" });
-
-    const small = await confirmedSelection(1, 1, [], "Tiny drive");
-    signInAs(small.people[0].userId);
-    await respondConfirmed(small.people[0].applicationId, "DECLINED");
-    await signInAsRecruiter(small);
-    expect(await promoteNextWaitlisted({ intakeId: small.intakeId })).toEqual({ ok: false, error: "waitlist_empty" });
   });
 
   it("keeps other branches out", async () => {
     const cohort = await confirmedSelection(3, 1, []);
     const navy = await createRecruiter("NAVY");
     signInAs(navy.id);
-    expect(await promoteNextWaitlisted({ intakeId: cohort.intakeId })).toEqual({ ok: false, error: "forbidden" });
+    expect(await getSelectionSummary(cohort.intakeId)).toBeNull();
+    expect(await listSelection(cohort.intakeId, {})).toBeNull();
   });
 });
 
@@ -423,73 +372,11 @@ describe("what applicants see", () => {
     signInAs(cohort.people[0].userId);
     const selected = await getMyProgress(cohort.people[0].applicationId);
     expect(selected).toMatchObject({ status: "SELECTED", offer: { state: "PENDING" } });
-    signInAs(cohort.people[2].userId);
-    const waitlisted = await getMyProgress(cohort.people[2].applicationId);
-    expect(waitlisted).toMatchObject({ status: "WAITLISTED", offer: null });
     signInAs(cohort.people[5].userId);
     const rejected = await getMyProgress(cohort.people[5].applicationId);
     expect(rejected).toMatchObject({ status: "REJECTED", rejectedAtStage: "INTERVIEW" });
-    const shown = JSON.stringify([selected, waitlisted, rejected]);
+    const shown = JSON.stringify([selected, rejected]);
     expect(shown).not.toMatch(/rank|points|score/i);
-  });
-});
-
-describe("batch waitlist promotion", () => {
-  it("promotes a chosen number in ranking order, then fills what is left, never above the free places", async () => {
-    const cohort = await confirmedSelection(10, 4, [9]);
-    for (const index of [0, 1, 2]) {
-      signInAs(cohort.people[index].userId);
-      await respondConfirmed(cohort.people[index].applicationId, "DECLINED");
-    }
-    await signInAsRecruiter(cohort);
-    expect(await getSelectionSummary(cohort.intakeId)).toMatchObject({ freePlaces: 3, waitlisted: 4 });
-
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 4 })).toEqual({ ok: false, error: "too_many" });
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 0 })).toEqual({ ok: false, error: "invalid" });
-    expect(await prisma.application.count({ where: { intakeId: cohort.intakeId, status: "WAITLISTED" } })).toBe(4);
-
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 2 })).toEqual({ ok: true, promoted: 2 });
-    const promotedIds = (
-      await prisma.application.findMany({ where: { intakeId: cohort.intakeId, promotedAt: { not: null } }, select: { id: true } })
-    ).map((row) => row.id);
-    expect(promotedIds.sort()).toEqual([cohort.people[4].applicationId, cohort.people[5].applicationId].sort());
-
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: true, promoted: 1 });
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: false, error: "no_free_place" });
-    expect(await prisma.notification.count({ where: { kind: "selection.promoted" } })).toBe(3);
-    expect(await prisma.auditLog.count({ where: { action: "selection.promote" } })).toBe(3);
-    expect(await prisma.application.count({ where: { intakeId: cohort.intakeId, status: "WAITLISTED" } })).toBe(1);
-  });
-
-  it("fills only as many as the waitlist can cover, and refuses an explicit count it cannot", async () => {
-    const cohort = await confirmedSelection(4, 2, []);
-    for (const index of [0, 1]) {
-      signInAs(cohort.people[index].userId);
-      await respondConfirmed(cohort.people[index].applicationId, "DECLINED");
-    }
-    await signInAsRecruiter(cohort);
-    // 2 free places, but only 2 waitlisted: asking for 3 is over the free places; fill takes both
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId, count: 3 })).toEqual({ ok: false, error: "too_many" });
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: true, promoted: 2 });
-  });
-
-  it("gives two racing fills one batch, and turns away another branch", async () => {
-    const cohort = await confirmedSelection(8, 3, []);
-    for (const index of [0, 1, 2]) {
-      signInAs(cohort.people[index].userId);
-      await respondConfirmed(cohort.people[index].applicationId, "DECLINED");
-    }
-    await signInAsRecruiter(cohort);
-    const results = await Promise.all([
-      promoteWaitlistedBatch({ intakeId: cohort.intakeId }),
-      promoteWaitlistedBatch({ intakeId: cohort.intakeId }),
-    ]);
-    expect(results.filter((result) => result.ok)).toHaveLength(1);
-    expect(await prisma.application.count({ where: { intakeId: cohort.intakeId, promotedAt: { not: null } } })).toBe(3);
-
-    const navy = await createRecruiter("NAVY");
-    signInAs(navy.id);
-    expect(await promoteWaitlistedBatch({ intakeId: cohort.intakeId })).toEqual({ ok: false, error: "forbidden" });
   });
 });
 

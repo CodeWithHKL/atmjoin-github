@@ -35,7 +35,6 @@
   /* Application states, each with the text colour that stays readable on it */
   --state-progress: #1d4ed8;
   --state-selected: #15803d;
-  --state-waitlisted: #f59e0b;
   --state-rejected: #dc2626;
   --state-withdrawn: #6b7280;
   /* Intake lifecycle: draft, published, completed (white text on each) */

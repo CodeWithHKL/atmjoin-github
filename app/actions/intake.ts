@@ -416,7 +416,7 @@ export async function cancelIntake(input: unknown): Promise<IntakeActionResult<{
       await tx.intake.update({ where: { id: intakeId }, data: { status: "CANCELLED", cancelledAt: now, cancelReason: reason } });
 
       const live = await tx.application.findMany({
-        where: { intakeId, status: { in: ["IN_PROGRESS", "WAITLISTED", "SELECTED"] } },
+        where: { intakeId, status: { in: ["IN_PROGRESS", "SELECTED"] } },
         select: { id: true, applicant: { select: { userId: true } } },
       });
       await tx.application.updateMany({

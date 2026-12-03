@@ -8,7 +8,7 @@ import { ConfirmSelectionButton } from "./SelectionActions";
 
 const text = messages.recruiter.selection;
 
-const DECISIONS = ["SELECTED", "WAITLISTED", "REJECTED"] as const;
+const DECISIONS = ["SELECTED", "REJECTED"] as const;
 
 export async function SelectionPreview({
   intakeId,
@@ -53,19 +53,11 @@ export async function SelectionPreview({
         </div>
       ) : (
         <>
-          <dl className="mt-6 grid max-w-xl grid-cols-3 gap-4">
+          <dl className="mt-6 grid max-w-md grid-cols-2 gap-4">
             {DECISIONS.map((value) => (
               <div key={value} className="border border-(--line) p-4">
                 <dt className="text-sm text-(--muted)">
-                  {
-                    text[
-                      value === "SELECTED"
-                        ? "selected"
-                        : value === "WAITLISTED"
-                          ? "waitlisted"
-                          : "rejected"
-                    ]
-                  }
+                  {text[value === "SELECTED" ? "selected" : "rejected"]}
                 </dt>
                 <dd className="font-(family-name:--font-rajdhani) text-3xl font-bold">
                   {preview.counts[value]}
@@ -79,7 +71,6 @@ export async function SelectionPreview({
               options={[
                 { id: "", label: text.all },
                 { id: "SELECTED", label: text.selected },
-                { id: "WAITLISTED", label: text.waitlisted },
                 { id: "REJECTED", label: text.rejected },
               ]}
               activeId={decision}
@@ -113,9 +104,7 @@ export async function SelectionPreview({
                   </td>
                   <td className="py-3 pr-4">{row.totalPoints.toFixed(2)}</td>
                   <td className="py-3 text-sm text-(--muted)">
-                    {row.reason
-                      ? text.reasons[row.reason]
-                      : text[row.decision === "SELECTED" ? "selected" : "waitlisted"]}
+                    {row.reason ? text.reasons[row.reason] : text.selected}
                   </td>
                 </tr>
               ))}

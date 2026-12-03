@@ -1,33 +1,20 @@
 import { formatDate } from "@/components/careers/intakes";
-import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { firstParam, type SearchParams } from "@/components/portal/search-params";
 import { messages } from "@/lib/messages/en";
 import { getSelectionSummary, listSelection } from "@/lib/queries/selection";
-import { PromoteWaitlistForm } from "./PromoteWaitlistForm";
-import { PromoteButton } from "./SelectionActions";
 
 const text = messages.recruiter.selection;
 
-export async function SelectionFinalized({
-  intakeId,
-  published,
-  query,
-}: {
-  intakeId: string;
-  published: boolean;
-  query: SearchParams;
-}) {
-  const list = firstParam(query.list) === "WAITLISTED" ? "WAITLISTED" : "SELECTED";
+export async function SelectionFinalized({ intakeId, query }: { intakeId: string; query: SearchParams }) {
   const [summary, result] = await Promise.all([
     getSelectionSummary(intakeId),
-    listSelection(intakeId, { status: list, page: firstParam(query.page) }),
+    listSelection(intakeId, { page: firstParam(query.page) }),
   ]);
   if (!summary || !result) return null;
 
-  const hrefFor = (next: string, page: number) => {
+  const hrefFor = (page: number) => {
     const search = new URLSearchParams();
-    if (next !== "SELECTED") search.set("list", next);
     if (page > 1) search.set("page", String(page));
     const suffix = search.toString();
     return `/recruiter/intakes/${intakeId}/selection${suffix ? `?${suffix}` : ""}`;
@@ -38,13 +25,12 @@ export async function SelectionFinalized({
       <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
         {text.summaryTitle}
       </h2>
-      <dl className="mt-4 grid max-w-2xl grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="mt-4 grid max-w-xl grid-cols-3 gap-4">
         {(
           [
             [text.quota, summary.quota],
             [text.held, summary.heldPlaces],
             [text.free, summary.freePlaces],
-            [text.waitlistCount, summary.waitlisted],
           ] as const
         ).map(([label, value]) => (
           <div key={label} className="border border-(--line) p-4">
@@ -54,34 +40,11 @@ export async function SelectionFinalized({
         ))}
       </dl>
 
-      <div className="mt-6">
-        <PromoteButton
-          intakeId={intakeId}
-          nextApplicationId={summary.nextWaitlistedId}
-          disabled={!published || summary.freePlaces === 0 || !summary.nextWaitlistedId}
-        />
-      </div>
+      <p className="mt-3 max-w-2xl text-sm text-(--muted)">{text.freeNote}</p>
 
-      <div className="mt-6">
-        <PromoteWaitlistForm
-          intakeId={intakeId}
-          freePlaces={summary.freePlaces}
-          waitlisted={summary.waitlisted}
-          disabled={!published}
-        />
-      </div>
-
-      <div className="mt-8">
-        <FilterChips
-          label="Show"
-          options={[
-            { id: "SELECTED", label: text.selectedTab },
-            { id: "WAITLISTED", label: text.waitlistTab },
-          ]}
-          activeId={list}
-          hrefFor={(next) => hrefFor(next, 1)}
-        />
-      </div>
+      <h3 className="mt-8 font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
+        {text.selectedTab}
+      </h3>
 
       {result.items.length === 0 ? (
         <p className="mt-6 text-(--muted)">{text.empty}</p>
@@ -123,7 +86,7 @@ export async function SelectionFinalized({
       <PageNav
         page={result.page}
         pageCount={result.pageCount}
-        hrefFor={(page) => hrefFor(list, page)}
+        hrefFor={hrefFor}
       />
     </div>
   );

@@ -10,7 +10,7 @@ import { BRANCH_COLOUR } from "./BranchFilter";
 const text = messages.admin.metrics;
 const analytics = messages.recruiter.analytics;
 
-const STATUS_ORDER: ApplicationStatus[] = ["IN_PROGRESS", "SELECTED", "WAITLISTED", "REJECTED", "WITHDRAWN"];
+const STATUS_ORDER: ApplicationStatus[] = ["IN_PROGRESS", "SELECTED", "REJECTED", "WITHDRAWN"];
 
 // Two or more branches side by side: one colour per branch, the same in every chart
 export function ComparisonCharts({ slices, dailyMerged }: { slices: BranchSlice[]; dailyMerged: AdminAnalytics["dailyMerged"] }) {

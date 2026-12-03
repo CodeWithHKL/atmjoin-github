@@ -189,7 +189,7 @@ export interface MyProgress {
   /** Set when a recruiter cancelled the intake and so withdrew this application; the reason is plain text. */
   cancelled: { reason: string } | null;
   steps: ProgressStep[];
-  /** Present once selected or promoted. Never includes rank or scores. */
+  /** Present once selected. Never includes rank or scores. */
   offer: { state: string; deadline: string } | null;
   /** Schedule of the stage the applicant is at now; all null means "TBA". */
   schedule: { scheduledOn: string | null; scheduledTime: string | null; venue: string | null } | null;

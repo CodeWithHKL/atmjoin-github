@@ -27,8 +27,6 @@ export function ApplicationOutcome({ row, progress }: { row: MyApplicationRow; p
       ) : (
         <p>{text.withdrawn}</p>
       );
-    case "WAITLISTED":
-      return <p>{text.waitlisted}</p>;
     case "SELECTED": {
       const deadline = progress.offer ? formatDate(progress.offer.deadline) : "";
       switch (progress.offer?.state) {

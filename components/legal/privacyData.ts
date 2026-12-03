@@ -54,7 +54,7 @@ export const PRIVACY_SECTIONS: LegalSectionContent[] = [
     points: [
       "To check that you meet an intake's requirements: citizenship, age and education.",
       "To run the five recruitment stages: verification, aptitude, medical, physical and interview.",
-      "To rank the applicants who passed every stage and recommend who is selected or waitlisted.",
+      "To rank the applicants who passed every stage and recommend who is selected.",
       "To make you an offer and record whether you accept or decline it.",
       "To notify you in the portal about your schedule, your results and your offer.",
       "To keep the portal secure and keep a record of who changed what.",

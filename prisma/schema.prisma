@@ -64,7 +64,6 @@ enum ResultOutcome {
 enum ApplicationStatus {
   IN_PROGRESS
   SELECTED
-  WAITLISTED
   REJECTED
   WITHDRAWN
 }
@@ -305,7 +304,6 @@ model Application {
   offerResponse    OfferResponse?
   offerDeadline    DateTime?      @db.Date
   offerRespondedAt DateTime?
-  promotedAt       DateTime?
   // Set at final selection for the ranked list.
   rank             Int?
 

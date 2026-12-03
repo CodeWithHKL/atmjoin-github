@@ -10,7 +10,7 @@ export type AnnouncementResult =
   | { ok: false; error: "invalid" | "forbidden" | "not_found" | "intake_not_published" };
 
 /** Applicants who are still in the running (or hold a place) are told; rejected and withdrawn are not. */
-const RECIPIENT_STATUSES = ["IN_PROGRESS", "WAITLISTED", "SELECTED"] as const;
+const RECIPIENT_STATUSES = ["IN_PROGRESS", "SELECTED"] as const;
 
 export async function postAnnouncement(input: unknown): Promise<AnnouncementResult> {
   try {

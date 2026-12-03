@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { finalizeInterview, promoteNextWaitlisted } from "@/app/actions/selection";
+import { finalizeInterview } from "@/app/actions/selection";
 import { ActionFeedback, type ActionMessage } from "@/components/feedback/ActionFeedback";
 import { questionOptions } from "@/components/feedback/ask";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
@@ -34,10 +34,7 @@ export function ConfirmSelectionButton({
       const result = await finalizeInterview({ intakeId, fingerprint });
       if (result.ok) {
         setMessage(null);
-        notify({
-          tone: "success",
-          title: text.confirmDone(result.selected, result.waitlisted, result.rejected),
-        });
+        notify({ tone: "success", title: text.confirmDone(result.selected, result.rejected) });
         router.refresh();
         return;
       }
@@ -60,56 +57,6 @@ export function ConfirmSelectionButton({
         className="nd-btn-wipe nd-btn-solid font-(family-name:--font-rajdhani) disabled:opacity-60 sm:px-8"
       >
         <span>{pending ? text.confirming : text.confirm}</span>
-      </button>
-      <ActionFeedback message={message} onClose={() => setMessage(null)} />
-    </div>
-  );
-}
-
-// Names the applicant the recruiter is looking at as next, so a stale page cannot promote someone else
-export function PromoteButton({
-  intakeId,
-  nextApplicationId,
-  disabled,
-}: {
-  intakeId: string;
-  nextApplicationId: string | null;
-  disabled: boolean;
-}) {
-  const router = useRouter();
-  const { confirm, notify } = useFeedback();
-  const [message, setMessage] = useState<ActionMessage | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  const promote = async () => {
-    const confirmed = await confirm(
-      questionOptions(text.confirmPromote, { confirmLabel: text.promote }),
-    );
-    if (!confirmed) return;
-    startTransition(async () => {
-      const result = await promoteNextWaitlisted({
-        intakeId,
-        applicationId: nextApplicationId ?? undefined,
-      });
-      if (result.ok) {
-        setMessage(null);
-        notify({ tone: "success", title: text.promoted });
-        router.refresh();
-        return;
-      }
-      setMessage({ ok: false, text: text.errors[result.error] ?? text.errors.invalid });
-    });
-  };
-
-  return (
-    <div>
-      <button
-        type="button"
-        disabled={disabled || pending}
-        onClick={promote}
-        className="nd-btn-wipe nd-btn-solid font-(family-name:--font-rajdhani) disabled:opacity-50 sm:px-8"
-      >
-        <span>{pending ? text.promoting : text.promote}</span>
       </button>
       <ActionFeedback message={message} onClose={() => setMessage(null)} />
     </div>

@@ -24,9 +24,7 @@ export function describeNotification(kind: string, params: unknown): string {
       return text["intake.cancelled"](intake.success ? intake.data.intakeTitle : "");
     }
     case "selection.selected":
-    case "selection.waitlisted":
     case "selection.rejected":
-    case "selection.promoted":
     case "announcement.posted":
       return text[kind]();
     default:

@@ -51,9 +51,9 @@ export const JOURNEY: JourneyStep[] = [
     icon: Layers,
   },
   {
-    title: "Offer or waitlist",
+    title: "Result",
     text: "Find out the result and what happens next.",
-    href: "/guide/offers-and-waitlist",
+    href: "/guide/offers",
     icon: MailCheck,
   },
 ];
@@ -80,9 +80,9 @@ export const GUIDE_DOORS: GuideDoor[] = [
     icon: Layers,
   },
   {
-    title: "Offers and waitlist",
-    text: "What an offer or a waitlist place means.",
-    href: "/guide/offers-and-waitlist",
+    title: "Offers",
+    text: "What an offer means and how to answer it.",
+    href: "/guide/offers",
     icon: MailCheck,
   },
   { title: "FAQ", text: "Answers to common questions.", href: "/guide/faq", icon: CircleHelp },

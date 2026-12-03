@@ -12,7 +12,6 @@ export const recruiterAnalyticsMessages = {
       applications: "Applications",
       quota: "Quota",
       selected: "Selected",
-      waitlisted: "Waitlisted",
       rejected: "Rejected",
       withdrawn: "Withdrawn",
       placesHeld: "Places held",

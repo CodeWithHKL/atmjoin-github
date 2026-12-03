@@ -138,7 +138,7 @@ export const FAQ_GROUPS: FaqGroupData[] = [
   },
   {
     id: "offers",
-    title: "Offers and waitlist",
+    title: "Offers",
     items: [
       {
         id: "result",
@@ -150,14 +150,14 @@ export const FAQ_GROUPS: FaqGroupData[] = [
       {
         id: "several",
         question: "Can I accept more than one offer?",
-        answer: "No. Accepting an offer withdraws your other applications, so their places can go to others.",
+        answer: "No. Accepting an offer withdraws your other applications.",
       },
       {
-        id: "waitlist-meaning",
-        question: "What does a waitlist place mean?",
+        id: "no-answer",
+        question: "What if I do not answer my offer in time?",
         answer:
-          "It means you passed every stage but no place is free yet. If someone declines, does not answer in time or withdraws, the recruiters offer the place to the highest-ranked person on the waitlist.",
-        link: { label: "Offers and waitlist", href: "/guide/offers-and-waitlist" },
+          "The offer lapses at the end of the date shown on it, Malaysia time, and the place is no longer held for you.",
+        link: { label: "Offers", href: "/guide/offers" },
       },
       {
         id: "ask",

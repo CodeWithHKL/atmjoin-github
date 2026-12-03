@@ -1,6 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { toMalaysiaDateTime } from "@/lib/clock";
-import { waitlistDepth } from "@/lib/config";
 import { checkFinalizeGate, type FinalizeBlocker } from "@/lib/pipeline";
 import {
   computeFinalSelection,
@@ -101,7 +100,6 @@ export async function evaluateFinalSelection(client: Client, intakeId: string, n
       interview: intake.weightInterview,
     },
     quota: intake.quota,
-    waitlistDepth: waitlistDepth(intake.quota),
   });
   return { blockers: [], decisions, fingerprint: selectionFingerprint(decisions) };
 }

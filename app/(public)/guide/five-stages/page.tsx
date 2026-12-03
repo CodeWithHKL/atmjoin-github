@@ -74,14 +74,13 @@ export default function FiveStagesPage() {
                 After the stages
               </h2>
               <p className="mt-3 max-w-xl text-(--muted)">
-                When every stage is complete, the outcome is an offer, a place on the waitlist, or
-                not being selected. You are told in your notifications and under My applications.
+                When every stage is complete, the outcome is an offer or not being selected. You are told in your notifications and under My applications.
               </p>
               <Link
-                href="/guide/offers-and-waitlist"
+                href="/guide/offers"
                 className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-(--muted) underline-offset-4 transition-colors hover:decoration-(--fg) sm:text-base"
               >
-                Offers and waitlist
+                Offers
                 <ArrowRight size={16} aria-hidden />
               </Link>
             </section>

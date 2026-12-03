@@ -168,8 +168,8 @@ export const recruiterMessages = {
     confirmPublish: "Publish this intake? Applicants will be able to see it.",
     complete: "Mark as completed",
     completeHelp:
-      "Completing stops further waitlist promotions. It is only possible after final selection has run.",
-    confirmComplete: "Mark this intake as completed? Waitlist promotions will stop.",
+      "Completing marks the recruitment drive as finished. It is only possible after final selection has run.",
+    confirmComplete: "Mark this intake as completed? The recruitment drive is then finished.",
     delete: "Delete draft",
     confirmDelete: "Delete this draft? This cannot be undone.",
     cancel: "Cancel intake",

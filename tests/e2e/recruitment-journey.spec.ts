@@ -82,7 +82,7 @@ test("an applicant is taken from application to an accepted offer by a recruiter
     ).toBeVisible();
     await recruiter.getByRole("button", { name: "Confirm final selection" }).click();
     await confirmDialog(recruiter, "Confirm final selection");
-    await expect(recruiter.getByText("Done. 1 selected, 0 waitlisted, 0 rejected.")).toBeVisible();
+    await expect(recruiter.getByText("Done. 1 selected, 0 rejected.")).toBeVisible();
 
     await recruiter.reload();
     await expect(recruiter.getByText("Places")).toBeVisible();

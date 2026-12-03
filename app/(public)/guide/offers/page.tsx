@@ -6,17 +6,12 @@ import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { ApplySteps } from "@/components/guide/ApplySteps";
 import { OutcomeCards } from "@/components/guide/OutcomeCards";
 import { QuickAnswers } from "@/components/guide/QuickAnswers";
-import {
-  NEXT_IF_NOT_SELECTED,
-  OFFER_FAQS,
-  OFFER_STEPS,
-  WAITLIST_STEPS,
-} from "@/components/guide/offersData";
+import { NEXT_IF_NOT_SELECTED, OFFER_FAQS, OFFER_STEPS } from "@/components/guide/offersData";
 import { RevealHeading } from "@/components/site/RevealHeading";
 
-export const metadata: Metadata = { title: "Offers and waitlist | ATM Join" };
+export const metadata: Metadata = { title: "Offers | ATM Join" };
 
-export default function OffersAndWaitlistPage() {
+export default function OffersPage() {
   return (
     <>
       <section className="border-b border-(--band-edge) bg-(--band) px-6 py-16 text-(--on-dark) sm:px-8 sm:py-20 lg:px-12">
@@ -36,14 +31,14 @@ export default function OffersAndWaitlistPage() {
               </li>
               <li aria-hidden>/</li>
               <li aria-current="page" className="text-(--on-dark)">
-                Offers and waitlist
+                Offers
               </li>
             </ol>
           </nav>
           <RevealHeading
             as="h1"
             className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
-            text="Offers and waitlist"
+            text="Offers"
           />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             What happens when your application is complete, and what to do next.
@@ -65,13 +60,6 @@ export default function OffersAndWaitlistPage() {
         title="If you receive an offer"
         intro="Four things to do once your offer arrives."
         steps={OFFER_STEPS}
-      />
-      <ApplySteps
-        id="waitlist"
-        title="If you are on the waitlist"
-        intro="What to expect while you wait."
-        steps={WAITLIST_STEPS}
-        tone="plain"
       />
 
       <section
@@ -122,7 +110,7 @@ export default function OffersAndWaitlistPage() {
       <QuickAnswers
         faqs={OFFER_FAQS}
         title="Common questions"
-        intro="About offers and the waitlist."
+        intro="About offers and results."
       />
       <ApplyStrip />
       <NeedHelp />

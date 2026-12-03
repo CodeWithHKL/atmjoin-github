@@ -53,7 +53,7 @@ export async function listMyAnnouncements(rawFilters: unknown): Promise<Page<Ann
   const where: Prisma.AnnouncementWhereInput = {
     intake: {
       applications: {
-        some: { applicantId: applicant.profileId, status: { in: ["IN_PROGRESS", "WAITLISTED", "SELECTED"] } },
+        some: { applicantId: applicant.profileId, status: { in: ["IN_PROGRESS", "SELECTED"] } },
       },
     },
   };

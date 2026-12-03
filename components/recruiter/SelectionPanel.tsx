@@ -19,11 +19,7 @@ export async function SelectionPanel({
     <IntakeWorkspace intakeId={id} active="selection">
       {async (intake) =>
         intake.interviewFinalized ? (
-          <SelectionFinalized
-            intakeId={intake.id}
-            published={intake.status === "PUBLISHED"}
-            query={query}
-          />
+          <SelectionFinalized intakeId={intake.id} query={query} />
         ) : (
           <SelectionPreview
             intakeId={intake.id}

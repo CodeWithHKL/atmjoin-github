@@ -27,7 +27,6 @@ const rules = (overrides: Partial<SelectionRules> = {}): SelectionRules => ({
   track: "OFFICER",
   weights: { academic: 30, aptitude: 25, physical: 20, interview: 25 },
   quota: 2,
-  waitlistDepth: 1,
   ...overrides,
 });
 
@@ -55,7 +54,7 @@ describe("fractions", () => {
 });
 
 describe("computeFinalSelection", () => {
-  it("selects the top quota, waitlists the next few and rejects the rest, by total points", () => {
+  it("selects the top quota and rejects the rest, by total points", () => {
     const decisions = computeFinalSelection(
       [
         candidate("low", 1, { interviewScore: 50 }),
@@ -68,7 +67,7 @@ describe("computeFinalSelection", () => {
     const byId = Object.fromEntries(decisions.map((decision) => [decision.id, decision]));
     expect([byId.high.decision, byId.high.rank]).toEqual(["SELECTED", 1]);
     expect([byId.mid.decision, byId.mid.rank]).toEqual(["SELECTED", 2]);
-    expect([byId.midlow.decision, byId.midlow.rank]).toEqual(["WAITLISTED", 3]);
+    expect([byId.midlow.decision, byId.midlow.rank, byId.midlow.reason]).toEqual(["REJECTED", null, "NOT_RANKED"]);
     expect([byId.low.decision, byId.low.rank, byId.low.reason]).toEqual(["REJECTED", null, "NOT_RANKED"]);
   });
 
@@ -83,7 +82,7 @@ describe("computeFinalSelection", () => {
     // 72.3333 vs 72.3303 both show 72.33, so the earlier application wins despite the lower raw total.
     const decisions = computeFinalSelection(
       [candidate("late", 2, { cgpa: 3.2 }), candidate("early", 1, { cgpa: 3.1996 })],
-      rules({ quota: 1, waitlistDepth: 1 }),
+      rules({ quota: 1 }),
     );
     expect(decisions.find((decision) => decision.id === "early")?.rank).toBe(1);
   });
@@ -96,7 +95,7 @@ describe("computeFinalSelection", () => {
         candidate("late-high-aptitude", 2, { aptitudeScore: 80, interviewScore: 60 }),
         candidate("identical-late", 3, { aptitudeScore: 80, interviewScore: 60 }),
       ],
-      rules({ quota: 1, waitlistDepth: 2 }),
+      rules({ quota: 3 }),
     );
     const order = decisions.filter((decision) => decision.rank !== null).sort((a, b) => a.rank! - b.rank!).map((decision) => decision.id);
     expect(order).toEqual(["late-high-aptitude", "identical-late", "early-low-aptitude"]);
@@ -127,9 +126,9 @@ describe("computeFinalSelection", () => {
     expect(decision).toMatchObject({ decision: "REJECTED", reason: "INCOMPLETE_RESULTS" });
   });
 
-  it("handles an empty cohort and a zero waitlist", () => {
+  it("handles an empty cohort and a quota smaller than the passers", () => {
     expect(computeFinalSelection([], rules())).toEqual([]);
-    const decisions = computeFinalSelection([candidate("a", 1), candidate("b", 2)], rules({ quota: 1, waitlistDepth: 0 }));
+    const decisions = computeFinalSelection([candidate("a", 1), candidate("b", 2)], rules({ quota: 1 }));
     expect(decisions.map((decision) => decision.decision).sort()).toEqual(["REJECTED", "SELECTED"]);
   });
 

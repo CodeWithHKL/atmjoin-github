@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { ApplicationStatus } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { effectiveOffer, freePlaces, type ApplicationFacts } from "@/lib/application-rules";
 import { requireRecruiter } from "@/lib/auth/authz";
@@ -11,7 +10,7 @@ import type { RejectionReason, SelectionDecision } from "@/lib/selection";
 import { evaluateFinalSelection } from "@/lib/selection-data";
 
 const previewFilterSchema = z.object({
-  decision: z.enum(["SELECTED", "WAITLISTED", "REJECTED"]).optional().catch(undefined),
+  decision: z.enum(["SELECTED", "REJECTED"]).optional().catch(undefined),
   page: pageParamSchema,
 });
 
@@ -45,7 +44,7 @@ export async function previewFinalSelection(intakeId: string, rawFilters: unknow
   const evaluation = await evaluateFinalSelection(prisma, intake.id, malaysiaNow());
   if (!("decisions" in evaluation)) return { ok: false, blockers: evaluation.blockers };
 
-  const counts: Record<SelectionDecision, number> = { SELECTED: 0, WAITLISTED: 0, REJECTED: 0 };
+  const counts: Record<SelectionDecision, number> = { SELECTED: 0, REJECTED: 0 };
   for (const decision of evaluation.decisions) counts[decision.decision] += 1;
 
   const shown = evaluation.decisions
@@ -75,13 +74,11 @@ export async function previewFinalSelection(intakeId: string, rawFilters: unknow
 export interface SelectionSummary {
   quota: number;
   heldPlaces: number;
+  /** Places left empty by declined or lapsed offers. Nobody fills them (no waitlist). */
   freePlaces: number;
-  waitlisted: number;
-  /** The next applicant a recruiter would promote, if any. */
-  nextWaitlistedId: string | null;
 }
 
-/** Places and waitlist state for one intake of the recruiter's own branch. */
+/** How many of the quota's places are held, for one intake of the recruiter's own branch. */
 export async function getSelectionSummary(intakeId: string): Promise<SelectionSummary | null> {
   const recruiter = await requireRecruiter();
   const intake = await prisma.intake.findFirst({
@@ -100,34 +97,17 @@ export async function getSelectionSummary(intakeId: string): Promise<SelectionSu
     offerDeadline: row.offerDeadline ? dateOnlyToString(row.offerDeadline) : null,
   }));
   const free = freePlaces(facts, intake.quota, today);
-
-  const waitlist = await prisma.application.findMany({
-    where: { intakeId: intake.id, status: "WAITLISTED" },
-    orderBy: { rank: "asc" },
-    select: { id: true },
-    take: 1,
-  });
-  const waitlisted = await prisma.application.count({ where: { intakeId: intake.id, status: "WAITLISTED" } });
-  return {
-    quota: intake.quota,
-    heldPlaces: intake.quota - free,
-    freePlaces: free,
-    waitlisted,
-    nextWaitlistedId: waitlist[0]?.id ?? null,
-  };
+  return { quota: intake.quota, heldPlaces: intake.quota - free, freePlaces: free };
 }
 
-const selectionListFilterSchema = z.object({
-  status: z.enum([ApplicationStatus.SELECTED, ApplicationStatus.WAITLISTED]).default("SELECTED").catch("SELECTED"),
-  page: pageParamSchema,
-});
+const selectionListFilterSchema = z.object({ page: pageParamSchema });
 
 export interface SelectionRow {
   applicationId: string;
   applicationCode: string;
   applicantName: string;
   rank: number | null;
-  /** PENDING / ACCEPTED / DECLINED / NO_RESPONSE (derived), or null while waitlisted. */
+  /** PENDING / ACCEPTED / DECLINED / NO_RESPONSE (derived). */
   offer: string | null;
   offerDeadline: string | null;
 }
@@ -139,7 +119,7 @@ export async function listSelection(intakeId: string, rawFilters: unknown): Prom
   if (!intake) return null;
 
   const today = malaysiaToday();
-  const where: Prisma.ApplicationWhereInput = { intakeId: intake.id, status: filters.status };
+  const where: Prisma.ApplicationWhereInput = { intakeId: intake.id, status: "SELECTED" };
   const [rows, total] = await Promise.all([
     prisma.application.findMany({
       where,

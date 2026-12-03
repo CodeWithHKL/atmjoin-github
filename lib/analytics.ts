@@ -25,7 +25,7 @@ export interface ApplicationSummary {
 }
 
 export function emptyStatusCounts(): Record<ApplicationStatus, number> {
-  return { IN_PROGRESS: 0, SELECTED: 0, WAITLISTED: 0, REJECTED: 0, WITHDRAWN: 0 };
+  return { IN_PROGRESS: 0, SELECTED: 0, REJECTED: 0, WITHDRAWN: 0 };
 }
 
 export function emptyOfferCounts(): Record<OfferState, number> {
