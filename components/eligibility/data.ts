@@ -44,7 +44,7 @@ export const BASICS: Basic[] = [
   {
     id: "character",
     title: "Good character",
-    text: "A background and security check may be part of selection (to be confirmed by ATM).",
+    text: "A background and security check may be part of selection.",
     icon: ShieldCheck,
   },
   {
@@ -72,13 +72,12 @@ export const ELIGIBILITY_PAGES: { label: string; href: string }[] = [
   { label: "Medical and Physical", href: "/eligibility/medical-and-physical" },
 ];
 
-// Qualitative wording only. Anything that needs a real figure is marked tbc and shown as "To be confirmed by ATM".
+// Qualitative wording only: no figures that ATM has not published.
 export interface Requirement {
   label: string;
   text: string;
   // Link to the page that holds the detail
   more?: { label: string; href: string };
-  tbc?: boolean;
 }
 
 export interface RequirementGroupData {
@@ -96,7 +95,6 @@ export const REQUIREMENT_GROUPS: RequirementGroupData[] = [
       {
         label: "Age",
         text: "You are within the age range set for the intake you apply to.",
-        tbc: true,
       },
       { label: "Identity card", text: "You hold a valid MyKad." },
     ],
@@ -113,7 +111,6 @@ export const REQUIREMENT_GROUPS: RequirementGroupData[] = [
       {
         label: "Language",
         text: "You meet the language requirement for the track and intake.",
-        tbc: true,
       },
     ],
   },
@@ -137,12 +134,10 @@ export const REQUIREMENT_GROUPS: RequirementGroupData[] = [
       {
         label: "Background check",
         text: "You clear any background and security check ATM carries out. It is not one of the portal's five stages.",
-        tbc: true,
       },
       {
         label: "Conduct",
         text: "You have no record that disqualifies you from service.",
-        tbc: true,
       },
       { label: "Honest application", text: "Everything you submit is true and complete." },
     ],
@@ -155,7 +150,6 @@ export const REQUIREMENT_GROUPS: RequirementGroupData[] = [
       {
         label: "Service agreement",
         text: "You accept the terms of service for your track.",
-        tbc: true,
       },
     ],
   },

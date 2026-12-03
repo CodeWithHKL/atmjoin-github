@@ -2,7 +2,7 @@ import type { RequirementGroupData } from "./data";
 import type { Track } from "../careers/tracks";
 
 // Requirements that belong to one track. The general rules live in REQUIREMENT_GROUPS.
-// Wording is placeholder: anything that needs a real figure is marked tbc ("To be confirmed by ATM").
+// Qualitative wording only: real figures are set per intake.
 export interface TrackEligibility {
   intro: string;
   groups: RequirementGroupData[];
@@ -24,12 +24,10 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Minimum CGPA",
             text: "Your degree meets the minimum CGPA for the intake.",
-            tbc: true,
           },
           {
             label: "Field of study",
             text: "Some intakes ask for a particular field of study.",
-            tbc: true,
           },
         ],
       },
@@ -68,7 +66,6 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Service commitment",
             text: "You accept the length of service that applies to officers.",
-            tbc: true,
           },
         ],
       },
@@ -102,7 +99,6 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Subject results",
             text: "Your results meet the minimum for the trade or intake.",
-            tbc: true,
           },
         ],
       },
@@ -124,7 +120,6 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Trade or specialty",
             text: "Some trades ask for particular subjects or qualifications.",
-            tbc: true,
           },
         ],
       },
@@ -139,7 +134,6 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Service commitment",
             text: "You accept the length of service that applies to enlisted personnel.",
-            tbc: true,
           },
         ],
       },
@@ -173,17 +167,14 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Degree and minimum CGPA",
             text: "In this portal, specialist intakes ask for a degree with a minimum CGPA, like officer intakes.",
-            tbc: true,
           },
           {
             label: "Registration or licence",
             text: "Where the profession requires it, you are registered or licensed to practise.",
-            tbc: true,
           },
           {
             label: "Experience",
             text: "Some roles ask for a minimum period of experience.",
-            tbc: true,
           },
         ],
       },
@@ -208,7 +199,6 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Role requirements",
             text: "Each role lists its own qualification, experience and conditions.",
-            tbc: true,
           },
         ],
       },
@@ -223,7 +213,6 @@ export const TRACK_ELIGIBILITY: Partial<Record<Track["id"], TrackEligibility>> =
           {
             label: "Service commitment",
             text: "You accept the length of service that applies to specialists.",
-            tbc: true,
           },
         ],
       },

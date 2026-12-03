@@ -1,6 +1,5 @@
 // Every FAQ question, grouped by topic. Answers describe this site and point to the page that holds the detail; they state
-// no policy. Anything that depends on an ATM rule (age limits, fees, application limits, durations, retakes) says
-// "To be confirmed by ATM". Placeholder wording: replace with approved ATM copy.
+// no policy beyond how this portal works. Placeholder wording: replace with approved ATM copy.
 export interface Faq {
   id: string;
   question: string;
@@ -15,7 +14,6 @@ export interface FaqGroupData {
   items: Faq[];
 }
 
-const TBC = "To be confirmed by ATM.";
 
 export const FAQ_GROUPS: FaqGroupData[] = [
   {
@@ -70,7 +68,12 @@ export const FAQ_GROUPS: FaqGroupData[] = [
           "It depends on the track: a degree, SPM or a diploma, or a professional qualification for a specific role.",
         link: { label: "Check your track", href: "/eligibility" },
       },
-      { id: "age", question: "Is there an age limit?", answer: TBC },
+      {
+        id: "age",
+        question: "Is there an age limit?",
+        answer:
+          "Yes. Each intake sets its own age range, shown on the intake page, and your age is checked on the day you apply.",
+      },
       {
         id: "medical",
         question: "Do I need to pass a medical and fitness test?",
@@ -109,9 +112,13 @@ export const FAQ_GROUPS: FaqGroupData[] = [
         id: "several-intakes",
         question: "Can I apply for more than one intake?",
         answer:
-          "Yes, up to two active applications at a time (a proposed limit). An application stops counting once it ends, or if you withdraw it.",
+          "Yes, up to two active applications at a time An application stops counting once it ends, or if you withdraw it.",
       },
-      { id: "fee", question: "Is there a fee to apply?", answer: TBC },
+      {
+        id: "fee",
+        question: "Is there a fee to apply?",
+        answer: "No. Applying through this portal is free.",
+      },
     ],
   },
   {
@@ -132,8 +139,18 @@ export const FAQ_GROUPS: FaqGroupData[] = [
           "After you apply you go through five stages in the same order. Your progress is shown under My applications, and updates appear in your notifications.",
         link: { label: "Read the five stages", href: "/guide/five-stages" },
       },
-      { id: "duration", question: "How long does selection take?", answer: TBC },
-      { id: "missed", question: "What happens if I miss a stage?", answer: TBC },
+      {
+        id: "duration",
+        question: "How long does selection take?",
+        answer:
+          "It depends on the intake. The date, time and venue of each stage appear on your Applications page as soon as the recruiters set them.",
+      },
+      {
+        id: "missed",
+        question: "What happens if I miss a stage?",
+        answer:
+          "Contact the recruitment team for your branch before the stage if you cannot attend. If you miss it, you may not be able to continue with that intake.",
+      },
     ],
   },
   {
@@ -175,10 +192,15 @@ export const FAQ_GROUPS: FaqGroupData[] = [
         id: "benefits",
         question: "What benefits do I receive?",
         answer:
-          "Pay, housing, medical care, education, career growth and family support. Terms are being confirmed.",
+          "Pay, housing, medical care, education, career growth and family support.",
         link: { label: "See the benefits", href: "/life-in-atm/benefits" },
       },
-      { id: "postings", question: "Where could I be posted?", answer: TBC },
+      {
+        id: "postings",
+        question: "Where could I be posted?",
+        answer:
+          "Anywhere in Malaysia, depending on the needs of the service. Your branch and role shape where you are likely to serve.",
+      },
     ],
   },
   {

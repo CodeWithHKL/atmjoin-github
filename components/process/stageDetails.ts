@@ -1,10 +1,8 @@
 // What happens in each application stage and how to prepare. Names, order and icons come from STAGES.
-// Placeholder wording explaining a process ATM defines: no pass scores, timings, retake rules or assessments are stated;
-// anything of that kind is listed in tbc and shown as "To be confirmed by ATM".
+// Placeholder wording explaining a process ATM defines: no pass scores, timings, retake rules or assessments are stated.
 export interface StageDetail {
   whatHappens: string[];
   prepare: string[];
-  tbc: string[];
   link?: { label: string; href: string };
 }
 
@@ -18,7 +16,6 @@ export const STAGE_DETAILS: Record<string, StageDetail> = {
       "Use clear copies of your documents.",
       "Make sure the details you entered match your documents.",
     ],
-    tbc: ["How long verification takes", "What happens if a document is missing"],
     link: { label: "See the documents list", href: "/guide/how-to-apply#documents" },
   },
   Aptitude: {
@@ -30,7 +27,6 @@ export const STAGE_DETAILS: Record<string, StageDetail> = {
       "Get a good night's sleep before the assessment.",
       "Arrive in good time with your identity card.",
     ],
-    tbc: ["The pass score", "The format and length of the assessment", "Whether you can retake it"],
   },
   Medical: {
     whatHappens: [
@@ -41,7 +37,6 @@ export const STAGE_DETAILS: Record<string, StageDetail> = {
       "Be honest about any medical condition.",
       "Talk to your own doctor first if you have a known condition.",
     ],
-    tbc: ["The medical standard for each track", "What happens if you do not pass"],
     link: { label: "Medical and Physical requirements", href: "/eligibility/medical-and-physical" },
   },
   Physical: {
@@ -50,7 +45,6 @@ export const STAGE_DETAILS: Record<string, StageDetail> = {
       "Your results are measured against the benchmarks set for your track.",
     ],
     prepare: ["Train regularly and build up gradually.", "Eat and sleep well in the days before."],
-    tbc: ["The fitness events and benchmarks", "What happens if you do not reach them"],
     link: { label: "Medical and Physical requirements", href: "/eligibility/medical-and-physical" },
   },
   Interview: {
@@ -62,6 +56,5 @@ export const STAGE_DETAILS: Record<string, StageDetail> = {
       "Think about why you want to serve and why this track.",
       "Be ready to talk about your education, experience and interests.",
     ],
-    tbc: ["Who is on the panel", "How long the interview lasts"],
   },
 };

@@ -51,11 +51,6 @@ export function ApplySteps({
                     <h3 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase leading-tight tracking-tight">
                       {s.title}
                     </h3>
-                    {s.tbc && (
-                      <span className="border border-(--line) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--muted)">
-                        To be confirmed by ATM
-                      </span>
-                    )}
                   </div>
                   <p className="mt-2 text-sm text-(--muted) sm:text-base">{s.text}</p>
                   {s.link && (

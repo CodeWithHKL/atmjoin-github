@@ -3,7 +3,7 @@ import type { BranchInfo } from "../branches/data";
 // Rank ladders per branch and track, junior to senior, plus an optional salary per rank.
 // DRAFT: the rank names are from the general Malaysian Armed Forces structure and must be verified by ATM; generic
 // "Entry rating" style labels stand in where the exact names are not confirmed. Salaries are NOT filled in: until ATM
-// supplies them (type them into the salary field below), every cell shows "To be confirmed by ATM".
+// supplies them (type them into the salary field below), the table lists the ranks only.
 export type PayTrack = "officer" | "enlistment";
 
 export interface PayRank {

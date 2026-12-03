@@ -1,13 +1,12 @@
 import type { Requirement } from "./data";
 
 // Safety-relevant and ATM-specific: no tests, scores, timings or conditions are invented here.
-// Anything that needs a real standard is marked tbc and shown as "To be confirmed by ATM". Wording is placeholder.
+// Qualitative wording only: the real standards are set per intake.
 export const MEDICAL_ITEMS: Requirement[] = [
   { label: "General health check", text: "A doctor checks your overall health." },
   {
     label: "Vision and hearing",
     text: "Your eyesight and hearing are tested against the standard for your track.",
-    tbc: true,
   },
   {
     label: "Medical conditions",
@@ -16,12 +15,10 @@ export const MEDICAL_ITEMS: Requirement[] = [
   {
     label: "Further tests",
     text: "The doctors may ask for extra tests or a follow-up visit.",
-    tbc: true,
   },
   {
     label: "Medical standard",
     text: "You meet the medical standard for your track and service.",
-    tbc: true,
   },
 ];
 
@@ -29,18 +26,15 @@ export const FITNESS_ITEMS: Requirement[] = [
   {
     label: "Endurance",
     text: "Your stamina is tested, for example over a distance or a set time.",
-    tbc: true,
   },
   {
     label: "Strength",
     text: "Your muscular strength and endurance are tested with bodyweight exercises.",
-    tbc: true,
   },
-  { label: "Agility", text: "Your speed and coordination may be tested.", tbc: true },
+  { label: "Agility", text: "Your speed and coordination may be tested." },
   {
     label: "Benchmarks",
     text: "The benchmarks you must reach can differ by track and service.",
-    tbc: true,
   },
 ];
 

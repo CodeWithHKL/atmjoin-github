@@ -2,8 +2,7 @@ import { ClipboardList, FileText, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { RequirementGroupData } from "../eligibility/data";
 
-// How applying works in this portal. ATM's own rules (fees, deadlines beyond the intake dates) stay marked tbc
-// ("To be confirmed by ATM"); anything the portal itself decides is stated as it works. Keep in step with the app.
+// How applying works in this portal, stated as it works. Keep in step with the app.
 export interface BeforeItem {
   title: string;
   text: string;
@@ -36,7 +35,6 @@ export interface ApplyStep {
   title: string;
   text: string;
   link?: { label: string; href: string };
-  tbc?: boolean;
 }
 
 export const APPLY_STEPS: ApplyStep[] = [

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { FindYourFit } from "@/components/site/FindYourFit";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { DocumentsChecklist } from "@/components/eligibility/DocumentsChecklist";
@@ -20,13 +20,6 @@ export default function GeneralRequirementsPage() {
         intro="These apply to every applicant. Your track adds its own requirements."
         current="/eligibility/general"
       >
-        <p className="mb-8 flex items-start gap-3 border border-(--line) bg-(--sub) p-4 text-sm text-(--muted)">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          <span>
-            Draft wording. Figures and conditions marked &ldquo;To be confirmed by ATM&rdquo; will
-            be filled in from the approved recruitment requirements.
-          </span>
-        </p>
 
         {REQUIREMENT_GROUPS.map((g) => (
           <RequirementGroup key={g.id} group={g} />

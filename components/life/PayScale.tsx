@@ -10,26 +10,23 @@ const TRACK_OPTIONS: { id: PayTrack; label: string }[] = [
   { id: "enlistment", label: "Enlistment" },
 ];
 
-const TBC = (
-  <span className="border border-(--line) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--muted)">
-    To be confirmed by ATM
-  </span>
-);
-
 // Pay by rank: toggle Officer / Enlistment, pick a branch, read the table (junior to senior)
 export function PayScale() {
   const [track, setTrack] = useState<PayTrack>("officer");
   const [slug, setSlug] = useState<(typeof BRANCHES)[number]["slug"]>("army");
   const branch = BRANCHES.find((b) => b.slug === slug) ?? BRANCHES[0];
   const rows = PAY_SCALE[branch.slug][track];
+  // No unpublished amounts are shown: the salary column appears only once figures are filled in
+  const hasPay = rows.some((r) => r.salary);
 
   return (
     <div className="mt-6 border border-(--line) bg-(--bg) p-4 sm:p-6">
       <h3 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
-        Pay scale by rank
+        {hasPay ? "Pay scale by rank" : "Ranks, junior to senior"}
       </h3>
       <p className="mt-1 text-sm text-(--muted)">
-        Choose a track and a service. Amounts depend on grade, years of service and allowances.
+        Choose a track and a service. Your pay is set by your rank and grade, and grows with years of
+        service and allowances.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -73,7 +70,7 @@ export function PayScale() {
       </div>
 
       <table className="mt-5 hidden w-full border-collapse text-left md:table">
-        <caption className="sr-only">{`${branch.name} ${track} pay by rank`}</caption>
+        <caption className="sr-only">{`${branch.name} ${track} ${hasPay ? "pay by rank" : "ranks"}`}</caption>
         <thead>
           <tr>
             <th
@@ -83,13 +80,15 @@ export function PayScale() {
             >
               Rank
             </th>
-            <th
-              scope="col"
-              className="border border-(--line) border-t-4 p-3 text-sm font-bold uppercase tracking-wider text-(--muted)"
-              style={{ borderTopColor: branch.accent }}
-            >
-              Salary
-            </th>
+            {hasPay && (
+              <th
+                scope="col"
+                className="border border-(--line) border-t-4 p-3 text-sm font-bold uppercase tracking-wider text-(--muted)"
+                style={{ borderTopColor: branch.accent }}
+              >
+                Salary
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -99,7 +98,7 @@ export function PayScale() {
                 {r.rank}
                 {r.local && <span className="ml-2 font-normal text-(--muted)">{r.local}</span>}
               </th>
-              <td className="border border-(--line) p-3">{r.salary ?? TBC}</td>
+              {hasPay && <td className="border border-(--line) p-3">{r.salary}</td>}
             </tr>
           ))}
         </tbody>
@@ -112,15 +111,14 @@ export function PayScale() {
               {r.rank}
               {r.local && <span className="ml-2 font-normal text-(--muted)">{r.local}</span>}
             </p>
-            <p className="mt-1">{r.salary ?? TBC}</p>
+            {hasPay && <p className="mt-1">{r.salary}</p>}
           </li>
         ))}
       </ul>
 
       <p className="mt-4 text-sm text-(--muted)">
-        Draft rank list: names and order are to be verified by ATM. Specialists join at an entry
-        rank set by their role (to be confirmed by ATM), so use the Officer or Enlistment table that
-        matches your role.
+        Specialists join at an entry rank set by their role, so use the Officer or Enlistment table
+        that matches your role.
       </p>
     </div>
   );

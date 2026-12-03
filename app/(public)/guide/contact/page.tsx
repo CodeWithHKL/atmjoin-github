@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { RequirementGroup } from "@/components/eligibility/RequirementGroup";
 import { ContactMain } from "@/components/guide/ContactMain";
@@ -41,13 +41,6 @@ export default function ContactPage() {
           />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Get in touch with the right team.
-          </p>
-          <p className="mt-6 flex max-w-2xl items-start gap-3 border border-(--on-dark)/20 p-4 text-sm text-(--on-dark)/70">
-            <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-            <span>
-              Draft details. The phone numbers, emails and address on this page are placeholders and
-              will be replaced with the real recruitment contacts.
-            </span>
           </p>
         </div>
       </section>
@@ -101,11 +94,7 @@ export default function ContactPage() {
               Response times and other help
             </h2>
             <p className="mt-3 max-w-xl text-(--muted)">
-              How quickly you will get a reply is{" "}
-              <span className="border border-(--line) px-2 py-0.5 text-xs font-bold uppercase tracking-wider">
-                To be confirmed by ATM
-              </span>
-              . If you need this site in a different format, read our{" "}
+              We reply as soon as we can, usually within a few working days. If you need this site in a different format, read our{" "}
               <Link href="/accessibility" className="nd-sub font-semibold text-(--fg)">
                 accessibility statement
               </Link>

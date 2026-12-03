@@ -390,3 +390,9 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Super admins may open any file sent with an application, in every branch. CONFIRMED by owner 2026-12-03 (answers the open question "should super admins be able to open document files?").
 - Same rule as recruiters: only files sent with an application, so a file uploaded after applying, and never sent, stays the applicant's own. Each view writes a `document.view` audit entry with role super_admin (the id only, never the file name). PROPOSED detail.
 - The super admin's applicant page lists the files sent under each application, with a View link that opens in a new tab.
+
+## 2026-12-03 (No "to be confirmed" labels on the public pages)
+- Owner's decision: Eligibility, Life in ATM and Guide pages no longer show "To be confirmed by ATM" tags, "Draft wording" notices, the contact page's placeholder notice or the story pages' "Sample story" notice, so the portal reads as finished.
+- Where a label stood in for missing content, the text now states only how this portal works, or stays general: FAQ answers (age range per intake, no fee to apply, stage dates shown on the Applications page, missing a stage, postings), the standards-by-track table (height, BMI and fitness events set per intake), opening hours ("Monday to Friday, during office hours"), reply time ("usually within a few working days") and reapplying to a later intake. These are PROPOSED wording, not confirmed ATM rules.
+- The pay table lists ranks only until salaries are filled in (`payRanks.ts`); its column appears once any rank has a salary. Rank names still need checking against ATM's real structure.
+- The people, stories, photos and contact details are still invented placeholders; the project report must say so, since the pages no longer do. The privacy and accessibility pages keep their tags (not part of this change).

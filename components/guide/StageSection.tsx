@@ -85,18 +85,6 @@ export function StageSection({ index }: { index: number }) {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-        {detail.tbc.length > 0 && (
-          <ul className="flex flex-wrap gap-2">
-            {detail.tbc.map((t) => (
-              <li
-                key={t}
-                className="border border-(--line) px-2 py-1 text-xs font-bold uppercase tracking-wider text-(--muted)"
-              >
-                {`${t}: to be confirmed by ATM`}
-              </li>
-            ))}
-          </ul>
-        )}
         {detail.link && (
           <Link
             href={detail.link.href}

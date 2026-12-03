@@ -80,13 +80,12 @@ export const SERVICE_THEMES: ServiceTheme[] = [
 ];
 
 // Full benefits list for /life-in-atm/benefits. The first six ids match BENEFIT_HIGHLIGHTS so the cards can deep-link.
-// Generic descriptions only: anything needing a real amount, rate or rule is marked tbc ("To be confirmed by ATM").
+// Generic descriptions only, with no amounts, rates or rules.
 export interface BenefitItem {
   label: string;
   text: string;
   // Tracks the benefit is limited to; leave out when it applies to everyone
   appliesTo?: ("officer" | "enlistment" | "specialist")[];
-  tbc?: boolean;
 }
 
 export interface BenefitGroupData {
@@ -102,16 +101,14 @@ export const BENEFIT_GROUPS: BenefitGroupData[] = [
     title: "Pay and allowances",
     intro: "A regular salary, with allowances for the duties and postings you take on.",
     items: [
-      { label: "Monthly salary", text: "Paid according to your rank and grade.", tbc: true },
+      { label: "Monthly salary", text: "Paid according to your rank and grade." },
       {
         label: "Increments",
         text: "Your pay grows with years of service and promotion.",
-        tbc: true,
       },
       {
         label: "Allowances",
         text: "Extra pay for certain duties, postings and conditions of service.",
-        tbc: true,
       },
     ],
   },
@@ -123,9 +120,8 @@ export const BENEFIT_GROUPS: BenefitGroupData[] = [
       {
         label: "Accommodation",
         text: "Living quarters in camps and bases while you serve.",
-        tbc: true,
       },
-      { label: "Family quarters", text: "Housing for families where available.", tbc: true },
+      { label: "Family quarters", text: "Housing for families where available." },
       { label: "Recreation", text: "Sports and recreation facilities on camps and bases." },
     ],
   },
@@ -135,7 +131,7 @@ export const BENEFIT_GROUPS: BenefitGroupData[] = [
     intro: "Healthcare for you while you serve.",
     items: [
       { label: "Your healthcare", text: "Treatment through the services' own medical facilities." },
-      { label: "Family coverage", text: "Healthcare cover for your dependants.", tbc: true },
+      { label: "Family coverage", text: "Healthcare cover for your dependants." },
     ],
   },
   {
@@ -150,9 +146,8 @@ export const BENEFIT_GROUPS: BenefitGroupData[] = [
       {
         label: "Professional qualifications",
         text: "Support to gain recognised qualifications.",
-        tbc: true,
       },
-      { label: "Further study", text: "Opportunities to study while you serve.", tbc: true },
+      { label: "Further study", text: "Opportunities to study while you serve." },
     ],
   },
   {
@@ -191,7 +186,7 @@ export const BENEFIT_GROUPS: BenefitGroupData[] = [
         label: "Welfare support",
         text: "Services to help you and your family during your service.",
       },
-      { label: "Children's education", text: "Support for your children's schooling.", tbc: true },
+      { label: "Children's education", text: "Support for your children's schooling." },
       { label: "Community", text: "Family and community activities around camps and bases." },
     ],
   },
@@ -200,8 +195,8 @@ export const BENEFIT_GROUPS: BenefitGroupData[] = [
     title: "Leave and time off",
     intro: "Time to rest and be with family.",
     items: [
-      { label: "Annual leave", text: "Paid leave each year.", tbc: true },
-      { label: "Special leave", text: "Leave for specific circumstances.", tbc: true },
+      { label: "Annual leave", text: "Paid leave each year." },
+      { label: "Special leave", text: "Leave for specific circumstances." },
     ],
   },
   {
@@ -212,7 +207,6 @@ export const BENEFIT_GROUPS: BenefitGroupData[] = [
       {
         label: "Retirement and pension",
         text: "Retirement benefits after the qualifying period of service.",
-        tbc: true,
       },
       { label: "Resettlement", text: "Help to prepare for life after the ATM." },
       {

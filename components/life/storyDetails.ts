@@ -34,9 +34,6 @@ export interface StoryDetail {
   workImage?: { src: string; alt: string };
 }
 
-export const STORY_SAMPLE_NOTICE =
-  "Sample story. The person, their words and the photo are placeholders written for this student project. The photo is a stand-in and does not show the person named.";
-
 export const STORY_DETAILS: Record<string, StoryDetail> = {
   ariana: {
     quote:

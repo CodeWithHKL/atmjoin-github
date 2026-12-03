@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { NeedHelp } from "@/components/site/NeedHelp";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { ApplySteps } from "@/components/guide/ApplySteps";
@@ -43,13 +43,6 @@ export default function OffersPage() {
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             What happens when your application is complete, and what to do next.
           </p>
-          <p className="mt-6 flex max-w-2xl items-start gap-3 border border-(--on-dark)/20 p-4 text-sm text-(--on-dark)/70">
-            <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-            <span>
-              Draft wording. Details marked &ldquo;To be confirmed by ATM&rdquo; will be filled in
-              from the approved selection process.
-            </span>
-          </p>
         </div>
       </section>
 
@@ -72,7 +65,7 @@ export default function OffersPage() {
           </h2>
           <p className="mt-4 max-w-2xl text-base text-(--muted) sm:text-lg">
             Not being offered a place this time is not the end. Look at other intakes, tracks or
-            services that suit you. Whether and when you can apply again is to be confirmed by ATM.
+            services that suit you, and apply again when a new intake opens.
           </p>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold sm:text-base">
             {NEXT_IF_NOT_SELECTED.map((l) => (

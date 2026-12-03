@@ -87,11 +87,7 @@ export function ContactMain() {
               <h3 className="font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--muted)">
                 Opening hours
               </h3>
-              <p className="mt-1">
-                <span className="border border-(--line) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--muted)">
-                  To be confirmed by ATM
-                </span>
-              </p>
+              <p className="mt-1">Monday to Friday, during office hours</p>
             </div>
           </li>
         </ul>

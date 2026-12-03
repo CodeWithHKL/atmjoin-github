@@ -5,7 +5,7 @@ import { pickFaqs } from "./faq";
 import type { Faq } from "./faq";
 
 // Explains decisions ATM makes: nothing binding is stated (response windows, holding several offers,
-// declining, reapplication, reporting dates). Anything of that kind is marked tbc. Placeholder wording.
+// declining, reapplication, reporting dates). Placeholder wording.
 export interface Outcome {
   id: string;
   title: string;
@@ -43,12 +43,10 @@ export const OFFER_STEPS: ApplyStep[] = [
   {
     title: "Complete any conditions",
     text: "Your offer lists anything you still need to do, such as further checks.",
-    tbc: true,
   },
   {
     title: "Get ready to report",
     text: "Your reporting date and what to bring are explained here once confirmed.",
-    tbc: true,
   },
 ];
 

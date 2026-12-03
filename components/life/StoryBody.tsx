@@ -1,6 +1,4 @@
-import { Info } from "lucide-react";
 import type { BranchInfo } from "../branches/data";
-import { STORY_SAMPLE_NOTICE } from "./storyDetails";
 import type { StoryDetail } from "./storyDetails";
 import { StoryDayTimeline } from "./StoryDayTimeline";
 import { StoryFacts } from "./StoryFacts";
@@ -10,8 +8,7 @@ import { StoryParagraphs as Paragraphs } from "./StoryParagraphs";
 import { StoryPart as Part } from "./StoryPart";
 import { StoryPhoto } from "./StoryPhoto";
 
-// One reading column. The sample notice comes first, so nobody takes the story for a real person's; the facts
-// follow, then the story in the order it happened, and it ends on the way in.
+// One reading column: the facts first, then the story in the order it happened, and it ends on the way in.
 export function StoryBody({
   detail,
   branch,
@@ -24,14 +21,7 @@ export function StoryBody({
   return (
     <section className="px-6 py-12 sm:px-8 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-3xl">
-        <p className="flex items-start gap-3 border border-(--line) p-4 text-sm text-(--muted)">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          <span>{STORY_SAMPLE_NOTICE}</span>
-        </p>
-
-        <div className="mt-8">
-          <StoryFacts facts={detail.facts} branch={branch} />
-        </div>
+        <StoryFacts facts={detail.facts} branch={branch} />
 
         <div className="mt-12 space-y-12 text-(--fg)/90 sm:text-lg">
           <Part title="Why I joined">

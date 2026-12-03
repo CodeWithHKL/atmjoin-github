@@ -37,11 +37,6 @@ export function RequirementGroup({
                 <h3 className="font-(family-name:--font-rajdhani) text-xl font-bold uppercase tracking-tight">
                   {r.label}
                 </h3>
-                {r.tbc && (
-                  <span className="border border-(--line) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--muted)">
-                    To be confirmed by ATM
-                  </span>
-                )}
               </div>
               <p className="mt-1 text-sm text-(--muted) sm:text-base">{r.text}</p>
               {r.more && (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { DocumentsChecklist } from "@/components/eligibility/DocumentsChecklist";
 import { RequirementGroup } from "@/components/eligibility/RequirementGroup";
 import { ApplySteps } from "@/components/guide/ApplySteps";
@@ -41,13 +41,6 @@ export default function HowToApplyPage() {
           />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">
             Six steps from choosing an intake to following your progress.
-          </p>
-          <p className="mt-6 flex max-w-2xl items-start gap-3 border border-(--on-dark)/20 p-4 text-sm text-(--on-dark)/70">
-            <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-            <span>
-              Draft wording. Details marked &ldquo;To be confirmed by ATM&rdquo; will be filled in
-              from the approved application process.
-            </span>
           </p>
         </div>
       </section>

@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { TRACKS } from "../careers/tracks";
 
-const ROWS = ["Medical standard", "Fitness benchmark"];
+// What this portal checks; the figures themselves are set on each intake, so every track reads the same here
+const ROWS = [
+  {
+    label: "Medical standard",
+    text: "A minimum height and a BMI range, set by each intake and checked at the Medical stage.",
+  },
+  {
+    label: "Fitness benchmark",
+    text: "A 2.4 km run, push-ups and sit-ups, with benchmarks for men and women set by each intake.",
+  },
+];
 
-const TBC = (
-  <span className="border border-(--line) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--muted)">
-    To be confirmed by ATM
-  </span>
-);
-
-// Table from md up; one stacked card per track on mobile. Cells stay "to be confirmed" until ATM supplies the standards.
+// Table from md up; one stacked card per track on mobile.
 export function StandardsByTrack() {
   return (
     <section className="border-t border-(--line) py-8">
@@ -42,16 +46,16 @@ export function StandardsByTrack() {
         </thead>
         <tbody>
           {ROWS.map((r) => (
-            <tr key={r}>
+            <tr key={r.label}>
               <th
                 scope="row"
                 className="w-40 border border-(--line) p-3 align-top font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--muted)"
               >
-                {r}
+                {r.label}
               </th>
               {TRACKS.map((t) => (
                 <td key={t.id} className="border border-(--line) p-3 align-top">
-                  {TBC}
+                  {r.text}
                 </td>
               ))}
             </tr>
@@ -70,11 +74,11 @@ export function StandardsByTrack() {
             </h3>
             <dl className="mt-3 space-y-3 text-sm">
               {ROWS.map((r) => (
-                <div key={r}>
+                <div key={r.label}>
                   <dt className="font-(family-name:--font-rajdhani) text-xs font-bold uppercase tracking-widest text-(--muted)">
-                    {r}
+                    {r.label}
                   </dt>
-                  <dd className="mt-1">{TBC}</dd>
+                  <dd className="mt-1">{r.text}</dd>
                 </div>
               ))}
             </dl>

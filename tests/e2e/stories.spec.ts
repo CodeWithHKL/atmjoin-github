@@ -10,8 +10,7 @@ test("a story card on the home page opens that person's own story page", async (
 
   await expect(page).toHaveURL("/life-in-atm/stories/ariana");
   await expect(page.getByRole("heading", { level: 1, name: "Ariana" })).toBeVisible();
-  // Placeholder people: the page must say so
-  await expect(page.getByText("Sample story.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Could this be you?" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Why I joined" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "More Army stories" })).toBeVisible();
 });

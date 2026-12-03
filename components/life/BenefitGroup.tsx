@@ -45,11 +45,6 @@ export function BenefitGroup({
                     {b.appliesTo.map((t) => TRACK_LABELS[t]).join(" / ")}
                   </span>
                 )}
-                {b.tbc && (
-                  <span className="border border-(--line) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--muted)">
-                    To be confirmed by ATM
-                  </span>
-                )}
               </div>
               <p className="mt-1 text-sm text-(--muted) sm:text-base">{b.text}</p>
             </div>

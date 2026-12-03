@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Info } from "lucide-react";
+
 import { FindYourFit } from "@/components/site/FindYourFit";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { DaySteps } from "@/components/eligibility/DaySteps";
@@ -20,13 +20,6 @@ export default function FitnessAndMedicalPage() {
         intro="Every applicant has a medical examination and a physical fitness test. See what to expect and how to get ready."
         current="/eligibility/medical-and-physical"
       >
-        <p className="mb-8 flex items-start gap-3 border border-(--line) bg-(--sub) p-4 text-sm text-(--muted)">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          <span>
-            Draft wording. Standards and figures marked &ldquo;To be confirmed by ATM&rdquo; will be
-            filled in from the approved recruitment requirements.
-          </span>
-        </p>
 
         <StageCards />
 
@@ -53,7 +46,7 @@ export default function FitnessAndMedicalPage() {
             If you do not pass
           </h2>
           <p className="mt-3 max-w-xl text-(--muted)">
-            What happens next, and whether you can apply again, is to be confirmed by ATM. Read the{" "}
+            If you do not pass, your application ends at that stage, and you can still apply to a later intake. Read the{" "}
             <Link href="/guide/faq" className="nd-sub font-semibold text-(--fg)">
               FAQ
             </Link>{" "}

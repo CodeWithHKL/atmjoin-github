@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { FindYourFit } from "@/components/site/FindYourFit";
 import { IntakeCards } from "@/components/site/IntakeCards";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
@@ -48,13 +48,6 @@ export default async function TrackEligibilityPage({
         intro={data.intro}
         current={`/eligibility/${t.id}`}
       >
-        <p className="mb-8 flex items-start gap-3 border border-(--line) bg-(--sub) p-4 text-sm text-(--muted)">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          <span>
-            Draft wording. Figures and conditions marked &ldquo;To be confirmed by ATM&rdquo; will
-            be filled in from the approved recruitment requirements.
-          </span>
-        </p>
 
         <section className="mb-8 border border-(--line) bg-(--bg) p-5 sm:p-6">
           <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase leading-none tracking-tight sm:text-3xl">

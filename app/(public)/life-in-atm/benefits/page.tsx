@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { NeedHelp } from "@/components/site/NeedHelp";
 import { ApplyStrip } from "@/components/eligibility/ApplyStrip";
 import { BenefitGroup } from "@/components/life/BenefitGroup";
@@ -51,13 +51,6 @@ export default function BenefitsPage() {
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
           <BenefitsNav />
           <div className="min-w-0">
-            <p className="mb-8 flex items-start gap-3 border border-(--line) bg-(--sub) p-4 text-sm text-(--muted)">
-              <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-              <span>
-                Draft wording. Amounts and terms marked &ldquo;To be confirmed by ATM&rdquo; will be
-                filled in from the approved benefits information.
-              </span>
-            </p>
 
             {BENEFIT_GROUPS.map((g) => (
               <BenefitGroup key={g.id} group={g}>

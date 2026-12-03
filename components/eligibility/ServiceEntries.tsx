@@ -46,9 +46,6 @@ export function ServiceEntries({
                 </h3>
               </div>
               <p className="mt-4 flex-1 text-sm text-(--muted) sm:text-base">{services[b.slug]}</p>
-              <p className="mt-3 text-xs font-bold uppercase tracking-wider text-(--muted)">
-                Service-specific conditions: to be confirmed by ATM
-              </p>
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
                 <Link
                   href={`/careers/intakes?branch=${b.slug}&track=${trackId}`}
