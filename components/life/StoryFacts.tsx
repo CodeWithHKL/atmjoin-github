@@ -12,13 +12,13 @@ export function StoryFacts({ facts, branch }: { facts: Facts; branch: BranchInfo
   ];
   return (
     <dl
-      className="grid grid-cols-2 gap-px border border-(--line) bg-(--line) sm:grid-cols-3"
+      className="grid grid-cols-3 gap-px border border-(--line) bg-(--line)"
       style={{ borderTopColor: branch.accent, borderTopWidth: 4 }}
     >
       {rows.map((row) => (
-        <div key={row.label} className="bg-(--bg) p-4 last:col-span-2">
+        <div key={row.label} className="min-w-0 bg-(--bg) p-3 sm:p-4">
           <dt className="text-xs font-semibold uppercase tracking-wider text-(--muted)">{row.label}</dt>
-          <dd className="mt-1 font-(family-name:--font-rajdhani) text-xl font-bold uppercase leading-tight tracking-tight text-(--fg)">
+          <dd className="mt-1 font-(family-name:--font-rajdhani) text-base font-bold uppercase leading-tight tracking-tight text-(--fg) [overflow-wrap:anywhere] sm:text-xl">
             {row.value}
           </dd>
         </div>
