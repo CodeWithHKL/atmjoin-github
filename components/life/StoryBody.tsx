@@ -1,16 +1,26 @@
-import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import type { BranchInfo } from "../branches/data";
 import { STORY_SAMPLE_NOTICE } from "./storyDetails";
 import type { StoryDetail } from "./storyDetails";
+import { StoryDayTimeline } from "./StoryDayTimeline";
+import { StoryFacts } from "./StoryFacts";
+import { StoryMoments } from "./StoryMoments";
+import { StoryNextSteps } from "./StoryNextSteps";
+import { StoryParagraphs as Paragraphs } from "./StoryParagraphs";
+import { StoryPart as Part } from "./StoryPart";
+import { StoryPhoto } from "./StoryPhoto";
 
-const headingClass =
-  "font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight text-(--fg) sm:text-4xl";
-const nextLinkClass =
-  "inline-flex items-center gap-1.5 underline decoration-(--muted) underline-offset-4 hover:decoration-(--fg)";
-
-// One reading column. The sample notice comes first, so nobody takes the story for a real person's.
-export function StoryBody({ detail, branch }: { detail: StoryDetail; branch: BranchInfo }) {
+// One reading column. The sample notice comes first, so nobody takes the story for a real person's; the facts
+// follow, then the story in the order it happened, and it ends on the way in.
+export function StoryBody({
+  detail,
+  branch,
+  name,
+}: {
+  detail: StoryDetail;
+  branch: BranchInfo;
+  name: string;
+}) {
   return (
     <section className="px-6 py-12 sm:px-8 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-3xl">
@@ -19,45 +29,49 @@ export function StoryBody({ detail, branch }: { detail: StoryDetail; branch: Bra
           <span>{STORY_SAMPLE_NOTICE}</span>
         </p>
 
-        <div className="mt-10 space-y-10 text-(--fg)/90 sm:text-lg">
-          <div>
-            <h2 className={headingClass}>Why I joined</h2>
-            <div className="mt-4 space-y-4">
-              {detail.whyIJoined.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h2 className={headingClass}>What my work looks like</h2>
-            <div className="mt-4 space-y-4">
-              {detail.myWork.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-l-4 border-(--accent) pl-5">
-            <h2 className={headingClass}>My advice to you</h2>
-            <p className="mt-4">{detail.advice}</p>
-          </div>
+        <div className="mt-8">
+          <StoryFacts facts={detail.facts} branch={branch} />
         </div>
 
-        <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-(--line) pt-8 font-semibold">
-          <li>
-            <Link href={`/branches/${branch.slug}`} className={nextLinkClass}>
-              {`About the ${branch.name}`}
-              <ArrowRight size={16} aria-hidden />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/careers/intakes?branch=${branch.slug}`} className={nextLinkClass}>
-              {`${branch.name} intakes`}
-              <ArrowRight size={16} aria-hidden />
-            </Link>
-          </li>
-        </ul>
+        <div className="mt-12 space-y-12 text-(--fg)/90 sm:text-lg">
+          <Part title="Why I joined">
+            <Paragraphs paragraphs={detail.whyIJoined} />
+          </Part>
+
+          <Part title="Getting in">
+            <Paragraphs paragraphs={detail.gettingIn} />
+          </Part>
+
+          <Part title="What my work looks like">
+            <Paragraphs paragraphs={detail.myWork} />
+          </Part>
+
+          <StoryPhoto image={detail.workImage} name={name} />
+
+          <Part title="A day in my life">
+            <StoryDayTimeline day={detail.day} />
+          </Part>
+
+          <Part title="Highs and lows">
+            <StoryMoments hardest={detail.hardestMoment} best={detail.bestMoment} />
+          </Part>
+
+          <Part title="Life outside work">
+            <Paragraphs paragraphs={detail.outsideWork} />
+          </Part>
+
+          <Part title="What's next for me">
+            <p className="mt-4">{detail.whatsNext}</p>
+          </Part>
+
+          <div className="border-l-4 border-(--accent) pl-5">
+            <Part title="My advice to you">
+              <p className="mt-4">{detail.advice}</p>
+            </Part>
+          </div>
+
+          <StoryNextSteps name={name} facts={detail.facts} branch={branch} />
+        </div>
       </div>
     </section>
   );

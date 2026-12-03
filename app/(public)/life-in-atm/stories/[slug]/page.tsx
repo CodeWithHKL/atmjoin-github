@@ -42,7 +42,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   return (
     <>
       <StoryHero story={story} branch={branch} quote={detail.quote} />
-      <StoryBody detail={detail} branch={branch} />
+      <StoryBody detail={detail} branch={branch} name={story.name} />
       <MoreStories story={story} branchName={branch.name} />
       <ApplyStrip />
     </>

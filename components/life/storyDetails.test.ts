@@ -16,4 +16,13 @@ describe("story pages", () => {
   it("gives each story a unique slug", () => {
     expect(new Set(STORIES.map((s) => s.slug)).size).toBe(STORIES.length);
   });
+
+  it("gives every story a day of at least four entries, in time order", () => {
+    for (const [slug, detail] of Object.entries(STORY_DETAILS)) {
+      const times = detail.day.map((entry) => entry.time);
+      expect(times.length, slug).toBeGreaterThanOrEqual(4);
+      expect(times.every((time) => /^([01]\d|2[0-3])[0-5]\d$/.test(time)), slug).toBe(true);
+      expect([...times].sort(), slug).toEqual(times);
+    }
+  });
 });
