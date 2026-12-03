@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 
 type RevealHeadingProps = {
   as?: "h1" | "h2";
   className?: string;
   text: string;
+  // For callers that move focus to the heading (the Find Your Fit quiz)
+  ref?: Ref<HTMLHeadingElement>;
+  tabIndex?: number;
 };
 
 // Timings copied from the airforce.com helper: each letter blanks, turns into a block in the
@@ -34,8 +37,10 @@ const markSeen = (text: string) => {
 
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
-export function RevealHeading({ as: Tag = "h2", className, text }: RevealHeadingProps) {
+export function RevealHeading({ as: Tag = "h2", className, text, ref, tabIndex }: RevealHeadingProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // The heading is mounted whenever a caller can reach the handle
+  useImperativeHandle(ref, () => headingRef.current as HTMLHeadingElement, []);
 
   useEffect(() => {
     const heading = headingRef.current;
@@ -111,7 +116,7 @@ export function RevealHeading({ as: Tag = "h2", className, text }: RevealHeading
   }));
 
   return (
-    <Tag ref={headingRef} data-reveal="pending" className={className}>
+    <Tag ref={headingRef} data-reveal="pending" className={className} tabIndex={tabIndex}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {tokens.map(({ token, start }) => {

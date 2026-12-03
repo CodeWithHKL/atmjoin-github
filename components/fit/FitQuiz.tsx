@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock, Info, UserCheck } from "lucide-react";
+import { RevealHeading } from "@/components/site/RevealHeading";
 import type { LucideIcon } from "lucide-react";
 import { EducationLevel, type Branch } from "@/generated/prisma/enums";
 import {
@@ -130,13 +131,13 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
       <div className={`auth-glass w-full p-6 sm:p-10 ${phase === "intro" ? "max-w-xl" : "max-w-2xl"}`}>
         {phase === "intro" && (
           <>
-            <h1
+            <RevealHeading
+              as="h1"
               ref={headingRef}
               tabIndex={-1}
               className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight text-(--glass-fg) outline-none sm:text-6xl"
-            >
-              {text.pageTitle}
-            </h1>
+              text={text.pageTitle}
+            />
             <p className="mt-4 text-lg text-(--glass-muted)">{text.intro}</p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {text.facts.map((fact, i) => {
