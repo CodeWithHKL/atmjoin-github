@@ -20,7 +20,9 @@ const ICONS: Record<string, LucideIcon> = { army: Shield, navy: Anchor, "air-for
 
 const CARDS = BRANCHES.map((b) => ({
   slug: b.slug,
-  tag: b.name,
+  // The official acronym, since the title already gives the English name
+  tag: b.abbr,
+  tagFull: b.malayName,
   title: b.name,
   text: b.summary,
   cta: `Explore ${b.name}`,
@@ -80,9 +82,12 @@ export function BranchCards({ exclude, divided = false }: { exclude?: string; di
                     >
                       <Icon size={14} aria-hidden />
                     </span>
-                    <span className="font-(family-name:--font-rajdhani) text-xs font-bold uppercase tracking-widest">
+                    <abbr
+                      title={b.tagFull}
+                      className="font-(family-name:--font-rajdhani) text-xs font-bold uppercase tracking-widest no-underline"
+                    >
                       {b.tag}
-                    </span>
+                    </abbr>
                   </span>
                 </div>
 
