@@ -86,10 +86,20 @@ export async function finalizeInterview(
             data: { status: "SELECTED", rank: decision.rank, offerResponse: "PENDING", offerDeadline },
           });
         }
-        if (rejected.length > 0) {
+        // Only a failed interview (or missing results) is a stage failure. Passing everything but ranking outside
+        // the quota records no stage, so the applicant reads "not selected" rather than "did not pass the interview".
+        const failedInterview = rejected.filter((decision) => decision.reason !== "NOT_RANKED");
+        const notRanked = rejected.filter((decision) => decision.reason === "NOT_RANKED");
+        if (failedInterview.length > 0) {
           await tx.application.updateMany({
-            where: { id: { in: rejected.map((decision) => decision.id) } },
+            where: { id: { in: failedInterview.map((decision) => decision.id) } },
             data: { status: "REJECTED", rejectedAtStage: "INTERVIEW" },
+          });
+        }
+        if (notRanked.length > 0) {
+          await tx.application.updateMany({
+            where: { id: { in: notRanked.map((decision) => decision.id) } },
+            data: { status: "REJECTED", rejectedAtStage: null },
           });
         }
 

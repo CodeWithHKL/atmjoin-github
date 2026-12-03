@@ -4,6 +4,7 @@ import { finalizeInterview, respondToOffer } from "@/app/actions/selection";
 import { enterStageResult, finalizeStage } from "@/app/actions/stage";
 import { addDays, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
+import { getBranchAnalytics } from "@/lib/queries/analytics";
 import { getSelectionSummary, listSelection, previewFinalSelection } from "@/lib/queries/selection";
 import { getMyProgress } from "@/lib/queries/stages";
 import {
@@ -118,9 +119,11 @@ describe("preview and confirm", () => {
     expect(rows.map((row) => [row.status, row.rank, row.rejectedAtStage])).toEqual([
       ["SELECTED", 1, null],
       ["SELECTED", 2, null],
-      ["REJECTED", null, "INTERVIEW"],
-      ["REJECTED", null, "INTERVIEW"],
-      ["REJECTED", null, "INTERVIEW"],
+      // Passed the interview but ranked outside the quota: no stage failed
+      ["REJECTED", null, null],
+      ["REJECTED", null, null],
+      ["REJECTED", null, null],
+      // Failed the interview
       ["REJECTED", null, "INTERVIEW"],
     ]);
     // Selected applicants get a pending offer that ends OFFER_WINDOW_DAYS from today; the rest get none.
@@ -338,7 +341,7 @@ describe("places after selection", () => {
     expect(await getSelectionSummary(cohort.intakeId)).toEqual({ quota: 2, heldPlaces: 1, freePlaces: 1 });
     // Without a waitlist the next-ranked applicant stays rejected.
     const next = await prisma.application.findUniqueOrThrow({ where: { id: cohort.people[2].applicationId } });
-    expect(next).toMatchObject({ status: "REJECTED", rank: null });
+    expect(next).toMatchObject({ status: "REJECTED", rank: null, rejectedAtStage: null });
   });
 
   it("treats a lapsed offer as an unfilled place, without any scheduled job", async () => {
@@ -366,6 +369,18 @@ describe("places after selection", () => {
   });
 });
 
+describe("rejection analytics", () => {
+  it("counts a failed interview under Interview and a pass outside the quota under Final selection", async () => {
+    const cohort = await confirmedSelection(6, 2, [5]);
+    await signInAsRecruiter(cohort);
+    const { rejections } = await getBranchAnalytics({ year: "all" });
+    expect(Object.fromEntries(rejections.map((entry) => [entry.point, entry.count]))).toMatchObject({
+      INTERVIEW: 1,
+      FINAL_SELECTION: 3,
+    });
+  });
+});
+
 describe("what applicants see", () => {
   it("shows the offer and outcome but never rank, points or scores", async () => {
     const cohort = await confirmedSelection();
@@ -375,7 +390,11 @@ describe("what applicants see", () => {
     signInAs(cohort.people[5].userId);
     const rejected = await getMyProgress(cohort.people[5].applicationId);
     expect(rejected).toMatchObject({ status: "REJECTED", rejectedAtStage: "INTERVIEW" });
-    const shown = JSON.stringify([selected, rejected]);
+    // Passed every stage but ranked outside the quota: told "not selected", not that a stage was failed
+    signInAs(cohort.people[2].userId);
+    const notRanked = await getMyProgress(cohort.people[2].applicationId);
+    expect(notRanked).toMatchObject({ status: "REJECTED", rejectedAtStage: null });
+    const shown = JSON.stringify([selected, rejected, notRanked]);
     expect(shown).not.toMatch(/rank|points|score/i);
   });
 });
