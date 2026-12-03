@@ -30,8 +30,13 @@ export interface StoryDetail {
   outsideWork: string[];
   whatsNext: string;
   advice: string;
-  /** A second photo of them at work. Until the owner supplies it the page shows an empty frame. */
-  workImage?: { src: string; alt: string };
+  /**
+   * A second photo of them at work. Until the owner supplies it the page shows an empty frame. The photos come in
+   * mixed shapes and the frame is 16:10, so `position` (CSS object-position) keeps the person in the crop. The
+   * caption gives the scene's context and is written to differ from the alt text, so screen readers do not hear the
+   * same sentence twice. `zoom` enlarges a photo whose subject stands small in the scene, scaling from `position`.
+   */
+  workImage?: { src: string; alt: string; position: string; zoom?: number; caption: string };
 }
 
 export const STORY_DETAILS: Record<string, StoryDetail> = {
@@ -72,6 +77,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to take on a bigger planning role in the next few years and, one day, teach new intelligence officers. I also want to improve my Mandarin, which I started learning last year and am still terrible at.",
     advice:
       "Read widely and get comfortable saying what you think out loud. Analysis is only useful if you can explain it clearly to someone in a hurry.",
+    workImage: { src: "/stories/army-ariana-work.jpg", alt: "Ariana leading a briefing in an operations room, standing beside a table of maps while her team listens.", position: "center 35%", caption: "Ariana briefing her team in the operations room before an exercise." },
   },
   kamarudin: {
     quote: "Up there, the plan only works if every number on my chart is right.",
@@ -109,6 +115,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I hope to become an instructor full time. Teaching young navigators is the part of the job that makes me proudest, and I would like to do more of it.",
     advice:
       "Keep your maths sharp and learn to stay calm when something changes at the last minute. Both matter more than you expect.",
+    workImage: { src: "/stories/af-kamarudin-work.jpg", alt: "Kamarudin in a flight suit and helmet, checking the cockpit displays of a fighter jet.", position: "center 40%", caption: "Kamarudin running through cockpit checks before a training sortie." },
   },
   khairul: {
     quote: "A ship is a small town at sea, and everyone in it depends on everyone else.",
@@ -145,6 +152,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I hope to command a ship of my own one day. Before that, I want to spend time ashore training new officers, so I can pass on what my chief taught me.",
     advice:
       "Listen to the senior sailors. They have seen most problems before, and they will teach you if you show you want to learn.",
+    workImage: { src: "/stories/navy-khairul-whites-work.jpg", alt: "Khairul in white ceremonial uniform speaking at a lectern on the quayside, with personnel in formation and warships at sea behind.", position: "center 40%", caption: "Khairul addressing the ship's company at a ceremony on the quayside." },
   },
   marina: {
     quote: "When someone is hurt, the first few minutes count. I want to be ready for them.",
@@ -181,6 +189,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to finish my diploma and keep growing as a medic, maybe one day as a trainer for new medical assistants.",
     advice:
       "Stay fit and stay calm. Patients take their cue from you, so if you are steady, they feel safer.",
+    workImage: { src: "/stories/army-marina-work.jpg", alt: "Marina checking a soldier's arm in a field medical tent.", position: "center 35%", caption: "Marina checking a soldier in the field medical tent." },
   },
   "ryu-tao": {
     quote:
@@ -219,6 +228,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to train further in emergency medicine and, eventually, help shape how the Army trains its medical teams.",
     advice:
       "Finish your studies well and keep yourself fit. A military doctor still has to march, carry kit and think clearly when tired.",
+    workImage: { src: "/stories/army-ryu-tao-work.jpg", alt: "Ryu Tao kneeling on dusty ground, bandaging the leg of an injured soldier during a field exercise.", position: "center 35%", caption: "Ryu Tao treating a \"casualty\" during a field medical exercise." },
   },
   hakim: {
     quote: "Our team only hits the target when every person does their part, every time.",
@@ -255,6 +265,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to lead my own gun team one day and keep teaching the young ones. I also want to take my wife to see the sea at home properly, without the arguments.",
     advice:
       "Do not worry if school was not your best thing. Be fit, be on time and listen. The Army will teach you the rest if you want to learn.",
+    workImage: { src: "/stories/army-hakim-work.jpg", alt: "Hakim in ear protection, working the breech of an artillery gun at a field position.", position: "center 35%", caption: "Hakim loading the gun during a live-firing exercise." },
   },
   ilham: {
     quote: "Standing watch at night, you realise how much the ship trusts you.",
@@ -291,6 +302,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to qualify for a specialist trade on board. I am interested in navigation equipment. I also want to save enough to help my parents open a second stall.",
     advice:
       "Learn to swim well before you apply, and do not be afraid of being seasick. Everyone is at the start. What matters is that you keep going.",
+    workImage: { src: "/stories/navy-ilham-wide-work.jpg", alt: "Ilham on the deck of a grey ship at sea, working a steel wire on its drum.", position: "center", caption: "Ilham checking a wire on deck during his daily rounds at sea." },
   },
   zul: {
     quote: "Under the water it is quiet, but your mind has to be working the whole time.",
@@ -327,6 +339,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to become a dive instructor and help train the next group of divers. I want to teach them to stay calm, because that is what keeps everyone alive.",
     advice:
       "Get comfortable in the water long before you apply: swim, snorkel, learn to relax. And learn to control your fear. Strength helps, but calm is what gets you through.",
+    workImage: { src: "/stories/navy-zul-portrait-work.jpg", alt: "Zul underwater in full diving gear, swimming above a reef.", position: "center 55%", caption: "Zul on a training dive, checking the seabed." },
   },
   nur: {
     quote: "At sea, the nearest hospital can be days away. That makes our team important.",
@@ -363,6 +376,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to keep developing my skills in emergency care and maybe, in the future, train other medical assistants for life at sea.",
     advice:
       "If you want to work in medicine and you want adventure, this is a good path. Be ready to learn constantly and to stay calm when things go wrong.",
+    workImage: { src: "/stories/navy-nur-work.jpg", alt: "Nur in gloves, preparing equipment beside a donor at a blood donation drive.", position: "center 40%", caption: "Nur at a blood donation drive run by the Navy medical team." },
   },
   farah: {
     quote: "The first time I flew solo, I knew I had found the right job.",
@@ -399,6 +413,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to keep growing as a pilot and, one day, become a flight instructor. I would also love to fly in an aerial display team.",
     advice:
       "Study hard, keep fit and be honest about your mistakes. Pilots are not people who never make mistakes; they are people who learn from them fast.",
+    workImage: { src: "/stories/af-farah-pilot-work.jpg", alt: "Farah in helmet and oxygen mask, seated in the cockpit of a fighter jet.", position: "center 40%", caption: "Farah in the cockpit, ready for take-off." },
   },
   ahmad: {
     quote: "Every aircraft that takes off safely has my team's work in it.",
@@ -435,6 +450,7 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to take more advanced qualifications and become a senior supervisor, so I can help train the next generation of technicians.",
     advice:
       "If you like fixing things, this is a great career. But be patient and careful. In aviation, being careful matters more than being fast.",
+    workImage: { src: "/stories/af-ahmad-work.jpg", alt: "Ahmad sharing a laugh with two pilots beside a fighter jet in a hangar.", position: "center 40%", caption: "Ahmad with the pilots after handing over an aircraft that is ready to fly." },
   },
   "mei-xia": {
     quote: "From the tower, I can see the whole picture. Keeping it safe is my job.",
@@ -471,5 +487,6 @@ export const STORY_DETAILS: Record<string, StoryDetail> = {
       "I want to qualify for more complex controller positions and, later, become an instructor. I enjoy teaching people how to stay calm.",
     advice:
       "If you are calm, organised and good at thinking about many things at once, consider air traffic control. It is a job where your voice keeps people safe.",
+    workImage: { src: "/stories/af-mei-xia-wide-work.jpg", alt: "Mei Xia on the flight line wearing a headset, with a fighter jet and the control tower behind her.", position: "center 80%", zoom: 1.4, caption: "Mei Xia on the flight line, where she sometimes goes to see the aircraft she guides from the tower." },
   },
 };

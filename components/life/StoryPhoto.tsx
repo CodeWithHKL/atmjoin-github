@@ -8,7 +8,18 @@ export function StoryPhoto({ image, name }: { image: StoryDetail["workImage"]; n
     <figure>
       {image ? (
         <div className="relative aspect-[16/10] overflow-hidden border border-(--line)">
-          <Image src={image.src} alt={image.alt} fill sizes="(min-width: 768px) 48rem, 100vw" className="object-cover" />
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            sizes="(min-width: 768px) 48rem, 100vw"
+            className="object-cover"
+            style={{
+              objectPosition: image.position,
+              transform: image.zoom ? `scale(${image.zoom})` : undefined,
+              transformOrigin: image.position,
+            }}
+          />
         </div>
       ) : (
         <div className="flex aspect-[16/10] flex-col items-center justify-center gap-3 border-2 border-dashed border-(--line) bg-(--sub) text-(--muted)">
@@ -16,7 +27,9 @@ export function StoryPhoto({ image, name }: { image: StoryDetail["workImage"]; n
           <span className="text-sm font-semibold uppercase tracking-wider">Photo coming soon</span>
         </div>
       )}
-      <figcaption className="mt-2 text-sm text-(--muted)">{`${name} at work.`}</figcaption>
+      <figcaption className="mt-2 text-sm text-(--muted)">
+        {image?.caption ?? `${name} at work.`}
+      </figcaption>
     </figure>
   );
 }
