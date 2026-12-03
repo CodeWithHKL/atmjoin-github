@@ -520,3 +520,22 @@ describe("the application's copy of the profile", () => {
     ).resolves.toBeTruthy();
   });
 });
+
+describe("stored intake times", () => {
+  it("stores the open and close times as the true instants, whatever the database's own time zone", async () => {
+    const recruiter = await createRecruiter("ARMY", "times");
+    signInAs(recruiter.id);
+    const created = await createIntake(
+      intakeInput({ title: "Midnight drive", opensAt: "2027-01-01T00:00", closesAt: "2027-01-31T23:59" }),
+      { acknowledgeOverlap: true },
+    );
+    if (!created.ok) throw new Error(`create failed: ${created.error}`);
+    // Read in UTC on the database side, so the check does not depend on how the app's connection reads it back
+    const [stored] = await prisma.$queryRaw<{ opens: string; closes: string }[]>`
+      SELECT to_char("opensAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI') AS opens,
+             to_char("closesAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI') AS closes
+      FROM "Intake" WHERE id = ${created.intakeId}`;
+    // 00:00 on 1 January 2027 in Malaysia is 16:00 on 31 December 2026 in UTC
+    expect(stored).toEqual({ opens: "2026-12-31T16:00", closes: "2027-01-31T15:59" });
+  });
+});

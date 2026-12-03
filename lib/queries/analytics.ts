@@ -76,7 +76,7 @@ export async function getIntakeAnalytics(intakeId: string, clock: Clock = system
     FROM "Application" a WHERE a."intakeId" = ${intake.id} AND a.status = 'REJECTED'
     GROUP BY a."rejectedAtStage"`;
   const days = await prisma.$queryRaw<{ day: string; count: number }[]>`
-    SELECT to_char((a."appliedAt" AT TIME ZONE ${TIME_ZONE})::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
+    SELECT to_char(((a."appliedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
     FROM "Application" a WHERE a."intakeId" = ${intake.id}
     GROUP BY 1 ORDER BY 1`;
 
@@ -145,7 +145,7 @@ export async function getBranchAnalytics(rawFilters: unknown, clock: Clock = sys
     WHERE i.branch = ${branch}::"Branch" AND a.status = 'REJECTED'
     GROUP BY a."rejectedAtStage"`;
   const days = await prisma.$queryRaw<{ day: string; count: number }[]>`
-    SELECT to_char((a."appliedAt" AT TIME ZONE ${TIME_ZONE})::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
+    SELECT to_char(((a."appliedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
     FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
     WHERE i.branch = ${branch}::"Branch"
     GROUP BY 1 ORDER BY 1`;

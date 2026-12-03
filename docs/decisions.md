@@ -367,3 +367,9 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 ## 2026-12-03 (No status filter on the branch-wide Applicants list)
 - The recruiter's Applicants page and the super admin's `/admin/applicants` lose the Status filter. The list is one row per person, and a person can hold applications in several states, so filtering people by one application's status was confusing (the row's badge changed with the filter). Status stays filterable on each intake's own Applicants page.
 - Rows are unchanged: each shows the person's latest application within the other filters (track, intake, year, search), newest application first. A `status` left in an old URL is ignored. Owner approved 2026-12-03.
+
+## 2026-12-03 (Database time zone fix)
+- Bug found while building the analytics year filter: the Prisma pg adapter sends times without a time zone, so on a PostgreSQL server set to Malaysia time the intake open and close times (the only timestamptz columns) were stored 8 hours early. The app read them back with the same shift, so pages looked right, but intakes converted by the 2026-10-30 migration showed 08:00 / 07:59, and raw SQL that reads those columns gave wrong years.
+- Fix: every Prisma client (app and seed) is built with `createDbAdapter` in `lib/db-adapter.ts`, which runs the database session in UTC. The pages still show Malaysia time (lib/clock). An integration test checks the raw stored instant.
+- Also fixed: the daily applications charts (recruiter, intake and super admin analytics) counted each application on its UTC day; they now use its Malaysia day.
+- The dev database was reset and re-seeded (owner approved 2026-12-03), since the wrong and the correct stored times could not be told apart. The bulk demo was reloaded at the Interview stage (selection not confirmed).

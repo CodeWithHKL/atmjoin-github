@@ -121,4 +121,15 @@ describe("branch analytics", () => {
     expect(first.intakes.items).toHaveLength(10);
     expect(second.intakes.items).toHaveLength(2);
   });
+
+  it("counts each application on its Malaysia calendar day", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    const intake = await publishedIntake(recruiter.id, "Early hours drive");
+    await applyAs("e1", intake);
+    // 02:00 on 1 March 2026 in Malaysia is still 28 February in UTC
+    await prisma.application.updateMany({ where: { intakeId: intake }, data: { appliedAt: new Date("2026-02-28T18:00:00Z") } });
+
+    signInAs(recruiter.id);
+    expect((await getBranchAnalytics({})).daily[0]).toMatchObject({ day: "2026-03-01", count: 1 });
+  });
 });

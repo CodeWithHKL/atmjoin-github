@@ -97,7 +97,7 @@ export async function getAdminAnalytics(
       AND i."opensAt" >= ${start} AND i."opensAt" < ${end} AND i.track::text = ANY(${tracks}::text[])
     GROUP BY i.branch, a."rejectedAtStage"`;
   const dayRows = await prisma.$queryRaw<{ branch: Branch; day: string; count: number }[]>`
-    SELECT i.branch, to_char((a."appliedAt" AT TIME ZONE ${TIME_ZONE})::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
+    SELECT i.branch, to_char(((a."appliedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::date, 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
     FROM "Application" a JOIN "Intake" i ON i.id = a."intakeId"
     WHERE i.branch::text = ANY(${selected}::text[]) AND i."opensAt" >= ${start} AND i."opensAt" < ${end} AND i.track::text = ANY(${tracks}::text[])
     GROUP BY i.branch, 2 ORDER BY 2`;

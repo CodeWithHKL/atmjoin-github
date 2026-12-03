@@ -1,17 +1,17 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Branch, type RequirementItem, type Track } from "../generated/prisma/client";
 import { BCRYPT_ROUNDS } from "../lib/config";
 import { fromMalaysiaDateTime } from "../lib/clock";
 import { nextCode } from "../lib/codes";
+import { createDbAdapter } from "../lib/db-adapter";
 
 // Fake data only. Every demo account shares this password.
 const DEMO_PASSWORD = "Demo-Passw0rd!";
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL is not set");
+const prisma = new PrismaClient({ adapter: createDbAdapter(connectionString) });
 
 const STAGES = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL", "INTERVIEW"] as const;
 
