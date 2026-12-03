@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./", import.meta.url)) } },
   test: {
     environment: "node",
-    include: ["scripts/demo-data.demo.ts", "scripts/demo-documents.demo.ts", "scripts/demo-bulk.demo.ts"],
+    include: ["scripts/demo-data.demo.ts", "scripts/demo-documents.demo.ts", "scripts/demo-bulk.demo.ts", "scripts/demo-showcase.demo.ts"],
     setupFiles: ["tests/integration/setup.ts"],
     testTimeout: 300_000,
   },
