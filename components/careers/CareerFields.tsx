@@ -3,7 +3,7 @@ import { SPECIALIST_ROLES } from "./data";
 
 export function CareerFields() {
   return (
-    <section id="specialist-roles" className="scroll-mt-24 px-6 py-16 sm:px-8 lg:px-12 lg:py-20">
+    <section id="specialist-roles" className="scroll-mt-24 border-t border-(--line) px-6 py-16 sm:px-8 lg:px-12 lg:py-20">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 max-w-3xl">
           <h2 className="font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">

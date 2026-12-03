@@ -32,11 +32,12 @@ const CARDS = BRANCHES.map((b) => ({
   ...CARD_PHOTOS[b.slug],
 }));
 
-// "exclude" hides one branch (used on a branch page to show only the others)
-export function BranchCards({ exclude }: { exclude?: string }) {
+// "exclude" hides one branch (used on a branch page to show only the others). "divided" draws a
+// top line where the cards follow another plain section; on the landing page they sit under the hero.
+export function BranchCards({ exclude, divided = false }: { exclude?: string; divided?: boolean }) {
   const cards = CARDS.filter((c) => c.slug !== exclude);
   return (
-    <section className="px-6 py-20 sm:px-8 lg:px-12">
+    <section className={`px-6 py-20 sm:px-8 lg:px-12 ${divided ? "border-t border-(--line)" : ""}`}>
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 max-w-3xl">
           <RevealHeading

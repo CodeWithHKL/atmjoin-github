@@ -39,7 +39,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
       <Pathway branch={branch} />
       <BranchStories branch={branch.slug} branchName={branch.name} />
       <IntakeCards branch={branch.slug} />
-      <BranchCards exclude={branch.slug} />
+      <BranchCards exclude={branch.slug} divided />
       <FindYourFit />
     </>
   );

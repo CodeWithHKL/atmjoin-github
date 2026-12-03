@@ -27,7 +27,7 @@ const LEGAL = [
 // Fixed dark in both themes, so it reads as the end of the page
 export function Footer() {
   return (
-    <footer className="bg-(--footer) px-6 pb-8 pt-16 text-(--on-dark) sm:px-8 lg:px-12">
+    <footer className="border-t border-(--band-edge) bg-(--footer) px-6 pb-8 pt-16 text-(--on-dark) sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
           {COLUMNS.map((col, i) => (

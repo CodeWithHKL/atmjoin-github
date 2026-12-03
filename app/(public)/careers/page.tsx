@@ -47,7 +47,7 @@ export default function CareersPage() {
       <TrackCards />
       <IntakeCards />
       <CareerFields />
-      <BranchCards />
+      <BranchCards divided />
       <ProcessStepper />
       <FindYourFit />
     </>
