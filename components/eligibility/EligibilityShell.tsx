@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { RevealHeading } from "@/components/site/RevealHeading";
 import { EligibilityNav } from "./EligibilityNav";
 
 // Header band plus a two-column body (side navigation + content), shared by the Eligibility detail pages
@@ -38,9 +39,11 @@ export function EligibilityShell({
               </li>
             </ol>
           </nav>
-          <h1 className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            {title}
-          </h1>
+          <RevealHeading
+            as="h1"
+            className="mt-6 font-(family-name:--font-rajdhani) text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl"
+            text={title}
+          />
           <p className="mt-4 max-w-2xl text-base text-(--on-dark)/80 sm:text-lg">{intro}</p>
         </div>
       </section>

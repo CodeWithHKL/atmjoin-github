@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { RevealHeading } from "@/components/site/RevealHeading";
 import type { BranchInfo } from "./data";
 
 // Shorter than the landing hero: photo, emblem, name, tagline and the two main actions
@@ -57,9 +58,11 @@ export function BranchHero({ branch: b }: { branch: BranchInfo }) {
             <p className="font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--on-dark)/80">
               {b.abbr}
             </p>
-            <h1 className="font-(family-name:--font-rajdhani) text-6xl font-bold uppercase leading-none tracking-tight sm:text-7xl lg:text-8xl">
-              {b.name}
-            </h1>
+            <RevealHeading
+              as="h1"
+              className="font-(family-name:--font-rajdhani) text-6xl font-bold uppercase leading-none tracking-tight sm:text-7xl lg:text-8xl"
+              text={b.name}
+            />
           </div>
         </div>
 
