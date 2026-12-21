@@ -131,7 +131,7 @@ export async function StageWorklist({
                               href={`/recruiter/intakes/${intake.id}/applicants/${row.applicationId}`}
                               className="nd-sub font-semibold"
                             >
-                              {messages.recruiter.applicants.open}
+                              {messages.recruiter.applicants.openDocuments}
                             </Link>
                           </p>
                         )}

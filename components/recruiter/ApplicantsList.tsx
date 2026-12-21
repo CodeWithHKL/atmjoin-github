@@ -85,7 +85,14 @@ export async function ApplicantsList({
                     className="flex flex-wrap items-center justify-between gap-3 py-4"
                   >
                     <div>
-                      <p className="font-bold">{row.applicantName}</p>
+                      <p>
+                        <Link
+                          href={`/recruiter/intakes/${intake.id}/applicants/${row.id}`}
+                          className="nd-sub font-bold"
+                        >
+                          {row.applicantName}
+                        </Link>
+                      </p>
                       <p className="text-sm text-(--muted)">
                         {row.code} · {text.stage}:{" "}
                         {messages.stage[row.currentStage as keyof typeof messages.stage]}
@@ -95,6 +102,7 @@ export async function ApplicantsList({
                       <ApplicationStatusBadge status={row.status} />
                       <Link
                         href={`/recruiter/intakes/${intake.id}/applicants/${row.id}`}
+                        aria-label={text.openLabel(row.applicantName)}
                         className="nd-sub text-sm font-semibold"
                       >
                         {text.open}

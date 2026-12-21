@@ -81,7 +81,7 @@ test("a recruiter sees everything that was submitted, declarations included", as
     const recruiter = await recruiterContext.newPage();
     await logInAs(recruiter, "recruiter.army@demo.atmjoin.test");
     await recruiter.goto(`/recruiter/intakes/${intake.id}/applicants`);
-    await recruiter.getByRole("listitem").filter({ hasText: "E2E Person" }).getByRole("link", { name: "View documents" }).click();
+    await recruiter.getByRole("listitem").filter({ hasText: "E2E Person" }).getByRole("link", { name: "View" }).click();
 
     // The submitted details, IC number included, as they were when the applicant applied
     const details = recruiter.getByRole("region", { name: "Details" });
