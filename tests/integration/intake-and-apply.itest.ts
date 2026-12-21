@@ -7,7 +7,7 @@ import { getApplicantSummary, getSubmittedApplicantDetails } from "@/lib/queries
 import { getMyActiveApplicationCount } from "@/lib/queries/applications";
 import { getApplyPanelState, getPublicIntakeDetail, listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { getBranchIntake } from "@/lib/queries/recruiter-intake";
-import { listPublicIntakes } from "@/lib/queries/intakes";
+import { listOpenIntakeCriteria, listPublicIntakes } from "@/lib/queries/intakes";
 import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs, withdrawConfirmed } from "./helpers";
 
 beforeEach(async () => {
@@ -148,6 +148,21 @@ describe("public listing", () => {
     const firstPage = await listPublicIntakes({}, 2);
     expect(firstPage).toMatchObject({ total: 3, pageSize: 2, pageCount: 2 });
     expect(firstPage.items).toHaveLength(2);
+  });
+
+  it("gives Find Your Fit the criteria of intakes open now only, without staff data", async () => {
+    const recruiter = await createRecruiter("ARMY");
+    await publishedIntake(recruiter.id, "Open to 45", { track: "SPECIALIST", ageMax: 45, minCgpa: 2.75, closesAt: "2099-06-30T23:59" });
+    await publishedIntake(recruiter.id, "Opens later", { opensAt: "2098-01-01T00:00", closesAt: "2098-02-01T23:59" });
+    await publishedIntake(recruiter.id, "Closed", { opensAt: "2020-01-01T00:00", closesAt: "2020-02-01T23:59" });
+    signInAs(recruiter.id);
+    await createIntake(intakeInput({ title: "Draft" }), { acknowledgeOverlap: true });
+
+    signInAs(null);
+    const open = await listOpenIntakeCriteria();
+    expect(open.map((intake) => intake.title)).toEqual(["Open to 45"]);
+    expect(open[0]).toMatchObject({ branch: "ARMY", track: "SPECIALIST", ageMax: 45, minCgpa: 2.75, closesAt: "2099-06-30T23:59" });
+    expect(Object.keys(open[0]).sort()).toEqual(["ageMax", "ageMin", "branch", "closesAt", "code", "minCgpa", "minEducation", "title", "track"]);
   });
 });
 

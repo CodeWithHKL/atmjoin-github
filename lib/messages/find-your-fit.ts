@@ -1,5 +1,5 @@
 import type { Branch, EducationLevel, Track } from "@/generated/prisma/enums";
-import type { AgeGroup, CgpaBand, TrackBlocker } from "@/lib/fit";
+import type { TrackBlocker } from "@/lib/fit";
 
 // Text for the Find Your Fit quiz. Option keys match the ids in lib/fit.ts.
 export const findYourFitMessages = {
@@ -12,13 +12,14 @@ export const findYourFitMessages = {
   back: "Back",
   next: "Next",
   seeResult: "See my result",
+  loadingResult: "Working out your result...",
   restart: "Start again",
   progress: (current: number, total: number) => `Question ${current} of ${total}`,
   pickUpTo: (n: number) => `Pick up to ${n}.`,
   pickOne: "Pick one.",
 
   questions: {
-    ageGroup: "How old are you?",
+    age: "How old are you?",
     education: "What is the highest education you have, or will have soon?",
     cgpa: "What is your CGPA?",
     preferredTrack: "Which role sounds most like you?",
@@ -28,24 +29,14 @@ export const findYourFitMessages = {
     team: "What kind of team suits you?",
   },
 
-  ageGroups: {
-    UNDER_18: "Under 18",
-    "18_25": "18 to 25",
-    "26_30": "26 to 30",
-    "31_35": "31 to 35",
-    OVER_35: "Over 35",
-  } satisfies Record<AgeGroup, string>,
+  numberLabel: { age: "Age in years", cgpa: "CGPA (0.00 to 4.00)" },
+  numberError: { age: "Enter your age in whole years, such as 21.", cgpa: "Enter a CGPA from 0.00 to 4.00, such as 3.20." },
 
   education: {
     SPM: "SPM",
     DIPLOMA: "Diploma",
     DEGREE: "Degree",
   } satisfies Record<EducationLevel, string>,
-
-  cgpa: {
-    BELOW: "Below 2.50",
-    AT_OR_ABOVE: "2.50 or above",
-  } satisfies Record<CgpaBand, string>,
 
   preferredTrack: {
     OFFICER: { label: "Lead and plan", hint: "Be responsible for a team. This is the Officer track." },
@@ -100,21 +91,28 @@ export const findYourFitMessages = {
     tracksNote:
       "Based on the usual limits. Each intake sets its own criteria, so check the intake before you apply.",
     eligible: "You meet the usual requirements",
+    eligibleByIntake: (n: number) =>
+      `Outside the usual requirements, but ${n} open ${n === 1 ? "intake fits" : "intakes fit"} your answers`,
     preferredClosed: (preferred: string, suggested: string) =>
       `${preferred} is not open to you yet, so we suggest ${suggested} instead.`,
     noTrack:
       "None of the tracks fits your answers yet. The requirements below show what would change that.",
+    noTrackHere: (branch: string) =>
+      `No ${branch} track fits your answers right now, but another branch has an open intake that does.`,
     blockers: {
       TOO_YOUNG: "You need to be at least 18",
       TOO_OLD: "You are over this track's usual age limit",
       EDUCATION: "Needs a degree",
       CGPA: "Needs a CGPA of 2.50 or above",
     } satisfies Record<TrackBlocker, string>,
-    openNow: (n: number, branch: string, track: string) =>
-      n === 0
-        ? `No ${branch} ${track} intakes are open right now.`
-        : `${n} ${branch} ${track} ${n === 1 ? "intake is" : "intakes are"} open now.`,
-    seeOpen: "See open intakes",
+    openHeading: "Open intakes that fit your answers",
+    openNone: "No open intake fits your answers right now.",
+    openMisses: (n: number, branch: string, track: string) =>
+      `${n} ${branch} ${track} ${n === 1 ? "intake is" : "intakes are"} open, but you do not meet the age, education or CGPA ${n === 1 ? "it asks" : "they ask"} for.`,
+    openShown: (shown: number, total: number) => `Showing the best ${shown} of ${total}.`,
+    openDetails: (branch: string, track: string, ageMin: number, ageMax: number, closes: string) =>
+      `${branch}, ${track}. Age ${ageMin} to ${ageMax}. Closes ${closes}.`,
+    openNote: "Citizenship and documents are checked when you apply.",
     seeAll: "See all intakes",
     exploreBranch: (branch: string) => `Explore the ${branch}`,
     trackRequirements: (track: string) => `${track} requirements`,

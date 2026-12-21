@@ -1,8 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Public page, no account. The open-intake count depends on the dev data, so only its presence is checked.
+// Public page, no account. Matching intakes depend on the dev data, so only the section's presence is checked.
 
 const next = (page: Page) => page.locator("form button[type=submit]").click();
+
+async function type(page: Page, label: RegExp, value: string) {
+  await page.getByLabel(label).fill(value);
+  await next(page);
+}
 
 async function answer(page: Page, labels: (string | RegExp)[]) {
   for (const label of labels) {
@@ -19,10 +24,15 @@ test("a graduate who likes the sea is matched to the Navy and shown where to go 
 
   // Next stays off until something is picked
   await expect(page.locator("form button[type=submit]")).toBeDisabled();
-  await answer(page, ["18 to 25", "Degree"]);
+  // An invalid age shows an error
+  await type(page, /Age in years/, "0");
+  await expect(page.getByText("Enter your age in whole years")).toBeVisible();
+  await type(page, /Age in years/, "22");
+  await answer(page, ["Degree"]);
   // A degree adds the CGPA question, so there are eight
   await expect(page.getByText("Question 3 of 8")).toBeVisible();
-  await answer(page, ["2.50 or above", /Use a professional skill/, "At sea, on ships"]);
+  await type(page, /CGPA \(/, "3.20");
+  await answer(page, [/Use a professional skill/, "At sea, on ships"]);
 
   // Up to two interests: a third option is locked until one is unticked
   await page.getByLabel("Ships and the sea").check();
@@ -35,7 +45,8 @@ test("a graduate who likes the sea is matched to the Navy and shown where to go 
   await expect(page.getByRole("img", { name: "Navy emblem" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Navy: 100% match" })).toBeVisible();
   await expect(page.getByText("It is not your chance of being selected")).toBeVisible();
-  await expect(page.getByText(/Navy Specialist intakes? (is|are) open/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Open intakes that fit your answers" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See all intakes" })).toHaveAttribute("href", "/careers/intakes");
   await expect(page.getByRole("link", { name: "Explore the Navy" })).toHaveAttribute("href", "/branches/navy");
   await expect(page.getByRole("link", { name: "Specialist", exact: true })).toHaveAttribute(
     "href",
@@ -45,13 +56,14 @@ test("a graduate who likes the sea is matched to the Navy and shown where to go 
   // Start again clears the answers
   await page.getByRole("button", { name: "Start again" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.getByLabel("18 to 25")).not.toBeChecked();
+  await expect(page.getByLabel(/Age in years/)).toHaveValue("");
 });
 
 test("someone no track fits is told why, and Back keeps earlier answers", async ({ page }) => {
   await page.goto("/find-your-fit");
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await answer(page, ["26 to 30", "SPM"]);
+  await type(page, /Age in years/, "28");
+  await answer(page, ["SPM"]);
   // Without a degree there is no CGPA question
   await expect(page.getByText("Question 3 of 7")).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();

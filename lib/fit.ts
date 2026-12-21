@@ -8,19 +8,17 @@ import { defaultMaxAge, meetsEducation, trackEducationRule } from "./track-rules
 export const FIT_MIN_AGE = 18;
 export const FIT_MIN_CGPA = 2.5;
 
-export const AGE_GROUPS = ["UNDER_18", "18_25", "26_30", "31_35", "OVER_35"] as const;
-export type AgeGroup = (typeof AGE_GROUPS)[number];
+/** Parses an age in whole years (1 to 99). Returns null if invalid. */
+export function parseAge(typed: string): number | null {
+  const value = typed.trim();
+  return /^[1-9]\d?$/.test(value) ? Number(value) : null;
+}
 
-// The bands line up with the track limits (25, 30, 35), so a band is either inside a limit or past it.
-const AGE_BAND: Record<AgeGroup, { min: number; max: number }> = {
-  UNDER_18: { min: 0, max: FIT_MIN_AGE - 1 },
-  "18_25": { min: 18, max: 25 },
-  "26_30": { min: 26, max: 30 },
-  "31_35": { min: 31, max: 35 },
-  OVER_35: { min: 36, max: Number.POSITIVE_INFINITY },
-};
-
-export type CgpaBand = "BELOW" | "AT_OR_ABOVE";
+/** Parses a CGPA (0.00 to 4.00, decimal point or comma). Returns null if invalid. */
+export function parseCgpa(typed: string): number | null {
+  const value = typed.trim().replace(",", ".");
+  return /^\d(\.\d{1,2})?$/.test(value) && Number(value) <= 4 ? Number(value) : null;
+}
 
 export const FIT_BRANCHES: readonly Branch[] = [Branch.ARMY, Branch.NAVY, Branch.AIR_FORCE];
 export const FIT_TRACKS: readonly Track[] = [Track.OFFICER, Track.ENLISTMENT, Track.SPECIALIST];
@@ -86,22 +84,48 @@ export const FIT_BRANCH_QUESTIONS: readonly FitBranchQuestion[] = [
   },
 ];
 
-export interface FitAnswers {
-  ageGroup: AgeGroup;
+/** Answers that are checked against intake criteria. */
+export interface FitFacts {
+  age: number;
   education: EducationLevel;
-  /** Only asked for a degree; ignored otherwise. */
-  cgpa: CgpaBand | null;
+  /** Null unless the education is a degree. */
+  cgpa: number | null;
+}
+
+export interface FitAnswers extends FitFacts {
   preferredTrack: Track;
   /** Picked option ids per branch question id. */
   branchPicks: Readonly<Record<string, readonly string[]>>;
 }
 
+/** Public criteria of an open intake. */
+export interface OpenIntake {
+  code: string;
+  title: string;
+  branch: Branch;
+  track: Track;
+  ageMin: number;
+  ageMax: number;
+  minEducation: EducationLevel;
+  minCgpa: number | null;
+  /** Malaysia time, YYYY-MM-DDTHH:mm. */
+  closesAt: string;
+}
+
+type FitCriteria = Pick<OpenIntake, "track" | "ageMin" | "ageMax" | "minEducation" | "minCgpa">;
+
 export type TrackBlocker = "TOO_YOUNG" | "TOO_OLD" | "EDUCATION" | "CGPA";
 
 export interface TrackFit {
   track: Track;
+  /** Meets the usual limits. */
   eligible: boolean;
   blockers: TrackBlocker[];
+}
+
+export interface TrackResult extends TrackFit {
+  /** Number of matching open intakes of this track, in any branch. */
+  openMatches: number;
 }
 
 export interface BranchFit {
@@ -115,26 +139,43 @@ export interface BranchFit {
 export interface FitResult {
   /** Best match first. */
   branches: BranchFit[];
-  tracks: TrackFit[];
-  /** The preferred track if eligible, otherwise the first eligible track; null when none fits. */
+  tracks: TrackResult[];
+  /**
+   * The preferred track if it is suitable, otherwise the first suitable one, or null. A track is suitable when the
+   * usual limits are met or an open intake of the best branch matches.
+   */
   suggestedTrack: Track | null;
-  preferredTrackEligible: boolean;
+  /** Open intakes whose criteria fit the answers, best match first. */
+  openMatches: OpenIntake[];
+  /** Number of open intakes of the suggested branch and track that do not match. */
+  openMisses: number;
 }
 
-export function trackFit(track: Track, answers: Pick<FitAnswers, "ageGroup" | "education" | "cgpa">): TrackFit {
+function criteriaBlockers(facts: FitFacts, criteria: FitCriteria): TrackBlocker[] {
   const blockers: TrackBlocker[] = [];
-  const band = AGE_BAND[answers.ageGroup];
-  if (band.max < FIT_MIN_AGE) blockers.push("TOO_YOUNG");
-  if (band.min > defaultMaxAge(track)) blockers.push("TOO_OLD");
-
-  const rule = trackEducationRule(track);
-  // The lowest minimum a track allows is the most generous an intake can be.
-  const lowest = rule.allowedMinimums[0];
-  if (!meetsEducation(answers.education, lowest)) {
+  if (facts.age < criteria.ageMin) blockers.push("TOO_YOUNG");
+  if (facts.age > criteria.ageMax) blockers.push("TOO_OLD");
+  if (!meetsEducation(facts.education, criteria.minEducation)) {
     blockers.push("EDUCATION");
-  } else if (rule.requiresCgpa && answers.cgpa !== "AT_OR_ABOVE") {
+  } else if (
+    trackEducationRule(criteria.track).requiresCgpa &&
+    (facts.cgpa === null || facts.cgpa < (criteria.minCgpa ?? 0))
+  ) {
     blockers.push("CGPA");
   }
+  return blockers;
+}
+
+/** Checks the usual limits of a track. findYourFit checks each intake's own criteria. */
+export function trackFit(track: Track, facts: FitFacts): TrackFit {
+  const blockers = criteriaBlockers(facts, {
+    track,
+    ageMin: FIT_MIN_AGE,
+    ageMax: defaultMaxAge(track),
+    // The lowest minimum a track allows is the most generous an intake can be.
+    minEducation: trackEducationRule(track).allowedMinimums[0],
+    minCgpa: FIT_MIN_CGPA,
+  });
   return { track, eligible: blockers.length === 0, blockers };
 }
 
@@ -179,17 +220,31 @@ export function scoreBranches(
   return fits.sort((a, b) => b.percent - a.percent || tieWeight[b.branch] - tieWeight[a.branch]);
 }
 
-export function findYourFit(answers: FitAnswers): FitResult {
-  const tracks = FIT_TRACKS.map((track) => trackFit(track, answers));
-  const preferred = tracks.find((t) => t.track === answers.preferredTrack);
-  const preferredTrackEligible = preferred?.eligible ?? false;
-  const suggestedTrack = preferredTrackEligible
-    ? answers.preferredTrack
-    : (tracks.find((t) => t.eligible)?.track ?? null);
-  return {
-    branches: scoreBranches(answers.branchPicks),
-    tracks,
-    suggestedTrack,
-    preferredTrackEligible,
-  };
+export function findYourFit(answers: FitAnswers, openIntakes: readonly OpenIntake[]): FitResult {
+  const branches = scoreBranches(answers.branchPicks);
+  const topBranch = branches[0].branch;
+  const matches = openIntakes.filter((intake) => criteriaBlockers(answers, intake).length === 0);
+  const tracks = FIT_TRACKS.map((track) => ({
+    ...trackFit(track, answers),
+    openMatches: matches.filter((intake) => intake.track === track).length,
+  }));
+
+  // Outside the usual limits, a track is suggested only if the best branch has a matching intake
+  const suggestible = tracks.filter(
+    (t) => t.eligible || matches.some((intake) => intake.branch === topBranch && intake.track === t.track),
+  );
+  const suggestedTrack =
+    (suggestible.find((t) => t.track === answers.preferredTrack) ?? suggestible[0])?.track ?? null;
+
+  const branchRank = (intake: OpenIntake) => branches.findIndex((b) => b.branch === intake.branch);
+  const trackRank = (intake: OpenIntake) =>
+    intake.track === suggestedTrack ? 0 : intake.track === answers.preferredTrack ? 1 : 2;
+  const openMatches = matches.sort(
+    (a, b) => branchRank(a) - branchRank(b) || trackRank(a) - trackRank(b) || a.closesAt.localeCompare(b.closesAt),
+  );
+  const openMisses = openIntakes.filter(
+    (intake) => intake.branch === topBranch && intake.track === suggestedTrack && !openMatches.includes(intake),
+  ).length;
+
+  return { branches, tracks, suggestedTrack, openMatches, openMisses };
 }

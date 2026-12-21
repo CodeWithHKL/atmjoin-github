@@ -1,27 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock, Info, UserCheck } from "lucide-react";
+import { TextField } from "@/components/auth/TextField";
 import { RevealHeading } from "@/components/site/RevealHeading";
 import type { LucideIcon } from "lucide-react";
 import { EducationLevel, type Branch } from "@/generated/prisma/enums";
 import {
-  AGE_GROUPS,
   FIT_BRANCH_QUESTIONS,
   FIT_TRACKS,
-  findYourFit,
-  type CgpaBand,
+  parseAge,
+  parseCgpa,
+  scoreBranches,
   type FitAnswers,
+  type OpenIntake,
 } from "@/lib/fit";
 import { messages } from "@/lib/messages/en";
-import type { OpenIntakeCounts } from "@/lib/queries/intakes";
 import { FitResultCard } from "./FitResultCard";
 
 const text = messages.findYourFit;
 const FACT_ICONS: LucideIcon[] = [Clock, UserCheck, Info];
 const EDUCATION_LEVELS = Object.values(EducationLevel);
-const CGPA_BANDS: CgpaBand[] = ["BELOW", "AT_OR_ABOVE"];
+// Questions answered with a typed number; the rest are choices
+const NUMBER_PARSERS = { age: parseAge, cgpa: parseCgpa };
+type NumberId = keyof typeof NUMBER_PARSERS;
 // Photos used only on this page, so the quiz does not repeat what the other pages show.
 // All public domain (U.S. military works) from Wikimedia Commons; sources in docs/decisions.md, 2026-11-29.
 // A recruit on the right of the photo; on desktop the start card moves left so he stays in view
@@ -34,28 +37,31 @@ const BRANCH_IMAGE: Record<Branch, { src: string; position: string }> = {
 
 type Picks = Record<string, string[]>;
 
-interface FitStep {
-  id: keyof typeof text.questions;
+interface ChoiceStep {
+  id: Exclude<keyof typeof text.questions, NumberId>;
   maxPicks: number;
   options: { value: string; label: string; hint?: string }[];
 }
+type FitStep = { id: NumberId; maxPicks: 1; options: null } | ChoiceStep;
 
 // The CGPA question only appears for a degree, so the steps depend on the answers so far.
 function buildSteps(picks: Picks): FitStep[] {
   const hasDegree = picks.education?.[0] === EducationLevel.DEGREE;
   return [
-    { id: "ageGroup", maxPicks: 1, options: AGE_GROUPS.map((g) => ({ value: g, label: text.ageGroups[g] })) },
-    { id: "education", maxPicks: 1, options: EDUCATION_LEVELS.map((e) => ({ value: e, label: text.education[e] })) },
-    ...(hasDegree
-      ? [{ id: "cgpa" as const, maxPicks: 1, options: CGPA_BANDS.map((c) => ({ value: c, label: text.cgpa[c] })) }]
-      : []),
+    { id: "age", maxPicks: 1, options: null },
+    {
+      id: "education",
+      maxPicks: 1,
+      options: EDUCATION_LEVELS.map((e) => ({ value: e, label: text.education[e] })),
+    },
+    ...(hasDegree ? [{ id: "cgpa" as const, maxPicks: 1 as const, options: null }] : []),
     {
       id: "preferredTrack",
       maxPicks: 1,
       options: FIT_TRACKS.map((t) => ({ value: t, ...text.preferredTrack[t] })),
     },
     ...FIT_BRANCH_QUESTIONS.map((q) => ({
-      id: q.id as FitStep["id"],
+      id: q.id as ChoiceStep["id"],
       maxPicks: q.maxPicks,
       options: q.options.map((o) => ({ value: o.id, label: text.options[q.id][o.id] })),
     })),
@@ -64,19 +70,23 @@ function buildSteps(picks: Picks): FitStep[] {
 
 // Turns the picks into typed answers, checking every value against its list; null while incomplete.
 function toAnswers(picks: Picks): FitAnswers | null {
-  const ageGroup = AGE_GROUPS.find((g) => g === picks.ageGroup?.[0]);
+  const age = parseAge(picks.age?.[0] ?? "");
   const education = EDUCATION_LEVELS.find((e) => e === picks.education?.[0]);
   const preferredTrack = FIT_TRACKS.find((t) => t === picks.preferredTrack?.[0]);
-  if (!ageGroup || !education || !preferredTrack) return null;
-  const cgpa = CGPA_BANDS.find((c) => c === picks.cgpa?.[0]) ?? null;
-  const branchPicks = Object.fromEntries(FIT_BRANCH_QUESTIONS.map((q) => [q.id, picks[q.id] ?? []]));
-  return { ageGroup, education, cgpa, preferredTrack, branchPicks };
+  if (age === null || !education || !preferredTrack) return null;
+  // Ignore a CGPA typed before the education answer was changed
+  const cgpa = education === EducationLevel.DEGREE ? parseCgpa(picks.cgpa?.[0] ?? "") : null;
+  const branchPicks = Object.fromEntries(
+    FIT_BRANCH_QUESTIONS.map((q) => [q.id, picks[q.id] ?? []]),
+  );
+  return { age, education, cgpa, preferredTrack, branchPicks };
 }
 
-export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts | null> }) {
+export function FitQuiz({ openIntakes }: { openIntakes: Promise<OpenIntake[] | null> }) {
   const [phase, setPhase] = useState<"intro" | "quiz" | "result">("intro");
   const [stepIndex, setStepIndex] = useState(0);
   const [picks, setPicks] = useState<Picks>({});
+  const [numberError, setNumberError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -85,7 +95,6 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
   const chosen = picks[step.id] ?? [];
   const isLast = stepIndex >= steps.length - 1;
   const answers = phase === "result" ? toAnswers(picks) : null;
-  const result = answers ? findYourFit(answers) : null;
 
   // Move focus to the new heading after each step, so screen readers announce it; not on first load.
   useEffect(() => {
@@ -94,6 +103,7 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
 
   const go = (nextPhase: typeof phase, nextIndex: number) => {
     moved.current = true;
+    setNumberError(null);
     setPhase(nextPhase);
     setStepIndex(nextIndex);
   };
@@ -102,13 +112,16 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
     setPicks((prev) => {
       const current = prev[step.id] ?? [];
       if (step.maxPicks === 1) return { ...prev, [step.id]: [value] };
-      if (current.includes(value)) return { ...prev, [step.id]: current.filter((v) => v !== value) };
+      if (current.includes(value))
+        return { ...prev, [step.id]: current.filter((v) => v !== value) };
       if (current.length >= step.maxPicks) return prev;
       return { ...prev, [step.id]: [...current, value] };
     });
   };
 
-  const background = result ? BRANCH_IMAGE[result.branches[0].branch] : INTRO_IMAGE;
+  const background = answers
+    ? BRANCH_IMAGE[scoreBranches(answers.branchPicks)[0].branch]
+    : INTRO_IMAGE;
 
   return (
     <div
@@ -128,7 +141,9 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-(--fit-scrim)" />
 
-      <div className={`auth-glass w-full p-6 sm:p-10 ${phase === "intro" ? "max-w-xl" : "max-w-2xl"}`}>
+      <div
+        className={`auth-glass w-full p-6 sm:p-10 ${phase === "intro" ? "max-w-xl" : "max-w-2xl"}`}
+      >
         {phase === "intro" && (
           <>
             <RevealHeading
@@ -170,6 +185,10 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
             onSubmit={(e) => {
               e.preventDefault();
               if (chosen.length === 0) return;
+              if (step.options === null && NUMBER_PARSERS[step.id](chosen[0]) === null) {
+                setNumberError(text.numberError[step.id]);
+                return;
+              }
               if (isLast) go("result", stepIndex);
               else go("quiz", stepIndex + 1);
             }}
@@ -201,39 +220,67 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
                   {text.questions[step.id]}
                 </h1>
               </legend>
-              <p className="mt-2 text-sm text-(--glass-muted)">
-                {step.maxPicks === 1 ? text.pickOne : text.pickUpTo(step.maxPicks)}
-              </p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {step.options.map((option) => {
-                  const checked = chosen.includes(option.value);
-                  const full = step.maxPicks > 1 && !checked && chosen.length >= step.maxPicks;
-                  return (
-                    <label
-                      key={option.value}
-                      className={`fit-option flex cursor-pointer items-start gap-3 border-2 p-4 text-(--glass-fg) ${
-                        checked ? "border-(--glass-fg)" : "border-(--glass-field-border)"
-                      } ${full ? "cursor-not-allowed opacity-60" : ""}`}
-                    >
-                      <input
-                        type={step.maxPicks === 1 ? "radio" : "checkbox"}
-                        name={step.id}
-                        value={option.value}
-                        checked={checked}
-                        disabled={full}
-                        onChange={() => toggle(option.value)}
-                        className="mt-1 size-4 shrink-0 accent-(--glass-fg)"
-                      />
-                      <span>
-                        <span className="block font-semibold">{option.label}</span>
-                        {option.hint && (
-                          <span className="mt-1 block text-sm text-(--glass-muted)">{option.hint}</span>
-                        )}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
+              {step.options === null ? (
+                <div className="mt-6 max-w-xs">
+                  <TextField
+                    key={step.id}
+                    id={`fit-${step.id}`}
+                    label={text.numberLabel[step.id]}
+                    tone="glass"
+                    inputMode={step.id === "age" ? "numeric" : "decimal"}
+                    autoComplete="off"
+                    maxLength={step.id === "age" ? 2 : 4}
+                    value={chosen[0] ?? ""}
+                    onChange={(event) => {
+                      const typed = event.target.value;
+                      setNumberError(null);
+                      setPicks((prev) => ({
+                        ...prev,
+                        [step.id]: typed.trim() === "" ? [] : [typed],
+                      }));
+                    }}
+                    error={numberError ?? undefined}
+                  />
+                </div>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-(--glass-muted)">
+                    {step.maxPicks === 1 ? text.pickOne : text.pickUpTo(step.maxPicks)}
+                  </p>
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {step.options.map((option) => {
+                      const checked = chosen.includes(option.value);
+                      const full = step.maxPicks > 1 && !checked && chosen.length >= step.maxPicks;
+                      return (
+                        <label
+                          key={option.value}
+                          className={`fit-option flex cursor-pointer items-start gap-3 border-2 p-4 text-(--glass-fg) ${
+                            checked ? "border-(--glass-fg)" : "border-(--glass-field-border)"
+                          } ${full ? "cursor-not-allowed opacity-60" : ""}`}
+                        >
+                          <input
+                            type={step.maxPicks === 1 ? "radio" : "checkbox"}
+                            name={step.id}
+                            value={option.value}
+                            checked={checked}
+                            disabled={full}
+                            onChange={() => toggle(option.value)}
+                            className="mt-1 size-4 shrink-0 accent-(--glass-fg)"
+                          />
+                          <span>
+                            <span className="block font-semibold">{option.label}</span>
+                            {option.hint && (
+                              <span className="mt-1 block text-sm text-(--glass-muted)">
+                                {option.hint}
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </fieldset>
 
             <div className="mt-8 flex items-center justify-between gap-4">
@@ -257,17 +304,17 @@ export function FitQuiz({ openCounts }: { openCounts: Promise<OpenIntakeCounts |
           </form>
         )}
 
-        {phase === "result" && result && answers && (
-          <FitResultCard
-            result={result}
-            preferredTrack={answers.preferredTrack}
-            openCounts={openCounts}
-            headingRef={headingRef}
-            onRestart={() => {
-              setPicks({});
-              go("intro", 0);
-            }}
-          />
+        {phase === "result" && answers && (
+          <Suspense fallback={<p className="text-(--glass-fg)">{text.loadingResult}</p>}>
+            <FitResultCard
+              answers={answers}
+              openIntakes={openIntakes}
+              onRestart={() => {
+                setPicks({});
+                go("intro", 0);
+              }}
+            />
+          </Suspense>
         )}
       </div>
     </div>

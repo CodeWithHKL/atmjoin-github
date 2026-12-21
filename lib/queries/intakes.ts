@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireRecruiter, requireRole } from "@/lib/auth/authz";
 import { malaysiaNow, systemClock, toMalaysiaDateTime, type Clock } from "@/lib/clock";
 import { prisma } from "@/lib/db";
+import type { OpenIntake } from "@/lib/fit";
 import { intakeVisibility, type IntakeVisibility } from "@/lib/intake-rules";
 import { PAGE_SIZE, buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 import { currentIntakeStage, previousStage, type IntakeCurrentStage } from "@/lib/pipeline";
@@ -103,19 +104,29 @@ export async function listPublicIntakes(
   return buildPage(items, total, filters.page, pageSize);
 }
 
-export type OpenIntakeCounts = Partial<Record<`${Branch}:${Track}`, number>>;
-
-/** Published intakes open right now, counted per branch and track, for the Find Your Fit result. */
-export async function countOpenIntakes(clock: Clock = systemClock): Promise<OpenIntakeCounts> {
+/** Open published intakes with their public criteria, for Find Your Fit. */
+export async function listOpenIntakeCriteria(clock: Clock = systemClock): Promise<OpenIntake[]> {
   const now = clock();
-  const groups = await prisma.intake.groupBy({
-    by: ["branch", "track"],
+  const rows = await prisma.intake.findMany({
     where: { status: "PUBLISHED", opensAt: { lte: now }, closesAt: { gte: now } },
-    _count: { _all: true },
+    orderBy: [{ closesAt: "asc" }, { id: "asc" }],
+    select: {
+      code: true,
+      title: true,
+      branch: true,
+      track: true,
+      ageMin: true,
+      ageMax: true,
+      minEducation: true,
+      minCgpa: true,
+      closesAt: true,
+    },
   });
-  const counts: OpenIntakeCounts = {};
-  for (const g of groups) counts[`${g.branch}:${g.track}`] = g._count._all;
-  return counts;
+  return rows.map((row) => ({
+    ...row,
+    minCgpa: row.minCgpa ? row.minCgpa.toNumber() : null,
+    closesAt: toMalaysiaDateTime(row.closesAt),
+  }));
 }
 
 export interface BranchIntakeRow extends PublicIntakeCard {

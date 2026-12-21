@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { findYourFit, scoreBranches, trackFit, type FitAnswers } from "./fit";
+import { findYourFit, parseAge, parseCgpa, scoreBranches, trackFit, type FitAnswers, type OpenIntake } from "./fit";
 
-const facts = { ageGroup: "18_25", education: "DEGREE", cgpa: "AT_OR_ABOVE" } as const;
+const facts = { age: 22, education: "DEGREE", cgpa: 3.2 } as const;
 
 const answers = (overrides: Partial<FitAnswers> = {}): FitAnswers => ({
   ...facts,
@@ -18,15 +18,18 @@ describe("trackFit", () => {
   });
 
   it("blocks everyone under 18", () => {
-    expect(trackFit("ENLISTMENT", { ...facts, ageGroup: "UNDER_18" }).blockers).toEqual(["TOO_YOUNG"]);
+    expect(trackFit("ENLISTMENT", { ...facts, age: 17 }).blockers).toEqual(["TOO_YOUNG"]);
   });
 
   it("applies each track's own maximum age", () => {
-    const at = (ageGroup: FitAnswers["ageGroup"]) =>
-      (["OFFICER", "ENLISTMENT", "SPECIALIST"] as const).map((t) => trackFit(t, { ...facts, ageGroup }).eligible);
-    expect(at("26_30")).toEqual([true, false, true]);
-    expect(at("31_35")).toEqual([false, false, true]);
-    expect(at("OVER_35")).toEqual([false, false, false]);
+    const at = (age: number) =>
+      (["OFFICER", "ENLISTMENT", "SPECIALIST"] as const).map((t) => trackFit(t, { ...facts, age }).eligible);
+    expect(at(25)).toEqual([true, true, true]);
+    expect(at(26)).toEqual([true, false, true]);
+    expect(at(30)).toEqual([true, false, true]);
+    expect(at(31)).toEqual([false, false, true]);
+    expect(at(35)).toEqual([false, false, true]);
+    expect(at(36)).toEqual([false, false, false]);
   });
 
   it("needs a degree for officer and specialist, but SPM is enough for enlistment", () => {
@@ -38,13 +41,13 @@ describe("trackFit", () => {
   });
 
   it("needs the minimum CGPA for degree tracks only", () => {
-    const low = { ...facts, cgpa: "BELOW" } as const;
+    const low = { ...facts, cgpa: 2.49 } as const;
     expect(trackFit("OFFICER", low).blockers).toEqual(["CGPA"]);
     expect(trackFit("ENLISTMENT", low).eligible).toBe(true);
   });
 
   it("lists every reason at once", () => {
-    expect(trackFit("OFFICER", { ageGroup: "OVER_35", education: "SPM", cgpa: null }).blockers).toEqual([
+    expect(trackFit("OFFICER", { age: 40, education: "SPM", cgpa: null }).blockers).toEqual([
       "TOO_OLD",
       "EDUCATION",
     ]);
@@ -97,20 +100,85 @@ describe("scoreBranches", () => {
 
 describe("findYourFit", () => {
   it("suggests the preferred track when it is open to the person", () => {
-    const result = findYourFit(answers({ preferredTrack: "SPECIALIST" }));
+    const result = findYourFit(answers({ preferredTrack: "SPECIALIST" }), []);
     expect(result.suggestedTrack).toBe("SPECIALIST");
-    expect(result.preferredTrackEligible).toBe(true);
   });
 
   it("falls back to the first eligible track when the preferred one is closed", () => {
-    const result = findYourFit(answers({ education: "SPM", cgpa: null, preferredTrack: "OFFICER" }));
-    expect(result.preferredTrackEligible).toBe(false);
+    const result = findYourFit(answers({ education: "SPM", cgpa: null, preferredTrack: "OFFICER" }), []);
     expect(result.suggestedTrack).toBe("ENLISTMENT");
   });
 
   it("suggests no track when none fits", () => {
-    const result = findYourFit(answers({ ageGroup: "26_30", education: "SPM", cgpa: null }));
+    const result = findYourFit(answers({ age: 28, education: "SPM", cgpa: null }), []);
     expect(result.suggestedTrack).toBeNull();
     expect(result.tracks.every((t) => !t.eligible)).toBe(true);
+  });
+});
+
+describe("findYourFit against the open intakes", () => {
+  const intake = (overrides: Partial<OpenIntake> = {}): OpenIntake => ({
+    code: "INT-ARMY-2026-0001",
+    title: "Army specialists",
+    branch: "ARMY",
+    track: "SPECIALIST",
+    ageMin: 18,
+    ageMax: 45,
+    minEducation: "DEGREE",
+    minCgpa: 2.5,
+    closesAt: "2026-12-31T23:59",
+    ...overrides,
+  });
+  const at40 = answers({ age: 40 });
+  const codes = (fit: ReturnType<typeof findYourFit>) => fit.openMatches.map((match) => match.code);
+
+  it("suggests a track past its usual age limit when an open intake of the best branch accepts that age", () => {
+    expect(findYourFit(at40, []).suggestedTrack).toBeNull();
+    const result = findYourFit(at40, [intake()]);
+    expect(result.suggestedTrack).toBe("SPECIALIST");
+    expect(result.tracks.find((t) => t.track === "SPECIALIST")).toMatchObject({ eligible: false, openMatches: 1 });
+  });
+
+  it("checks the exact age, inclusive at both ends", () => {
+    const matches = (age: number) => findYourFit(answers({ age }), [intake({ ageMin: 21 })]).openMatches.length;
+    expect([20, 21, 45, 46].map(matches)).toEqual([0, 1, 1, 0]);
+  });
+
+  it("lists a match in another branch without naming its track for the best branch", () => {
+    const result = findYourFit(at40, [intake({ branch: "NAVY" })]);
+    expect(result.branches[0].branch).toBe("ARMY");
+    expect(result.suggestedTrack).toBeNull();
+    expect(result.openMatches).toHaveLength(1);
+  });
+
+  it("leaves out an intake stricter than the usual limits, and counts it as a miss", () => {
+    const strict = intake({ minCgpa: 3.5, ageMax: 35 });
+    const result = findYourFit(answers({ preferredTrack: "SPECIALIST" }), [strict]);
+    expect(result).toMatchObject({ suggestedTrack: "SPECIALIST", openMatches: [], openMisses: 1 });
+  });
+
+  it("does not ask an enlistment intake for a CGPA", () => {
+    const enlistment = intake({ track: "ENLISTMENT", minEducation: "SPM", minCgpa: null, ageMax: 25 });
+    expect(findYourFit(answers({ education: "SPM", cgpa: null }), [enlistment]).openMatches).toHaveLength(1);
+  });
+
+  it("orders matches by branch, then the suggested track, then the closing date", () => {
+    const result = findYourFit(answers({ preferredTrack: "SPECIALIST" }), [
+      intake({ code: "NAVY", branch: "NAVY", closesAt: "2026-01-01T00:00" }),
+      intake({ code: "OFFICER", track: "OFFICER", closesAt: "2026-01-01T00:00" }),
+      intake({ code: "LATE" }),
+      intake({ code: "SOON", closesAt: "2026-12-01T23:59" }),
+    ]);
+    expect(codes(result)).toEqual(["SOON", "LATE", "OFFICER", "NAVY"]);
+  });
+});
+
+describe("typed answers", () => {
+  it("reads a whole age from 1 to 99", () => {
+    expect(["21", " 40 ", "0", "05", "21.5", "-3", "100", "abc", ""].map(parseAge)).toEqual([21, 40, null, null, null, null, null, null, null]);
+  });
+
+  it("reads a CGPA from 0.00 to 4.00", () => {
+    expect(["3.2", "2,75", "4.00", "0", "4.01", "3.255", "x", ""].map(parseCgpa)).toEqual([3.2, 2.75, 4, 0, null, null, null, null]);
   });
 });
