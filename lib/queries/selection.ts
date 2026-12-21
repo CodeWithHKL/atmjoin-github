@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { buildPage, pageParamSchema, pageWindow, type Page } from "@/lib/pagination";
 import type { FinalizeBlocker } from "@/lib/pipeline";
 import type { RejectionReason, SelectionDecision } from "@/lib/selection";
-import { evaluateFinalSelection } from "@/lib/selection-data";
+import { evaluateFinalSelection, selectedPoints } from "@/lib/selection-data";
 
 const previewFilterSchema = z.object({
   decision: z.enum(["SELECTED", "REJECTED"]).optional().catch(undefined),
@@ -107,6 +107,7 @@ export interface SelectionRow {
   applicationCode: string;
   applicantName: string;
   rank: number | null;
+  totalPoints: number | null;
   /** PENDING / ACCEPTED / DECLINED / NO_RESPONSE (derived). */
   offer: string | null;
   offerDeadline: string | null;
@@ -136,6 +137,11 @@ export async function listSelection(intakeId: string, rawFilters: unknown): Prom
     }),
     prisma.application.count({ where }),
   ]);
+  const points = await selectedPoints(
+    prisma,
+    intake.id,
+    rows.map((row) => row.id),
+  );
   const items = rows.map((row) => {
     const offerDeadline = row.offerDeadline ? dateOnlyToString(row.offerDeadline) : null;
     return {
@@ -143,6 +149,7 @@ export async function listSelection(intakeId: string, rawFilters: unknown): Prom
       applicationCode: row.code,
       applicantName: row.fullNameAtApply,
       rank: row.rank,
+      totalPoints: points.get(row.id) ?? null,
       offer: effectiveOffer({ offerResponse: row.offerResponse, offerDeadline }, today),
       offerDeadline,
     };

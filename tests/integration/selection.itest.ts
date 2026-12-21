@@ -115,6 +115,12 @@ describe("preview and confirm", () => {
     const confirmed = await finalizeInterview({ intakeId: cohort.intakeId, fingerprint: preview.fingerprint });
     expect(confirmed).toEqual({ ok: true, selected: 2, rejected: 4 });
 
+    // The finalized list shows the same points as the preview
+    const listed = await listSelection(cohort.intakeId, {});
+    const pointsOf = (row: { applicationId: string; totalPoints: number | null }) => [row.applicationId, row.totalPoints];
+    expect(listed?.items.map(pointsOf)).toEqual(preview.rows.items.slice(0, 2).map(pointsOf));
+    expect(listed?.items[0].totalPoints).toBeGreaterThan(listed?.items[1].totalPoints ?? Infinity);
+
     const rows = await prisma.application.findMany({ where: { intakeId: cohort.intakeId }, orderBy: { orderNo: "asc" } });
     expect(rows.map((row) => [row.status, row.rank, row.rejectedAtStage])).toEqual([
       ["SELECTED", 1, null],

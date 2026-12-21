@@ -6,6 +6,7 @@ import {
   selectionFingerprint,
   type Candidate,
   type ScoredDecision,
+  type SelectionRules,
 } from "@/lib/selection";
 import { loadStageFacts } from "@/lib/stage-data";
 
@@ -15,6 +16,31 @@ export type SelectionEvaluation =
   | { blockers: FinalizeBlocker[] }
   | { blockers: []; decisions: ScoredDecision[]; fingerprint: string };
 
+const RULE_FIELDS = {
+  track: true,
+  quota: true,
+  weightAcademic: true,
+  weightAptitude: true,
+  weightPhysical: true,
+  weightInterview: true,
+  benchmarks: true,
+} satisfies Prisma.IntakeSelect;
+
+type RuleIntake = Prisma.IntakeGetPayload<{ select: typeof RULE_FIELDS }>;
+
+function selectionRules(intake: RuleIntake): SelectionRules {
+  return {
+    track: intake.track,
+    weights: {
+      academic: intake.weightAcademic,
+      aptitude: intake.weightAptitude,
+      physical: intake.weightPhysical,
+      interview: intake.weightInterview,
+    },
+    quota: intake.quota,
+  };
+}
+
 /**
  * Checks the Interview finalize gate and, if it passes, computes the proposed selection.
  * The preview and the confirming transaction both call this, so what the recruiter saw
@@ -23,17 +49,7 @@ export type SelectionEvaluation =
 export async function evaluateFinalSelection(client: Client, intakeId: string, now: string): Promise<SelectionEvaluation> {
   const intake = await client.intake.findUniqueOrThrow({
     where: { id: intakeId },
-    select: {
-      track: true,
-      quota: true,
-      closesAt: true,
-      weightAcademic: true,
-      weightAptitude: true,
-      weightPhysical: true,
-      weightInterview: true,
-      benchmarks: true,
-      stages: { select: { stage: true, finalizedAt: true } },
-    },
+    select: { ...RULE_FIELDS, closesAt: true, stages: { select: { stage: true, finalizedAt: true } } },
   });
 
   const finalized = (stage: string) => intake.stages.some((row) => row.stage === stage && row.finalizedAt !== null);
@@ -48,8 +64,41 @@ export async function evaluateFinalSelection(client: Client, intakeId: string, n
   });
   if (blockers.length > 0) return { blockers };
 
+  const candidates = await loadCandidates(
+    client,
+    { intakeId, status: "IN_PROGRESS", currentStage: "INTERVIEW" },
+    intake.benchmarks,
+  );
+  const decisions = computeFinalSelection(candidates, selectionRules(intake));
+  return { blockers: [], decisions, fingerprint: selectionFingerprint(decisions) };
+}
+
+/**
+ * Total points of selected applications, by application id. Points are not stored, but their inputs are locked
+ * after selection, so recomputing them gives the confirmed values.
+ */
+export async function selectedPoints(
+  client: Client,
+  intakeId: string,
+  applicationIds: string[],
+): Promise<Map<string, number>> {
+  const intake = await client.intake.findUniqueOrThrow({ where: { id: intakeId }, select: RULE_FIELDS });
+  const candidates = await loadCandidates(
+    client,
+    { intakeId, id: { in: applicationIds }, status: "SELECTED" },
+    intake.benchmarks,
+  );
+  const scored = computeFinalSelection(candidates, selectionRules(intake));
+  return new Map(scored.map((entry) => [entry.id, entry.totalPoints]));
+}
+
+async function loadCandidates(
+  client: Client,
+  where: Prisma.ApplicationWhereInput,
+  benchmarks: RuleIntake["benchmarks"],
+): Promise<Candidate[]> {
   const rows = await client.application.findMany({
-    where: { intakeId, status: "IN_PROGRESS", currentStage: "INTERVIEW" },
+    where,
     select: {
       id: true,
       orderNo: true,
@@ -70,10 +119,10 @@ export async function evaluateFinalSelection(client: Client, intakeId: string, n
   });
 
   const earlierStages = ["VERIFICATION", "APTITUDE", "MEDICAL", "PHYSICAL"] as const;
-  const candidates: Candidate[] = rows.map((row) => {
+  return rows.map((row) => {
     const result = (stage: string) => row.results.find((candidate) => candidate.stage === stage);
     const physical = result("PHYSICAL");
-    const benchmark = intake.benchmarks.find((candidate) => candidate.gender === row.genderAtApply);
+    const benchmark = benchmarks.find((candidate) => candidate.gender === row.genderAtApply);
     if (!benchmark) throw new Error("Intake is missing a benchmark for the applicant's gender");
     return {
       id: row.id,
@@ -90,16 +139,4 @@ export async function evaluateFinalSelection(client: Client, intakeId: string, n
       benchmark,
     };
   });
-
-  const decisions = computeFinalSelection(candidates, {
-    track: intake.track,
-    weights: {
-      academic: intake.weightAcademic,
-      aptitude: intake.weightAptitude,
-      physical: intake.weightPhysical,
-      interview: intake.weightInterview,
-    },
-    quota: intake.quota,
-  });
-  return { blockers: [], decisions, fingerprint: selectionFingerprint(decisions) };
 }

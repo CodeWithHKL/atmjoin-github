@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatDate } from "@/components/careers/intakes";
 import { PageNav } from "@/components/portal/PageNav";
 import { firstParam, type SearchParams } from "@/components/portal/search-params";
@@ -46,42 +47,55 @@ export async function SelectionFinalized({ intakeId, query }: { intakeId: string
         {text.selectedTab}
       </h3>
 
+      <p className="mt-1 max-w-2xl text-sm text-(--muted)">{text.proposedNote}</p>
+
       {result.items.length === 0 ? (
         <p className="mt-6 text-(--muted)">{text.empty}</p>
       ) : (
-        <table className="mt-6 w-full text-left">
-          <thead>
-            <tr className="border-b border-(--line) text-sm text-(--muted)">
-              <th scope="col" className="py-2 pr-4">
-                {text.rank}
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                Name
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                {text.offer}
-              </th>
-              <th scope="col" className="py-2">
-                {text.offerDeadline}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.items.map((row) => (
-              <tr key={row.applicationId} className="border-b border-(--line)">
-                <td className="py-3 pr-4">{row.rank ?? "-"}</td>
-                <td className="py-3 pr-4">
-                  <span className="font-semibold">{row.applicantName}</span>
-                  <span className="ml-2 text-sm text-(--muted)">{row.applicationCode}</span>
-                </td>
-                <td className="py-3 pr-4">
-                  {row.offer ? (text.offerState[row.offer] ?? row.offer) : "-"}
-                </td>
-                <td className="py-3">{row.offerDeadline ? formatDate(row.offerDeadline) : "-"}</td>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b border-(--line) text-sm text-(--muted)">
+                <th scope="col" className="py-2 pr-4">
+                  {text.rank}
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Name
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  {text.points}
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  {text.offer}
+                </th>
+                <th scope="col" className="py-2">
+                  {text.offerDeadline}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {result.items.map((row) => (
+                <tr key={row.applicationId} className="border-b border-(--line)">
+                  <td className="py-3 pr-4">{row.rank ?? "-"}</td>
+                  <td className="py-3 pr-4">
+                    <Link
+                      href={`/recruiter/intakes/${intakeId}/applicants/${row.applicationId}`}
+                      className="nd-sub font-semibold"
+                    >
+                      {row.applicantName}
+                    </Link>
+                    <span className="ml-2 text-sm text-(--muted)">{row.applicationCode}</span>
+                  </td>
+                  <td className="py-3 pr-4">{row.totalPoints?.toFixed(2) ?? "-"}</td>
+                  <td className="py-3 pr-4">
+                    {row.offer ? (text.offerState[row.offer] ?? row.offer) : "-"}
+                  </td>
+                  <td className="py-3">{row.offerDeadline ? formatDate(row.offerDeadline) : "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <PageNav
         page={result.page}

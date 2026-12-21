@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { firstParam, type SearchParams } from "@/components/portal/search-params";
@@ -99,7 +100,12 @@ export async function SelectionPreview({
                 <tr key={row.applicationId} className="border-b border-(--line)">
                   <td className="py-3 pr-4">{row.rank ?? "-"}</td>
                   <td className="py-3 pr-4">
-                    <span className="font-semibold">{row.applicantName}</span>
+                    <Link
+                      href={`/recruiter/intakes/${intakeId}/applicants/${row.applicationId}`}
+                      className="nd-sub font-semibold"
+                    >
+                      {row.applicantName}
+                    </Link>
                     <span className="ml-2 text-sm text-(--muted)">{row.applicationCode}</span>
                   </td>
                   <td className="py-3 pr-4">{row.totalPoints.toFixed(2)}</td>
