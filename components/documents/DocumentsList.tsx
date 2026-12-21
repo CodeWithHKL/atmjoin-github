@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Track, type DocumentKind } from "@/generated/prisma/enums";
 import { requireApplicant } from "@/lib/auth/authz";
-import { CATALOGUE_DOCUMENT_KINDS, requiredDocumentKinds } from "@/lib/documents";
+import { CATALOGUE_DOCUMENT_KINDS, MAX_DOCUMENTS_PER_APPLICANT, requiredDocumentKinds } from "@/lib/documents";
 import { messages } from "@/lib/messages/en";
 import { listMyDocuments } from "@/lib/queries/documents";
 import { UploadForm } from "./DocumentActions";
@@ -87,6 +87,7 @@ export async function DocumentsList() {
         <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
           {text.otherTitle}
         </h2>
+        <p className="mt-1 max-w-2xl text-sm text-(--muted)">{text.otherIntro(MAX_DOCUMENTS_PER_APPLICANT)}</p>
         <div className="mt-4 border-y border-(--line) py-5">
           {others.length > 0 ? (
             <ul className="space-y-3">
@@ -99,7 +100,11 @@ export async function DocumentsList() {
           ) : (
             <p className="text-(--muted)">{text.noOther}</p>
           )}
-          <UploadForm kind="OTHER" hasExisting={false} />
+          <UploadForm
+            kind="OTHER"
+            hasExisting={false}
+            uploadLabel={others.length > 0 ? text.addAnother : text.addDocument}
+          />
         </div>
       </div>
     </div>

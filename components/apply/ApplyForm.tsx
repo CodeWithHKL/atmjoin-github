@@ -139,7 +139,6 @@ export function ApplyForm({
           >
             {text.informationTitle}
           </h2>
-          <p className="mt-2 text-(--muted)">{text.informationIntro}</p>
           <div className="mt-4 space-y-6">
             {items.map((entry) => {
               const draft = drafts[entry.item];

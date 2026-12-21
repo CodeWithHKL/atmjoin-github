@@ -11,7 +11,6 @@ export function IntakeNeeds({ requirements }: { requirements: readonly Requireme
         <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl">
           {text.needsTitle}
         </h2>
-        <p className="mt-2 text-(--muted)">{text.needsIntro}</p>
       </header>
       <p className="max-w-2xl">{text.needsCore}</p>
       {requirements.length > 0 && (

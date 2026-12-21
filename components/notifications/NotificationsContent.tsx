@@ -36,7 +36,7 @@ export async function NotificationsContent({ searchParams }: { searchParams: Pro
   const view = VIEWS.find((option) => option.id === first(params.view))?.id ?? "all";
 
   return (
-    <PortalPage title={text.title} intro={text.intro} notApplicant={messages.notApplicant}>
+    <PortalPage title={text.title} notApplicant={messages.notApplicant}>
       <FilterChips
         label={text.filterLabel}
         hideLabel

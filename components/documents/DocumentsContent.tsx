@@ -8,7 +8,12 @@ const text = messages.documents;
 export async function DocumentsContent() {
   await connection();
   return (
-    <PortalPage title={text.title} intro={text.intro} notApplicant={messages.notApplicant}>
+    <PortalPage
+      title={text.title}
+      intro={text.intro}
+      info={text.info}
+      notApplicant={messages.notApplicant}
+    >
       <DocumentsList />
     </PortalPage>
   );

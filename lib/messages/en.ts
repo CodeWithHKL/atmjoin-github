@@ -17,6 +17,7 @@ export const messages = {
   admin: adminMessages,
   findYourFit: findYourFitMessages,
   skipToContent: "Skip to main content",
+  moreAbout: (topic: string) => `More about: ${topic}`,
   notApplicant: "This page is for applicant accounts.",
   pagination: {
     showing: (from: number, to: number, total: number, noun: string) =>
@@ -69,8 +70,7 @@ export const messages = {
   },
   applications: {
     title: "My applications",
-    intro:
-      "Follow each application through the five stages. Results show once a stage is finalized for everyone in the intake.",
+    info: "A stage's result appears once the stage is finalized for everyone in the intake. An application stops counting towards your limit once it ends or you withdraw it.",
     activeUsed: (active: number) => `${active} of ${MAX_ACTIVE_APPLICATIONS} active applications`,
     empty: "You have not applied to any intake yet.",
     browse: "Browse intakes",
@@ -128,13 +128,15 @@ export const messages = {
   },
   documents: {
     title: "Your documents",
-    intro:
-      "Upload the documents you need to apply. Each application is sent with your files as they are when you apply, so you can replace them at any time without changing what you sent. PDF, JPEG or PNG, up to 5 MB each.",
+    intro: "PDF, JPEG or PNG, up to 5 MB each.",
+    info: "Each application keeps a copy of your files as they were when you applied. Replacing or removing one here does not change what you already sent.",
     requiredTitle: "Required",
     otherTitle: "Other documents",
+    otherIntro: (max: number) => `Add as many as you need, up to ${max} files in total.`,
+    addDocument: "Add document",
+    addAnother: "Add another",
     catalogueTitle: "Asked for by some intakes",
-    catalogueIntro:
-      "Upload these only if an intake you want to apply to asks for them; its page lists what it needs.",
+    catalogueIntro: "Only needed if an intake lists them.",
     kind: {
       IC_COPY: "Identity card (MyKad) copy",
       ACADEMIC_CERTIFICATE: "Academic certificate",
@@ -150,7 +152,7 @@ export const messages = {
     // One file per kind, so say which qualification belongs in it
     kindHint: {
       ACADEMIC_CERTIFICATE:
-        "Your highest qualification only: if you have a degree and a diploma, upload the degree. Add others under Other documents if you wish.",
+        "Your highest qualification. Add any others under Other documents.",
       TRANSCRIPT: "For your highest qualification.",
     } as Partial<Record<string, string>>,
     missing: "Not uploaded",
@@ -186,7 +188,6 @@ export const messages = {
   },
   notifications: {
     title: "Notifications",
-    intro: "Updates about your applications and announcements from recruiters.",
     empty: "No notifications yet.",
     emptyUnread: "No unread notifications.",
     all: "All",
@@ -215,10 +216,8 @@ export const messages = {
   },
   profile: {
     title: "Your profile",
-    intro:
-      "Recruiters use these details to check you are eligible. Your IC number, phone and address are only visible to you and to recruiters of the branches you apply to.",
-    eligibilityNote:
-      "Your date of birth, gender, citizenship and education decide which intakes you can apply to.",
+    intro: "Only you, recruiters of the branches you apply to and administrators can see these details.",
+    info: "Your date of birth, citizenship and education decide which intakes you can apply to. Your gender sets which physical benchmarks you must meet.",
     fullName: "Full name",
     icNumber: "IC number",
     icHint: "12 digits, with or without dashes.",
@@ -236,8 +235,8 @@ export const messages = {
     saved: "Profile saved.",
     nextApply: "You can now apply to an open intake.",
     additionalTitle: "Additional details",
-    additionalIntro:
-      "Some intakes ask for these. Filling them in now saves time when you apply: the apply form starts with what you save here, and applying also updates them.",
+    additionalIntro: "Optional, unless an intake asks for them.",
+    additionalInfo: "The apply form starts with what you save here, and applying saves any changes back to it.",
     additionalNeedsProfile: "Save your profile above first.",
     filledIn: "Filled in",
     notFilledIn: "Not filled in",
@@ -277,15 +276,13 @@ export const messages = {
     crumbCareers: "Careers",
     crumbIntakes: "Intakes",
     needsTitle: "What you'll need",
-    needsIntro: "Have these ready before you apply. You fill in and upload them on the apply form.",
     needsCore:
-      "Your profile (name, IC number, date of birth, gender, citizenship, education), and on your documents page an IC copy, an academic certificate and a passport-size photograph. Recruiters check these at Verification.",
+      "A completed profile, an IC copy, an academic certificate and a passport-size photograph.",
     needsExtra: "This intake also asks for:",
     applyStart: "Apply now",
-    applyStartNote: "You check your details and documents on one page, then submit.",
     requirementsTitle: "Requirements",
-    requirementsIntro:
-      "You need to meet these to apply. The medical and fitness limits are checked in the Medical and Physical stages.",
+    requirementsInfo:
+      "Citizenship, age and education are checked when you apply. The aptitude score, height and BMI are checked later, at their stages.",
     age: (min: number, max: number) => `Age ${min} to ${max}`,
     ageLabel: "Age",
     signUp: "Sign up",
@@ -300,12 +297,10 @@ export const messages = {
     heightLabel: "Minimum height",
     bmiLabel: "BMI range",
     physicalTitle: "Physical benchmarks",
-    physicalIntro: "The limits you must meet in the Physical stage.",
     runLabel: "2.4 km run, within",
     pushUpsLabel: "Push-ups, at least",
     sitUpsLabel: "Sit-ups, at least",
     scheduleTitle: "Schedule",
-    scheduleIntro: "Dates and venues appear here once the recruiters set them.",
     tba: "TBA",
     applyTitle: "Apply to this intake",
     applyClosed: "This intake is closed. You can no longer apply.",
@@ -443,22 +438,20 @@ export const messages = {
   },
   applyForm: {
     title: (intake: string) => `Apply: ${intake}`,
-    intro: "Check your details and documents, add what this intake asks for, then submit.",
     backToIntake: "Back to the intake",
     detailsTitle: "Your details",
-    detailsIntro: "From your profile. To change them, edit your profile, then come back.",
     editProfile: "Edit your profile",
     citizen: "Malaysian citizen",
     yes: "Yes",
     no: "No",
     cgpa: "CGPA",
     documentsTitle: "Documents",
-    documentsIntro:
-      "These files are sent with your application as they are now. PDF, JPEG or PNG, up to 5 MB each. A file you upload here is also kept on your documents page, and replacing it later does not change what you sent.",
+    documentsIntro: "PDF, JPEG or PNG, up to 5 MB each.",
+    documentsInfo:
+      "These files are sent as they are now. They are also kept on your documents page, and replacing one later does not change what you sent.",
     otherDocuments: "Your other documents are sent too:",
     manageDocuments: "Manage your documents",
     informationTitle: "Information",
-    informationIntro: "Filled in from your profile where you saved an answer before.",
     required: "Required",
     optional: "Optional",
     requiredMissing: "This is required.",

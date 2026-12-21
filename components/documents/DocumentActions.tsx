@@ -17,9 +17,12 @@ type ErrorKey = keyof typeof text.errors;
 export function UploadForm({
   kind,
   hasExisting,
+  uploadLabel = text.upload,
 }: {
   kind: DocumentKind;
   hasExisting: boolean;
+  /** Button label for kinds that accept several files. */
+  uploadLabel?: string;
 }) {
   const router = useRouter();
   const { notify } = useFeedback();
@@ -62,7 +65,7 @@ export function UploadForm({
           disabled={pending}
           className="nd-btn-wipe font-(family-name:--font-rajdhani) disabled:opacity-60"
         >
-          <span>{pending ? text.uploading : hasExisting ? text.replace : text.upload}</span>
+          <span>{pending ? text.uploading : hasExisting ? text.replace : uploadLabel}</span>
         </button>
       </div>
       <ActionFeedback message={message} onClose={() => setMessage(null)} />

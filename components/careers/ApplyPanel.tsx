@@ -70,7 +70,6 @@ export function ApplyPanel({
       <>
         {state.withdrew && <p className="mb-4">{text.applyWithdrew}</p>}
         {/* Every intake applies through the form: it shows the details and documents that will be sent */}
-        <p className="mb-4">{text.applyStartNote}</p>
         <Link
           href={`/careers/intakes/${intake.code}/apply`}
           className={`${linkClass} nd-btn-solid w-full justify-center`}

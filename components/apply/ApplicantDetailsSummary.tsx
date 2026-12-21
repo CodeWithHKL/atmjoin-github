@@ -20,7 +20,6 @@ export function ApplicantDetailsSummary({ profile }: { profile: MyProfile }) {
       <h2 id="apply-details" className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
         {text.detailsTitle}
       </h2>
-      <p className="mt-2 text-(--muted)">{text.detailsIntro}</p>
       <dl className="mt-4">
         {rows.map((row) => (
           <div key={row.label} className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-(--line) py-3">

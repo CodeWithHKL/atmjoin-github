@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
 import { requiredDocumentKinds } from "@/lib/documents";
 import { messages } from "@/lib/messages/en";
@@ -81,12 +82,14 @@ export async function ApplyFormContent({ params }: { params: Promise<{ code: str
       <div className="space-y-12">
         <ApplicantDetailsSummary profile={profile} />
         <section aria-labelledby="apply-documents">
-          <h2
-            id="apply-documents"
-            className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight"
-          >
-            {text.documentsTitle}
-          </h2>
+          <HeadingWithInfo topic={text.documentsTitle} info={text.documentsInfo}>
+            <h2
+              id="apply-documents"
+              className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight"
+            >
+              {text.documentsTitle}
+            </h2>
+          </HeadingWithInfo>
           <p className="mt-2 text-(--muted)">{text.documentsIntro}</p>
           <ul className="mt-4 divide-y divide-(--line) border-y border-(--line)">
             {core.map((entry) => (
@@ -148,7 +151,6 @@ export async function ApplyFormContent({ params }: { params: Promise<{ code: str
         <h1 className="mt-4 font-(family-name:--font-rajdhani) text-4xl font-bold uppercase leading-none tracking-tight sm:text-5xl">
           {text.title(detail.title)}
         </h1>
-        <p className="mt-3 text-(--muted)">{text.intro}</p>
         <div className="mt-10">{body}</div>
       </div>
     </section>

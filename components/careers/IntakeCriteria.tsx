@@ -1,3 +1,4 @@
+import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { messages } from "@/lib/messages/en";
 import { trackEducationRule } from "@/lib/track-rules";
 import type { IntakeDetail } from "@/lib/queries/intake-detail";
@@ -13,13 +14,21 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Heading({ title, intro }: { title: string; intro: string }) {
+function Heading({ title, info }: { title: string; info?: string }) {
+  const heading = (
+    <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl">
+      {title}
+    </h2>
+  );
   return (
     <header className="mb-4 max-w-2xl">
-      <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl">
-        {title}
-      </h2>
-      <p className="mt-2 text-(--muted)">{intro}</p>
+      {info ? (
+        <HeadingWithInfo topic={title} info={info}>
+          {heading}
+        </HeadingWithInfo>
+      ) : (
+        heading
+      )}
     </header>
   );
 }
@@ -30,7 +39,7 @@ export function IntakeCriteria({ detail }: { detail: IntakeDetail }) {
   return (
     <>
       <div>
-        <Heading title={text.requirementsTitle} intro={text.requirementsIntro} />
+        <Heading title={text.requirementsTitle} info={text.requirementsInfo} />
         <dl>
           <Row label={text.citizenLabel} value={text.citizenValue} />
           <Row label={text.ageLabel} value={text.age(detail.ageMin, detail.ageMax)} />
@@ -49,7 +58,7 @@ export function IntakeCriteria({ detail }: { detail: IntakeDetail }) {
       </div>
 
       <div>
-        <Heading title={text.physicalTitle} intro={text.physicalIntro} />
+        <Heading title={text.physicalTitle} />
         <div className="grid gap-6 sm:grid-cols-2">
           {detail.benchmarks.map((benchmark) => (
             <div key={benchmark.gender} className="border border-(--line) p-5">

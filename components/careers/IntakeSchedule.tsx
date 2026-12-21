@@ -12,7 +12,6 @@ export function IntakeSchedule({ schedule }: { schedule: IntakeDetail["schedule"
         <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase leading-none tracking-tight sm:text-4xl">
           {text.scheduleTitle}
         </h2>
-        <p className="mt-2 text-(--muted)">{text.scheduleIntro}</p>
       </header>
       <ol className="divide-y divide-(--line) border-y border-(--line)">
         {schedule.map((entry, index) => {

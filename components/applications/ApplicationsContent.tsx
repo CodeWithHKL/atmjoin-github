@@ -35,7 +35,7 @@ export async function ApplicationsContent({ searchParams }: { searchParams: Prom
     Object.values(ApplicationStatus).find((value) => value === first(params.status)) ?? "";
 
   return (
-    <PortalPage title={text.title} intro={text.intro} notApplicant={messages.notApplicant}>
+    <PortalPage title={text.title} info={text.info} notApplicant={messages.notApplicant}>
       <ApplicationList status={status} page={first(params.page)} />
     </PortalPage>
   );
