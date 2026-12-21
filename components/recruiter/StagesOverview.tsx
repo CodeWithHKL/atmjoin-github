@@ -50,12 +50,7 @@ export async function StagesOverview({ params }: { params: Promise<{ id: string 
                     <StageStateBadge state={stage.state} />
                   </div>
                   <p className="mt-2 text-sm text-(--muted)">
-                    {text.counts(
-                      stage.counts.PENDING,
-                      stage.counts.PASSED,
-                      stage.counts.FAILED,
-                      stage.counts.FLAGGED,
-                    )}
+                    {text.counts(stage.counts, stage.finalized)}
                   </p>
 
                   <div className="mt-5 grid gap-8 lg:grid-cols-2">

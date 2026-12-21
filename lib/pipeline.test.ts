@@ -5,6 +5,7 @@ import {
   applicantStageStatus,
   checkFinalizeGate,
   checkResultTransition,
+  countStageOutcomes,
   currentIntakeStage,
   stageProgressState,
   nextStage,
@@ -38,6 +39,30 @@ describe("stage order", () => {
     expect(previousStage("APTITUDE")).toBe("VERIFICATION");
     expect(nextStage("PHYSICAL")).toBe("INTERVIEW");
     expect(nextStage("INTERVIEW")).toBeNull();
+  });
+});
+
+describe("countStageOutcomes", () => {
+  it("counts only in-progress applicants at an open stage", () => {
+    const people = [
+      applicant("a", { outcome: "PENDING" }),
+      applicant("b", { outcome: "FLAGGED" }),
+      applicant("c"),
+      applicant("d", { status: "WITHDRAWN" }),
+      applicant("e", { currentStage: "APTITUDE" }),
+    ];
+    expect(countStageOutcomes(people, "VERIFICATION", false)).toEqual({ PENDING: 1, PASSED: 1, FAILED: 0, FLAGGED: 1 });
+  });
+
+  it("keeps the final numbers of a finalized stage after applicants move on or are rejected", () => {
+    const people = [
+      applicant("moved on", { currentStage: "MEDICAL" }),
+      applicant("selected", { currentStage: "INTERVIEW", status: "SELECTED" }),
+      applicant("failed here", { currentStage: "APTITUDE", status: "REJECTED", outcome: "FAILED" }),
+      applicant("rejected earlier, no result here", { status: "REJECTED", outcome: "PENDING" }),
+      applicant("withdrawn", { currentStage: "APTITUDE", status: "WITHDRAWN" }),
+    ];
+    expect(countStageOutcomes(people, "APTITUDE", true)).toEqual({ PENDING: 0, PASSED: 2, FAILED: 1, FLAGGED: 0 });
   });
 });
 

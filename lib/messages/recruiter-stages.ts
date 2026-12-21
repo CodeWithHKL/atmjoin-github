@@ -1,3 +1,5 @@
+import type { ResultOutcome } from "@/generated/prisma/enums";
+
 // Text for the recruiter stage, applicant, selection and announcement screens.
 export const recruiterStageMessages = {
   stages: {
@@ -13,8 +15,16 @@ export const recruiterStageMessages = {
       "The current stage is highlighted. A lock means the stage is finalized and its results can no longer change.",
     finalizePreviousFirst: "Finalize the previous stage first.",
     notPublishedNote: "This intake is not published yet, so no stage is current.",
-    counts: (pending: number, passed: number, failed: number, flagged: number) =>
-      `${pending} pending · ${passed} passed · ${failed} failed · ${flagged} flagged`,
+    counts: (counts: Record<ResultOutcome, number>, finalized: boolean) => {
+      const total = counts.PENDING + counts.PASSED + counts.FAILED + counts.FLAGGED;
+      const people = `${total} ${total === 1 ? "applicant" : "applicants"}`;
+      if (total === 0) return people;
+      const decided = `${counts.PASSED} passed · ${counts.FAILED} failed`;
+      // A finalized stage has no pending or flagged results
+      return finalized
+        ? `${people} · ${decided}`
+        : `${people} · ${counts.PENDING} pending · ${decided} · ${counts.FLAGGED} flagged`;
+    },
     schedule: "Schedule",
     scheduleHelp: "Applicants at this stage see it. It reads TBA until set.",
     date: "Date",

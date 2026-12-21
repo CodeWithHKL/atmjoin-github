@@ -56,6 +56,26 @@ function applicantsAtStage(applicants: readonly StageApplicantFacts[], stage: St
   return applicants.filter((applicant) => applicant.status === "IN_PROGRESS" && applicant.currentStage === stage);
 }
 
+/**
+ * Applicants per outcome at a stage. Once finalized, its applicants have moved on or been rejected, so everyone
+ * with a decided result is counted, except withdrawn applicants.
+ */
+export function countStageOutcomes(
+  applicants: readonly StageApplicantFacts[],
+  stage: Stage,
+  finalized: boolean,
+): Record<ResultOutcome, number> {
+  const counted = finalized
+    ? applicants.filter(
+        (applicant) =>
+          applicant.status !== "WITHDRAWN" && (applicant.outcome === "PASSED" || applicant.outcome === "FAILED"),
+      )
+    : applicantsAtStage(applicants, stage);
+  const counts: Record<ResultOutcome, number> = { PENDING: 0, PASSED: 0, FAILED: 0, FLAGGED: 0 };
+  for (const applicant of counted) counts[applicant.outcome] += 1;
+  return counts;
+}
+
 export type FinalizeBlocker =
   | { code: "ALREADY_FINALIZED" }
   | { code: "PREVIOUS_STAGE_NOT_FINALIZED" }

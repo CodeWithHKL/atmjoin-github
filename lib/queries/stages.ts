@@ -12,6 +12,7 @@ import {
   STAGE_ORDER,
   applicantStageStatus,
   checkFinalizeGate,
+  countStageOutcomes,
   previousStage,
   stageProgressState,
   type ApplicantStageStatus,
@@ -27,7 +28,7 @@ export interface StageOverview {
   scheduledOn: string | null;
   scheduledTime: string | null;
   venue: string | null;
-  /** Applicants currently at this stage, by outcome. */
+  /** Applicants per outcome (see countStageOutcomes). */
   counts: Record<ResultOutcome, number>;
   /** Empty means the recruiter can finalize now. */
   blockers: FinalizeBlocker[];
@@ -60,22 +61,19 @@ async function stageOverview(where: Prisma.IntakeWhereInput & { id: string }): P
     STAGE_ORDER.map(async (stage) => {
       const row = intake.stages.find((candidate) => candidate.stage === stage);
       const facts = await loadStageFacts(prisma, intakeId, stage);
-      const counts: Record<ResultOutcome, number> = { PENDING: 0, PASSED: 0, FAILED: 0, FLAGGED: 0 };
-      for (const applicant of facts) {
-        if (applicant.status === "IN_PROGRESS" && applicant.currentStage === stage) counts[applicant.outcome] += 1;
-      }
+      const finalized = finalizedByStage.get(stage) ?? false;
       const previous = previousStage(stage);
       return {
         stage,
-        finalized: finalizedByStage.get(stage) ?? false,
+        finalized,
         state: stageProgressState(stage, intake.stages, intake.status),
         scheduledOn: row?.scheduledOn ? dateOnlyToString(row.scheduledOn) : null,
         scheduledTime: row?.scheduledTime ?? null,
         venue: row?.venue ?? null,
-        counts,
+        counts: countStageOutcomes(facts, stage, finalized),
         blockers: checkFinalizeGate({
           stage,
-          stageFinalized: finalizedByStage.get(stage) ?? false,
+          stageFinalized: finalized,
           previousStageFinalized: previous ? (finalizedByStage.get(previous) ?? false) : null,
           closesAt: toMalaysiaDateTime(intake.closesAt),
           now,

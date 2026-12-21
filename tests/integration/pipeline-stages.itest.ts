@@ -3,7 +3,7 @@ import { completeIntake, createIntake, publishIntake, updateIntake } from "@/app
 import { enterStageResult, finalizeStage, flagStageResult } from "@/app/actions/stage";
 import { malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
-import { getMyProgress, getStageResultDetail, listStageWorklist } from "@/lib/queries/stages";
+import { getIntakeStageOverview, getMyProgress, getStageResultDetail, listStageWorklist } from "@/lib/queries/stages";
 import { applyConfirmed, createApplicant, createRecruiter, intakeInput, resetDatabase, signInAs } from "./helpers";
 
 beforeEach(async () => {
@@ -79,6 +79,16 @@ describe("derived stages", () => {
     expect(await finalizeStage({ intakeId, stage: "APTITUDE" })).toEqual({ ok: true, advanced: 2, rejected: 1 });
     const rejected = await prisma.application.findUniqueOrThrow({ where: { id: people[1].applicationId } });
     expect(rejected).toMatchObject({ status: "REJECTED", rejectedAtStage: "APTITUDE" });
+
+    // Finalized stages keep their counts, and the current stage counts the applicants who advanced
+    const overview = await getIntakeStageOverview(intakeId);
+    expect(overview?.map((stage) => stage.counts)).toEqual([
+      { PENDING: 0, PASSED: 3, FAILED: 0, FLAGGED: 0 },
+      { PENDING: 0, PASSED: 2, FAILED: 1, FLAGGED: 0 },
+      { PENDING: 2, PASSED: 0, FAILED: 0, FLAGGED: 0 },
+      { PENDING: 0, PASSED: 0, FAILED: 0, FLAGGED: 0 },
+      { PENDING: 0, PASSED: 0, FAILED: 0, FLAGGED: 0 },
+    ]);
   });
 
   it("walks Medical and Physical, applying the benchmark for the applicant's gender", async () => {
