@@ -1,4 +1,5 @@
 import { StatTile, StatTiles } from "@/components/analytics/StatTile";
+import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { messages } from "@/lib/messages/en";
 import { branchSelectionParam } from "@/lib/branch-selection";
 import { getCrossBranchMetrics } from "@/lib/queries/admin";
@@ -29,7 +30,9 @@ export async function MetricsView({
   const numbers = await getCrossBranchMetrics(yearRange(data.year), selectedTracks(data.track));
   const { slices, selected } = data;
   const yearText = text.yearText(data.year);
-  const trackText = text.trackText(data.track === "all" ? null : messages.recruiter.track[data.track]);
+  const trackText = text.trackText(
+    data.track === "all" ? null : messages.recruiter.track[data.track],
+  );
   const names = selected.map((branch) => messages.admin.branch[branch]);
   // One branch on show: its colour edges the tiles and the charts
   const accent = slices.length === 1 ? BRANCH_COLOUR[slices[0].branch] : undefined;
@@ -52,13 +55,16 @@ export async function MetricsView({
           {selected.length === 1
             ? text.showing(names[0], yearText, trackText)
             : text.comparing(names.join(", "), yearText, trackText)}
-          .{" "}
-          {text.filterHint} {text.yearFilterHint}
+          . {text.yearFilterHint}
         </p>
       </div>
 
       <StatTiles>
-        <StatTile label={text.tiles.applications} value={sum(slices, (slice) => slice.applications.total)} accent={accent} />
+        <StatTile
+          label={text.tiles.applications}
+          value={sum(slices, (slice) => slice.applications.total)}
+          accent={accent}
+        />
         <StatTile
           label={text.tiles.selected}
           value={sum(slices, (slice) => slice.applications.byStatus.SELECTED)}
@@ -69,12 +75,18 @@ export async function MetricsView({
           value={sum(slices, (slice) => slice.applications.offers.ACCEPTED)}
           accent={accent}
         />
-        <StatTile label={text.tiles.placesHeld} value={sum(slices, (slice) => slice.applications.placesHeld)} accent={accent} />
+        <StatTile
+          label={text.tiles.placesHeld}
+          value={sum(slices, (slice) => slice.applications.placesHeld)}
+          accent={accent}
+        />
       </StatTiles>
 
       {sum(slices, (slice) => slice.applications.total) === 0 ? (
         <p className="text-(--muted)">
-          {data.year === "all" || data.track !== "all" ? text.noDataForFilters : text.noDataForYear(data.year)}
+          {data.year === "all" || data.track !== "all"
+            ? text.noDataForFilters
+            : text.noDataForYear(data.year)}
         </p>
       ) : slices.length === 1 ? (
         <SingleBranchCharts slice={slices[0]} />
@@ -83,15 +95,16 @@ export async function MetricsView({
       )}
 
       <section>
-        <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
-          {text.numbersTitle}
-        </h2>
+        <HeadingWithInfo topic={text.numbersTitle} info={text.declinedInfo}>
+          <h2 className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
+            {text.numbersTitle}
+          </h2>
+        </HeadingWithInfo>
         <div className="mt-4 grid gap-6 lg:grid-cols-3">
           {selected.map((branch) => (
             <BranchNumbers key={branch} branch={branch} data={numbers[branch]} />
           ))}
         </div>
-        <p className="mt-6 text-sm text-(--muted)">{text.declinedNote}</p>
       </section>
     </div>
   );

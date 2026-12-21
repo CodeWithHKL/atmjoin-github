@@ -74,8 +74,7 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
             branch={recruiter.branch}
             active={recruiter.active}
           />
-          <h3 className="mt-8 font-bold">{text.editTitle}</h3>
-          <p className="mt-1 mb-4 max-w-md text-sm text-(--muted)">{text.editIntro}</p>
+          <h3 className="mt-8 mb-4 font-bold">{text.editTitle}</h3>
           <RecruiterDetailsForm
             userId={recruiter.id}
             fullName={recruiter.fullName}
@@ -90,7 +89,6 @@ export async function RecruiterDetailContent({ params }: { params: Promise<{ use
           <h2 id="recruiter-activity" className={sectionTitle}>
             {text.activityTitle}
           </h2>
-          <p className="mt-1 text-sm text-(--muted)">{text.activityIntro}</p>
           {recruiter.recentActivity.length === 0 ? (
             <p className="mt-4 text-(--muted)">{text.noActivity}</p>
           ) : (

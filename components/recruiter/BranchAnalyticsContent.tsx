@@ -27,7 +27,6 @@ export async function BranchAnalyticsContent({ searchParams }: { searchParams: P
   return (
     <RecruiterPage
       title={text.title}
-      intro={text.branchIntro}
       breadcrumbs={[{ label: messages.recruiter.intakes.title, href: "/recruiter/intakes" }, { label: text.title }]}
     >
       <BranchAnalytics page={first(params.page)} year={first(params.year)} />
@@ -140,7 +139,7 @@ async function BranchAnalytics({ page, year }: { page: string | undefined; year:
         {intakes.items.length === 0 ? (
           <p className="mt-3 text-(--muted)">{text.branch.empty}</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="relative mt-3 overflow-x-auto">
             <table className="w-full min-w-160 text-left text-sm">
               <thead>
                 <tr className="border-b border-(--line)">

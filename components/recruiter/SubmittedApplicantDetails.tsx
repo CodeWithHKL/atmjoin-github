@@ -1,4 +1,5 @@
 import { formatDate } from "@/components/careers/intakes";
+import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { messages } from "@/lib/messages/en";
 import type { SubmittedApplicantDetails as Details } from "@/lib/queries/recruiter-applicant";
 
@@ -8,10 +9,10 @@ const text = messages.recruiter.applicants;
 export function SubmittedApplicantDetails({
   details,
   headingLevel = 3,
-  intro = text.detailsIntro,
+  info = text.detailsInfo,
 }: {
   details: Details;
-  intro?: string;
+  info?: string;
   /** 3 inside the intake workspace, 2 on a page of its own. */
   headingLevel?: 2 | 3;
 }) {
@@ -28,13 +29,14 @@ export function SubmittedApplicantDetails({
   ];
   return (
     <section aria-labelledby="applicant-details" className="mt-8">
-      <Heading
-        id="applicant-details"
-        className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight"
-      >
-        {text.detailsTitle}
-      </Heading>
-      <p className="mt-1 text-sm text-(--muted)">{intro}</p>
+      <HeadingWithInfo topic={text.detailsTitle} info={info}>
+        <Heading
+          id="applicant-details"
+          className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight"
+        >
+          {text.detailsTitle}
+        </Heading>
+      </HeadingWithInfo>
       <dl className="mt-4 border-t border-(--line)">
         {rows.map((row) => (
           <div

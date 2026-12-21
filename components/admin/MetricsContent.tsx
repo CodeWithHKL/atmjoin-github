@@ -11,7 +11,7 @@ export async function MetricsContent({ searchParams }: { searchParams: Promise<P
   await connection();
   const params = await searchParams;
   return (
-    <AdminPage title={text.title} intro={text.intro}>
+    <AdminPage title={text.title} info={text.info}>
       <MetricsView branches={params.branches} year={params.year} track={params.track} />
     </AdminPage>
   );

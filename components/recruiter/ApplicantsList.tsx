@@ -55,8 +55,7 @@ export async function ApplicantsList({
         if (!result) return null;
         return (
           <div>
-            <p className="max-w-2xl text-(--muted)">{text.intro}</p>
-            <div className="mt-4">
+            <div>
               <FilterChips
                 label={text.statusLabel}
                 options={STATUS_OPTIONS}

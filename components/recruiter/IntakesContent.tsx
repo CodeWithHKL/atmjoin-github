@@ -27,7 +27,6 @@ export async function IntakesContent({ searchParams }: { searchParams: Promise<P
   return (
     <RecruiterPage
       title={list.title}
-      intro={list.intro}
       actions={
         <Link
           href="/recruiter/intakes/new"

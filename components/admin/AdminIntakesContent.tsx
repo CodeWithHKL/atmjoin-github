@@ -23,7 +23,7 @@ export async function AdminIntakesContent({ searchParams }: { searchParams: Prom
   const result = await listAllIntakes(intakeQuery(filters, params.page));
 
   return (
-    <AdminPage title={text.title} intro={text.intro}>
+    <AdminPage title={text.title} info={text.info}>
       <StaffIntakeFilters basePath={BASE} filters={filters} allBranches />
       <StaffIntakeResults basePath={BASE} filters={filters} result={result} allBranches />
     </AdminPage>

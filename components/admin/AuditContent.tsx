@@ -43,7 +43,7 @@ export async function AuditContent({ searchParams }: { searchParams: Promise<Par
   };
 
   return (
-    <AdminPage title={text.title} intro={text.intro}>
+    <AdminPage title={text.title} info={text.info}>
       <form
         action="/admin/audit"
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]"

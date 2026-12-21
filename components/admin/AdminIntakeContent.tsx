@@ -70,7 +70,6 @@ export async function AdminIntakeContent({ params }: { params: Promise<{ intakeI
           <h2 id="intake-applications" className={sectionTitle}>
             {text.applicationsTitle}
           </h2>
-          <p className="mt-1 text-sm text-(--muted)">{text.applicationsIntro}</p>
           <AdminIntakeApplications
             intakeId={detail.id}
             quota={detail.quota}
@@ -82,7 +81,6 @@ export async function AdminIntakeContent({ params }: { params: Promise<{ intakeI
           <h2 id="intake-stages" className={sectionTitle}>
             {text.stagesTitle}
           </h2>
-          <p className="mt-1 text-sm text-(--muted)">{text.stagesIntro}</p>
           <AdminIntakeStages stages={stages} />
         </section>
 

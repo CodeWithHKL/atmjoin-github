@@ -28,9 +28,10 @@ export async function StagesOverview({ params }: { params: Promise<{ id: string 
         const published = intake.status === "PUBLISHED";
         return (
           <div>
-            <p className="max-w-2xl text-(--muted)">{text.intro}</p>
-            {intake.status === "DRAFT" && <p className="mt-2 font-semibold">{text.notPublishedNote}</p>}
-            <div className="mt-6">
+            {intake.status === "DRAFT" && (
+              <p className="mb-6 font-semibold">{text.notPublishedNote}</p>
+            )}
+            <div>
               <StageProgress steps={stages.map(({ stage, state }) => ({ stage, state }))} />
             </div>
             <ol className="mt-6 space-y-6">

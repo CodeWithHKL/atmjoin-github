@@ -2,16 +2,13 @@
 export const recruiterAnalyticsMessages = {
   analytics: {
     title: "Analytics",
-    branchIntro:
-      "Counts across your branch's intakes. Numbers only: no names, IC numbers or scores are shown here.",
-    intakeIntro: "How this intake is moving through the five stages. Numbers only, no personal data.",
     countsNote: "Withdrawn applicants are left out of the stage funnel.",
     viewTable: "View as table",
     noData: "Nothing to show yet.",
     yearLabel: "Year",
     allYears: "All years",
     showYear: "Show",
-    yearNote: "An intake counts in the year it opens, with all its applications, results and offers.",
+    yearNote: "Intakes are counted in the year they open.",
     tiles: {
       applications: "Applications",
       quota: "Quota",

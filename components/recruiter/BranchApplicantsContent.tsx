@@ -30,7 +30,7 @@ export async function BranchApplicantsContent({ searchParams }: { searchParams: 
   ]);
 
   return (
-    <RecruiterPage title={text.title} intro={text.intro}>
+    <RecruiterPage title={text.title}>
       <ApplicantFiltersBar
         basePath={BASE}
         filters={filters}

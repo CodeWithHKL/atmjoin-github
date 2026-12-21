@@ -20,8 +20,6 @@ export const recruiterMessages = {
   track: { OFFICER: "Officer", ENLISTMENT: "Enlistment", SPECIALIST: "Specialist" },
   intakes: {
     title: "Intakes",
-    intro:
-      "Every recruitment drive of your branch. Create a draft, publish it when it is ready, and run it through the five stages.",
     create: "New intake",
     search: "Search by title or code",
     searchButton: "Search",
@@ -47,13 +45,11 @@ export const recruiterMessages = {
   // The branch-wide Applicants menu (one row per person)
   branchApplicants: {
     title: "Applicants",
-    intro: "Everyone who has applied to your branch, newest first, with every application they made here.",
     trackLabel: "Track",
     branchLabel: "Branch",
     all: "All",
     search: "Name, email, application code or IC number",
-    searchHint:
-      "Part of a name is enough. Include the @ to search by email (for example @gmail). An IC number must be typed in full.",
+    searchHint: "Part of a name, @ for an email, or a full IC number.",
     searchButton: "Search",
     intake: "Intake",
     allIntakes: "All intakes",
@@ -66,10 +62,9 @@ export const recruiterMessages = {
     applied: (date: string) => `Applied ${date}`,
     stage: (stage: string) => `Stage: ${stage}`,
     view: "View applicant",
-    detailsIntro:
+    detailsInfo:
       "As submitted with their latest application to this branch. Each application keeps its own copy.",
     applicationsTitle: "Applications to this branch",
-    applicationsIntro: "Newest first. Open one to see its documents and answers.",
     rejectedAt: (stage: string) => `Rejected at ${stage}`,
     rejectedFinal: "Not selected at final selection",
     offer: {
@@ -83,7 +78,7 @@ export const recruiterMessages = {
   },
   form: {
     createTitle: "New intake",
-    createIntro: "Intakes start as a draft. Nothing is visible to applicants until you publish.",
+    createIntro: "Saved as a draft. Applicants see it once you publish.",
     editTitle: "Edit intake",
     sectionBasics: "Basics",
     sectionDates: "Open and close times (Malaysia time)",
@@ -91,12 +86,12 @@ export const recruiterMessages = {
     sectionCriteriaIntro: "Track and criteria cannot change once the first application arrives.",
     sectionScoring: "Scoring weights",
     sectionScoringIntro:
-      "Aptitude, physical, interview and academic weights must add up to 100. Medical is pass or fail with no weight.",
+      "Must add up to 100. Medical is pass or fail, with no weight.",
     sectionBenchmarks: "Physical benchmarks",
     sectionBenchmarksIntro: "Run time is the longest allowed time for 2.4 km.",
     sectionRequirements: "What applicants must provide",
     sectionRequirementsIntro:
-      "Every intake already needs the applicant's profile (name, IC, date of birth, gender, citizenship, education, contact), an IC copy, an academic certificate and a photo. Choose anything extra here. The list cannot change once the first application arrives.",
+      "Extras on top of the profile, IC copy, academic certificate and photo. The list cannot change once the first application arrives.",
     requirementDocuments: "Extra documents",
     requirementInformation: "Extra information",
     requirementLevel: { NONE: "Not needed", OPTIONAL: "Optional", REQUIRED: "Required" },
@@ -116,7 +111,7 @@ export const recruiterMessages = {
     closesAt: "Closes at",
     ageMin: "Minimum age",
     ageMax: "Maximum age",
-    ageMaxHint: "Default for the track; change it if the rule changes.",
+    ageMaxHint: "Default for the track.",
     minEducation: "Minimum education",
     minCgpa: "Minimum CGPA",
     aptitudePassScore: "Aptitude pass score",

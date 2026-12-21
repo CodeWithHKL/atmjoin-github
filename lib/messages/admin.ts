@@ -4,7 +4,7 @@ export const adminMessages = {
   branch: { ARMY: "Army (TDM)", NAVY: "Navy (TLDM)", AIR_FORCE: "Air Force (TUDM)" },
   metrics: {
     title: "Cross-branch metrics",
-    intro: "Counts only. No names, IC numbers or other personal data appear here.",
+    info: "Pick one branch to see its own charts, or several to compare them. Counts only: no names or other personal data appear here.",
     intakes: "Intakes",
     applications: "Applications",
     inProgress: "In progress by stage",
@@ -24,7 +24,6 @@ export const adminMessages = {
     },
     filterLabel: "Branches",
     allBranches: "All branches",
-    filterHint: "Pick one branch to see its own charts, or several to compare them.",
     yearLabel: "Year",
     allYears: "All years",
     showYear: "Show",
@@ -56,22 +55,22 @@ export const adminMessages = {
     held: "Places held",
     status: "Status",
     numbersTitle: "Numbers by branch",
-    declinedNote:
+    declinedInfo:
       "A declined or lapsed offer keeps the application at Selected; the offer line shows what happened.",
   },
   recruiters: {
     title: "Recruiter accounts",
     // Matches the navbar section name
     breadcrumb: "Recruiters",
-    intro:
+    info:
       "A recruiter works on one branch only. Changing the branch or deactivating an account takes effect on their next request.",
     createTitle: "Create a recruiter",
     createIntro:
-      "Hand the temporary password over yourself. If it is forgotten, set a new one on the recruiter's page.",
+      "Give the temporary password to the recruiter yourself.",
     email: "Email",
     fullName: "Full name",
     serviceNumber: "Service number",
-    serviceNumberHint: "Letters, digits and dashes, for example TDM-1234567. Mock data only.",
+    serviceNumberHint: "For example TDM-1234567.",
     password: "Temporary password",
     passwordHint: (min: number) => `At least ${min} characters.`,
     branch: "Branch",
@@ -99,8 +98,6 @@ export const adminMessages = {
     detailTitle: "Recruiter",
     accountTitle: "Account",
     editTitle: "Name and service number",
-    editIntro:
-      "Correct a misspelled name or a wrong service number. The audit log records which field changed.",
     saveDetails: "Save changes",
     savingDetails: "Saving...",
     detailsSaved: "Details saved.",
@@ -111,7 +108,7 @@ export const adminMessages = {
     manageIntro: "Changes take effect on the recruiter's next request.",
     resetTitle: "Set a new temporary password",
     resetIntro:
-      "For a forgotten password. The old one cannot be shown: it is stored only in scrambled form. Hand the new one over yourself; the recruiter keeps using it until it is set again.",
+      "The old password stops working at once. Give the new one to the recruiter yourself.",
     resetPassword: "New temporary password",
     reset: "Set password",
     resetting: "Saving...",
@@ -121,7 +118,6 @@ export const adminMessages = {
     intakesCreated: "Intakes created",
     resultsEntered: "Stage results entered",
     activityTitle: "Recent activity",
-    activityIntro: "Their latest entries in the audit log.",
     noActivity: "No activity yet.",
     allActivity: "See all in the audit log",
     errors: {
@@ -136,10 +132,10 @@ export const adminMessages = {
   },
   audit: {
     title: "Audit log",
-    intro:
+    info:
       "Every write is recorded with the fields changed, never their values. The log cannot be edited.",
     search: "Search actor, action or entity",
-    searchHint: "Part of a name or email, an action such as withdraw, or an entity such as Intake.",
+    searchHint: "For example a name, withdraw or Intake.",
     role: "Role",
     from: "From",
     to: "To",
@@ -158,8 +154,7 @@ export const adminMessages = {
   // The super admin's Intakes menu: every branch's intakes, read-only
   intakes: {
     title: "Intakes",
-    intro:
-      "Every recruitment drive of every branch, read-only. Recruiters of each branch create and run their own intakes.",
+    info: "Read-only. Recruiters of each branch create and run their own intakes.",
     readOnly: "Read-only: the branch's recruiters manage this intake.",
     viewApplicants: "View applicants",
     overviewTitle: "Overview",
@@ -193,7 +188,6 @@ export const adminMessages = {
     required: "Required",
     optional: "Optional",
     stagesTitle: "Stages",
-    stagesIntro: "Where each stage stands, its schedule, and the applicants at it now.",
     stage: "Stage",
     state: "State",
     schedule: "Schedule",
@@ -202,7 +196,6 @@ export const adminMessages = {
     counts: (pending: number, passed: number, failed: number, flagged: number) =>
       `${pending} pending · ${passed} passed · ${failed} failed · ${flagged} flagged`,
     applicationsTitle: "Applications",
-    applicationsIntro: "Counts only. Open the applicants to see the people.",
     total: "Total",
     applicationStatus: {
       IN_PROGRESS: "In progress",
@@ -222,14 +215,10 @@ export const adminMessages = {
   // The super admin's Applicants menu: the recruiters' list, across every branch
   applicants: {
     title: "Applicants",
-    intro:
-      "Everyone who has applied to any branch, newest first, with every application they made.",
     applications: (n: number) => `${n} ${n === 1 ? "application" : "applications"}`,
-    detailsIntro:
+    detailsInfo:
       "As submitted with their latest application. Each application keeps its own copy.",
     applicationsTitle: "Applications",
-    applicationsIntro:
-      "Newest first, across every branch, with the Medical result where one is entered and the files sent.",
     medicalTitle: "Medical",
     noMedical: "No medical result yet.",
     height: (cm: number) => `${cm} cm`,

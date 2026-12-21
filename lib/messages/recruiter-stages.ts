@@ -4,8 +4,6 @@ import type { ResultOutcome } from "@/generated/prisma/enums";
 export const recruiterStageMessages = {
   stages: {
     title: "Stages",
-    intro:
-      "Every intake runs the same five stages in order. Enter each applicant's result by hand, then finalize the stage for the whole intake.",
     finalized: "Finalized",
     open: "In progress",
     stateCurrent: "Current stage",
@@ -103,7 +101,6 @@ export const recruiterStageMessages = {
   },
   applicants: {
     title: "Applicants",
-    intro: "Names only in this list. Open an applicant to see their details and documents.",
     search: "Search by name or application code",
     searchButton: "Search",
     clearSearch: "Clear",
@@ -122,7 +119,7 @@ export const recruiterStageMessages = {
     openLabel: (name: string) => `View ${name}`,
     openDocuments: "View documents",
     detailsTitle: "Details",
-    detailsIntro: "As submitted with this application. Later changes to the applicant's profile do not change them.",
+    detailsInfo: "As submitted with this application. Later changes to the applicant's profile do not change them.",
     fullName: "Full name",
     email: "Email",
     icNumber: "IC number",
@@ -150,7 +147,7 @@ export const recruiterStageMessages = {
     },
     required: "Required",
     submissionTitle: "Submitted for this intake",
-    submissionIntro:
+    submissionInfo:
       "What the applicant gave for this intake's extra requirements, as it was when they applied. Their profile may have changed since.",
     optional: "Optional",
     notSubmitted: "Not submitted",
@@ -162,8 +159,8 @@ export const recruiterStageMessages = {
   selection: {
     title: "Final selection",
     intro:
-      "Run after the Interview stage. Review the proposed result, then confirm. Confirming finalizes the Interview stage and cannot be undone.",
-    proposedNote: "The ranking and the point formulas are proposals, not confirmed ATM rules.",
+      "Review the proposed result, then confirm. This finalizes the Interview stage and cannot be undone.",
+    proposedInfo: "The ranking and the point formulas are proposals, not confirmed ATM rules.",
     blockedTitle: "Final selection cannot run yet:",
     selected: "Selected",
     rejected: "Rejected",
@@ -185,7 +182,7 @@ export const recruiterStageMessages = {
     quota: "Quota",
     held: "Held",
     free: "Unfilled",
-    freeNote:
+    freeInfo:
       "A declined or unanswered offer leaves its place unfilled. There is no waitlist, so nobody is moved up.",
     selectedTab: "Selected applicants",
     offer: "Offer",
@@ -210,7 +207,7 @@ export const recruiterStageMessages = {
   announcements: {
     title: "Announcements",
     intro:
-      "Plain text posted to the applicants of this intake who are still in the running. They are notified.",
+      "Plain text. Applicants still in the running are notified.",
     form: "Post an announcement",
     titleLabel: "Title",
     bodyLabel: "Message",

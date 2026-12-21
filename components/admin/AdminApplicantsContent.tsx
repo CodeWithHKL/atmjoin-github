@@ -26,7 +26,7 @@ export async function AdminApplicantsContent({ searchParams }: { searchParams: P
   ]);
 
   return (
-    <AdminPage title={text.title} intro={text.intro}>
+    <AdminPage title={text.title}>
       <ApplicantFiltersBar basePath={BASE} filters={filters} options={options} allBranches />
       <ApplicantResults basePath={BASE} filters={filters} result={result} allBranches />
     </AdminPage>

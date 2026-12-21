@@ -34,7 +34,7 @@ export async function BranchApplicantContent({
       <SubmittedApplicantDetails
         details={applicant.details}
         headingLevel={2}
-        intro={text.detailsIntro}
+        info={text.detailsInfo}
       />
       <ApplicantApplications applications={applicant.applications} allBranches={false} />
     </RecruiterPage>

@@ -37,9 +37,6 @@ export function ApplicantApplications({
       >
         {allBranches ? admin.applicationsTitle : text.applicationsTitle}
       </h2>
-      <p className="mt-1 text-sm text-(--muted)">
-        {allBranches ? admin.applicationsIntro : text.applicationsIntro}
-      </p>
       <ul className="mt-4 divide-y divide-(--line) border-y border-(--line)">
         {applications.map((application) => (
           <li

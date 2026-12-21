@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FilterChips } from "@/components/portal/FilterChips";
 import { PageNav } from "@/components/portal/PageNav";
 import { firstParam, type SearchParams } from "@/components/portal/search-params";
+import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { messages } from "@/lib/messages/en";
 import { previewFinalSelection } from "@/lib/queries/selection";
 import { describeBlocker } from "./blockers";
@@ -37,11 +38,12 @@ export async function SelectionPreview({
 
   return (
     <div>
-      <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
-        {text.title}
-      </h2>
+      <HeadingWithInfo topic={text.title} info={text.proposedInfo}>
+        <h2 className="font-(family-name:--font-rajdhani) text-3xl font-bold uppercase tracking-tight">
+          {text.title}
+        </h2>
+      </HeadingWithInfo>
       <p className="mt-2 max-w-2xl text-(--muted)">{text.intro}</p>
-      <p className="mt-1 max-w-2xl text-sm text-(--muted)">{text.proposedNote}</p>
 
       {!preview.ok ? (
         <div className="mt-6 border border-(--line) p-5">

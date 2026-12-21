@@ -1,3 +1,4 @@
+import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { messages } from "@/lib/messages/en";
 import type { SubmittedItem } from "@/lib/queries/requirements";
 import { SubmittedValue } from "./SubmittedValue";
@@ -9,13 +10,14 @@ export function ApplicantSubmission({ submission }: { submission: readonly Submi
   if (submission.length === 0) return null;
   return (
     <section aria-labelledby="applicant-submission" className="mt-10">
-      <h3
-        id="applicant-submission"
-        className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight"
-      >
-        {text.submissionTitle}
-      </h3>
-      <p className="mt-1 text-sm text-(--muted)">{text.submissionIntro}</p>
+      <HeadingWithInfo topic={text.submissionTitle} info={text.submissionInfo}>
+        <h3
+          id="applicant-submission"
+          className="font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight"
+        >
+          {text.submissionTitle}
+        </h3>
+      </HeadingWithInfo>
       <ul className="mt-4 divide-y divide-(--line) border-y border-(--line)">
         {submission.map((entry) => (
           <li key={entry.item} className="py-4">

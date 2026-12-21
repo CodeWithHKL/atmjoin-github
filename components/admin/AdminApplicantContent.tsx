@@ -32,7 +32,7 @@ export async function AdminApplicantContent({
       <SubmittedApplicantDetails
         details={applicant.details}
         headingLevel={2}
-        intro={text.detailsIntro}
+        info={text.detailsInfo}
       />
       <ApplicantApplications applications={applicant.applications} allBranches />
     </AdminPage>

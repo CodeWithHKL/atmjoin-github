@@ -30,7 +30,6 @@ export async function IntakeAnalyticsContent({ params }: { params: Promise<{ id:
 
         return (
           <div className="space-y-8">
-            <p className="max-w-2xl text-(--muted)">{text.intakeIntro}</p>
             <StatTiles>
               <StatTile label={text.tiles.applications} value={applications.total} />
               <StatTile label={text.tiles.quota} value={analytics.intake.quota} />
