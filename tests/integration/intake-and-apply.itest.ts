@@ -4,6 +4,7 @@ import { createIntake, deleteDraftIntake, publishIntake, updateIntake } from "@/
 import { saveApplicantProfile } from "@/app/actions/profile";
 import { prisma } from "@/lib/db";
 import { getApplicantSummary, getSubmittedApplicantDetails } from "@/lib/queries/recruiter-applicant";
+import { getMyActiveApplicationCount } from "@/lib/queries/applications";
 import { getApplyPanelState, getPublicIntakeDetail, listAppliedIntakeIds } from "@/lib/queries/intake-detail";
 import { getBranchIntake } from "@/lib/queries/recruiter-intake";
 import { listPublicIntakes } from "@/lib/queries/intakes";
@@ -208,12 +209,22 @@ describe("intake detail", () => {
     signInAs(recruiter.id);
     expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "staff" });
     signInAs(applicant.id);
-    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: false });
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: false, activeCount: 0 });
     await applyConfirmed(intake.intakeId);
-    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: true, withdrew: false });
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: true, withdrew: false, activeCount: 1 });
     const mine = await prisma.application.findFirstOrThrow({ where: { intakeId: intake.intakeId } });
     await withdrawConfirmed(mine.id);
-    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: true });
+    expect(await getApplyPanelState(intake.intakeId)).toEqual({ kind: "applicant", hasProfile: true, alreadyApplied: false, withdrew: true, activeCount: 0 });
+  });
+});
+
+describe("public intake page", () => {
+  it.each(["ARMY", "NAVY", "AIR_FORCE"] as const)("opens by code for %s", async (branch) => {
+    const recruiter = await createRecruiter(branch);
+    const intake = await publishedIntake(recruiter.id, "Public drive");
+    signInAs(null);
+    expect(await getPublicIntakeDetail(intake.code)).toMatchObject({ id: intake.intakeId, branch });
+    expect(await getPublicIntakeDetail("INT ARMY' OR 1=1")).toBeNull();
   });
 });
 
@@ -277,6 +288,13 @@ describe("applying", () => {
     const results = await Promise.all([a, b, c].map((intake) => applyConfirmed(intake.intakeId)));
     expect(results.filter((result) => result.ok)).toHaveLength(2);
     expect(results.find((result) => !result.ok)).toMatchObject({ error: "cap_reached" });
+
+    // The apply panel reports the full limit, and withdrawing frees a place
+    expect(await getApplyPanelState(c.intakeId)).toMatchObject({ activeCount: 2 });
+    expect(await getMyActiveApplicationCount()).toBe(2);
+    const mine = await prisma.application.findFirstOrThrow({ orderBy: { appliedAt: "asc" } });
+    await withdrawConfirmed(mine.id);
+    expect(await getMyActiveApplicationCount()).toBe(1);
   });
 
   it("lets an applicant apply again after withdrawing, while the intake is open", async () => {

@@ -5,7 +5,7 @@ import { PageNav } from "@/components/portal/PageNav";
 import { PortalPage } from "@/components/portal/PortalPage";
 import { ApplicationStatus } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
-import { listMyApplications } from "@/lib/queries/applications";
+import { getMyActiveApplicationCount, listMyApplications } from "@/lib/queries/applications";
 import { getMyProgress } from "@/lib/queries/stages";
 import { ApplicationCard } from "./ApplicationCard";
 
@@ -43,7 +43,10 @@ export async function ApplicationsContent({ searchParams }: { searchParams: Prom
 
 // Split out so the applicant check in PortalPage runs before any applicant-only query
 async function ApplicationList({ status, page }: { status: string; page: string | undefined }) {
-  const result = await listMyApplications({ status: status || undefined, page });
+  const [result, activeCount] = await Promise.all([
+    listMyApplications({ status: status || undefined, page }),
+    getMyActiveApplicationCount(),
+  ]);
   const progress = await Promise.all(result.items.map((row) => getMyProgress(row.id)));
   const cards = result.items.flatMap((row, index) => {
     const entry = progress[index];
@@ -52,6 +55,7 @@ async function ApplicationList({ status, page }: { status: string; page: string 
 
   return (
     <>
+      <p className="mb-6 font-semibold">{text.activeUsed(activeCount)}</p>
       <FilterChips
         label="Status"
         options={STATUS_OPTIONS}

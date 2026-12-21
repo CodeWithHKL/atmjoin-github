@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
 import { requiredDocumentKinds } from "@/lib/documents";
 import { messages } from "@/lib/messages/en";
 import { listMyDocuments } from "@/lib/queries/documents";
@@ -48,6 +49,15 @@ export async function ApplyFormContent({ params }: { params: Promise<{ code: str
     );
   } else if (detail.visibility !== "OPEN") {
     body = <p>{text.notOpen}</p>;
+  } else if (state.activeCount >= MAX_ACTIVE_APPLICATIONS) {
+    body = (
+      <>
+        <p>{messages.intakeDetail.applyLimitReached}</p>
+        <Link href="/applications" className={buttonClass}>
+          <span>{text.myApplications}</span>
+        </Link>
+      </>
+    );
   } else {
     const [profile, needs, library] = await Promise.all([
       getMyProfile(),

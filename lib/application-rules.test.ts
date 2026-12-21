@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canApplyUnderCap,
   checkOfferResponse,
+  countActiveApplications,
   freePlaces,
   canWithdraw,
   effectiveOffer,
@@ -47,6 +48,25 @@ describe("isActiveApplication", () => {
     expect(isActiveApplication(selected({}), "2027-05-11")).toBe(false);
     expect(isActiveApplication({ ...base, status: "REJECTED" }, "2027-01-01")).toBe(false);
     expect(isActiveApplication({ ...base, status: "WITHDRAWN" }, "2027-01-01")).toBe(false);
+  });
+});
+
+describe("countActiveApplications", () => {
+  it("counts applications in progress and offers still held, and nothing that has ended", () => {
+    const offer = (offerResponse: ApplicationFacts["offerResponse"]) =>
+      selected({ offerResponse, offerDeadline: "2027-01-10" });
+    const all = [
+      base,
+      offer("PENDING"),
+      offer("ACCEPTED"),
+      offer("DECLINED"),
+      { ...base, status: "REJECTED" as const },
+      { ...base, status: "WITHDRAWN" as const },
+    ];
+    expect(countActiveApplications(all, "2027-01-10")).toBe(3);
+    // The unanswered offer has expired
+    expect(countActiveApplications(all, "2027-01-11")).toBe(2);
+    expect(countActiveApplications([], "2027-01-10")).toBe(0);
   });
 });
 

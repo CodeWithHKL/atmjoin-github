@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ApplicationStatus, type Branch, type Track } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { intakeSearchWhere } from "@/lib/applicant-search";
-import { effectiveOffer } from "@/lib/application-rules";
+import { countActiveApplications, effectiveOffer } from "@/lib/application-rules";
 import { requireApplicant, requireRecruiter } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
@@ -76,6 +76,25 @@ export async function listMyApplications(rawFilters: unknown): Promise<Page<MyAp
     };
   });
   return buildPage(items, total, filters.page);
+}
+
+/** Number of a profile's applications that count towards the limit. Not authorised here: pass the signed-in applicant's id. */
+export async function countActiveApplicationsOf(profileId: string): Promise<number> {
+  const rows = await prisma.application.findMany({
+    where: { applicantId: profileId, status: { in: ["IN_PROGRESS", "SELECTED"] } },
+    select: { status: true, currentStage: true, offerResponse: true, offerDeadline: true },
+  });
+  const facts = rows.map((row) => ({
+    ...row,
+    offerDeadline: row.offerDeadline ? dateOnlyToString(row.offerDeadline) : null,
+  }));
+  return countActiveApplications(facts, malaysiaToday());
+}
+
+/** Number of active applications of the signed-in applicant. */
+export async function getMyActiveApplicationCount(): Promise<number> {
+  const applicant = await requireApplicant();
+  return applicant.profileId ? countActiveApplicationsOf(applicant.profileId) : 0;
 }
 
 export interface BranchApplicantRow {

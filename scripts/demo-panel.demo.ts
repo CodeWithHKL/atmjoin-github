@@ -13,7 +13,7 @@ import { STAGE_ORDER } from "@/lib/pipeline";
 import { newStorageKey, saveFile } from "@/lib/storage";
 import type { IntakeInput } from "@/lib/validation/intake";
 import { intakeInput, signInAs } from "../tests/integration/helpers";
-import { PANEL_SETS, makeName, makePick, type PanelSet, type Pick } from "./panel-cohort";
+import { LIMIT_INTAKE, PANEL_SETS, makeName, makePick, type PanelSet, type Pick } from "./panel-cohort";
 import { fillCurrentStage } from "./panel-fill";
 
 // Loads two intakes per set, one open and one waiting at final selection, through the real Server Actions with a
@@ -98,7 +98,7 @@ async function createApplicant(pick: Pick, passwordHash: string, files: StoredFi
   return user.id;
 }
 
-function enlistmentInput(set: PanelSet, title: string, opensAt: string, closesAt: string): IntakeInput {
+function enlistmentInput(set: { location: string }, title: string, opensAt: string, closesAt: string): IntakeInput {
   return intakeInput({
     title,
     track: "ENLISTMENT",
@@ -117,7 +117,7 @@ function enlistmentInput(set: PanelSet, title: string, opensAt: string, closesAt
 
 const today = malaysiaToday();
 
-async function openIntake(set: PanelSet, recruiterId: string, title: string, opensOn: string, closesOn: string) {
+async function openIntake(set: { location: string }, recruiterId: string, title: string, opensOn: string, closesOn: string) {
   signInAs(recruiterId);
   const input = enlistmentInput(set, title, `${opensOn}T08:00`, `${closesOn}T23:59`);
   const created = await createIntake(input, { acknowledgeOverlap: true });
@@ -217,3 +217,15 @@ it.each(Object.values(PANEL_SETS))("loads the $key set", async (set) => {
   await createApplicant(pick, passwordHash, await storeSampleFiles(), { ...set.backup, gender: "MALE" });
   console.log(`Loaded the ${set.key} set in ${Math.round((Date.now() - started) / 1000)}s.`);
 }, 900_000);
+
+it("loads the empty intake for showing the application limit", async () => {
+  if ((await prisma.intake.count({ where: { title: LIMIT_INTAKE.title } })) > 0) {
+    console.log("The limit intake is already loaded; nothing changed.");
+    return;
+  }
+  const recruiter = await prisma.user.findUniqueOrThrow({
+    where: { email: `recruiter.${LIMIT_INTAKE.branch.toLowerCase()}@demo.atmjoin.test` },
+  });
+  const { code } = await openIntake(LIMIT_INTAKE, recruiter.id, LIMIT_INTAKE.title, addDays(today, -7), addDays(today, 60));
+  console.log(`Loaded ${LIMIT_INTAKE.title} (${code}).`);
+});

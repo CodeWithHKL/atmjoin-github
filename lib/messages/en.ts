@@ -1,3 +1,4 @@
+import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
 import { formatRunTime } from "@/lib/run-time";
 import type { IntakeTiming } from "@/lib/intake-timing";
 import { adminMessages } from "./admin";
@@ -7,6 +8,9 @@ import { recruiterMessages } from "./recruiter";
 // User-facing text that is built from data lives here, so Bahasa Malaysia can be added next to it.
 // Static page copy still sits in the data files beside each page section (components/*/data.ts).
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// Shared by the intake page, the apply form and the server error
+const applicationLimitReached = `You already have ${plural(MAX_ACTIVE_APPLICATIONS, "active application")}, the most allowed at one time. Withdraw one, or wait for a result, before you apply again.`;
 
 export const messages = {
   recruiter: recruiterMessages,
@@ -67,6 +71,7 @@ export const messages = {
     title: "My applications",
     intro:
       "Follow each application through the five stages. Results show once a stage is finalized for everyone in the intake.",
+    activeUsed: (active: number) => `${active} of ${MAX_ACTIVE_APPLICATIONS} active applications`,
     empty: "You have not applied to any intake yet.",
     browse: "Browse intakes",
     filterAll: "All",
@@ -311,6 +316,10 @@ export const messages = {
     applyWithdrew:
       "You withdrew an earlier application. You can apply again while this intake is open.",
     applyNeedsProfile: "Complete your applicant profile before you apply.",
+    applyLimit: (active: number) =>
+      `You can have up to ${plural(MAX_ACTIVE_APPLICATIONS, "active application")} at one time. You have ${active === 0 ? "none" : active} now.`,
+    applyLimitReached: applicationLimitReached,
+    myApplications: "Go to my applications",
     profileLink: "Complete your profile",
     applyErrors: {
       invalid: "Something went wrong. Please try again.",
@@ -319,8 +328,7 @@ export const messages = {
       not_found: "This intake is no longer available.",
       not_open: "This intake is not open for applications.",
       already_applied: "You have already applied to this intake.",
-      cap_reached:
-        "You have reached the limit of active applications. Withdraw one, or wait for a result, before you apply again.",
+      cap_reached: applicationLimitReached,
       not_eligible: "You do not meet the requirements for this intake:",
       not_confirmed: "This confirmation was for a different intake. Reload the page and try again.",
       requirements_missing: "This intake needs these before you apply:",

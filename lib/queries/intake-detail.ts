@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaNow, toMalaysiaDateTime } from "@/lib/clock";
 import { prisma } from "@/lib/db";
 import { intakeVisibility } from "@/lib/intake-rules";
+import { countActiveApplicationsOf } from "@/lib/queries/applications";
 import type { PublicIntakeCard } from "@/lib/queries/intakes";
 import { sortRequirements, type RequirementRule } from "@/lib/requirements";
 
@@ -37,7 +38,8 @@ export interface IntakeDetail extends PublicIntakeCard {
  * return null (the page shows "not found"). No staff or applicant data.
  */
 export async function getPublicIntakeDetail(code: string): Promise<IntakeDetail | null> {
-  if (!/^[A-Za-z0-9-]{1,64}$/.test(code)) return null;
+  // Underscore allowed for Air Force codes, such as INT-AIR_FORCE-2026-0001
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(code)) return null;
   const row = await prisma.intake.findFirst({
     where: { code, status: "PUBLISHED" },
     include: INTAKE_DETAIL_INCLUDE,
@@ -108,7 +110,8 @@ export type ApplyPanelState =
   | { kind: "visitor" }
   | { kind: "staff" }
   // alreadyApplied: a live (not withdrawn) application exists. withdrew: they withdrew earlier and may apply again while it is open.
-  | { kind: "applicant"; hasProfile: boolean; alreadyApplied: boolean; withdrew: boolean };
+  // activeCount: applications that count towards the limit, across all intakes.
+  | { kind: "applicant"; hasProfile: boolean; alreadyApplied: boolean; withdrew: boolean; activeCount: number };
 
 /** What the Apply panel should offer the current visitor. Reads the database, so it is never prerendered. */
 export async function getApplyPanelState(intakeId: string): Promise<ApplyPanelState> {
@@ -121,16 +124,20 @@ export async function getApplyPanelState(intakeId: string): Promise<ApplyPanelSt
     select: { id: true },
   });
   if (!profile)
-    return { kind: "applicant", hasProfile: false, alreadyApplied: false, withdrew: false };
-  const existing = await prisma.application.findMany({
-    where: { applicantId: profile.id, intakeId },
-    select: { status: true },
-  });
+    return { kind: "applicant", hasProfile: false, alreadyApplied: false, withdrew: false, activeCount: 0 };
+  const [existing, activeCount] = await Promise.all([
+    prisma.application.findMany({
+      where: { applicantId: profile.id, intakeId },
+      select: { status: true },
+    }),
+    countActiveApplicationsOf(profile.id),
+  ]);
   return {
     kind: "applicant",
     hasProfile: true,
     alreadyApplied: existing.some((application) => application.status !== "WITHDRAWN"),
     withdrew: existing.some((application) => application.status === "WITHDRAWN"),
+    activeCount,
   };
 }
 

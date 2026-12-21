@@ -40,6 +40,13 @@ export const PANEL_SETS: Record<PanelSet["key"], PanelSet> = {
   },
 };
 
+/** Empty open intake for SPM holders, used to show the limit on active applications. */
+export const LIMIT_INTAKE = {
+  branch: "AIR_FORCE",
+  title: "Air Force Enlistment Intake 3/2026",
+  location: "Pangkalan Udara Subang, Selangor",
+} as const satisfies { branch: Branch; title: string; location: string };
+
 export type Pick = (min: number, max: number) => number;
 
 /** Seeded generator, so every load gives the same people and results. */

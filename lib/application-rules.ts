@@ -34,12 +34,16 @@ export function isActiveApplication(application: ApplicationFacts, today: string
   }
 }
 
+export function countActiveApplications(existing: readonly ApplicationFacts[], today: string): number {
+  return existing.filter((application) => isActiveApplication(application, today)).length;
+}
+
 export function canApplyUnderCap(
   existing: readonly ApplicationFacts[],
   today: string,
   cap: number,
 ): boolean {
-  return existing.filter((application) => isActiveApplication(application, today)).length < cap;
+  return countActiveApplications(existing, today) < cap;
 }
 
 /** Withdrawing is allowed while still in progress and before the interview stage. */

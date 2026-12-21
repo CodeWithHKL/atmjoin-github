@@ -112,7 +112,7 @@ export const FAQ_GROUPS: FaqGroupData[] = [
         id: "several-intakes",
         question: "Can I apply for more than one intake?",
         answer:
-          "Yes, up to two active applications at a time An application stops counting once it ends, or if you withdraw it.",
+          "Yes, up to two active applications at a time. An application stops counting once it ends, or if you withdraw it.",
       },
       {
         id: "fee",

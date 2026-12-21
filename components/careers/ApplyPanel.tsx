@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatDateTime } from "@/components/careers/intakes";
 import type { IntakeVisibility } from "@/lib/intake-rules";
+import { MAX_ACTIVE_APPLICATIONS } from "@/lib/config";
 import { messages } from "@/lib/messages/en";
 import type { ApplyPanelState } from "@/lib/queries/intake-detail";
 import type { IntakeConfirmFacts } from "@/components/feedback/intake-confirm";
@@ -49,8 +50,18 @@ export function ApplyPanel({
     body = (
       <>
         <p>{text.applyNeedsProfile}</p>
+        <p className="mt-3 text-sm text-(--muted)">{text.applyLimit(state.activeCount)}</p>
         <Link href="/profile" className={`${linkClass} nd-btn-solid mt-4`}>
           <span>{text.profileLink}</span>
+        </Link>
+      </>
+    );
+  } else if (state.activeCount >= MAX_ACTIVE_APPLICATIONS) {
+    body = (
+      <>
+        <p>{text.applyLimitReached}</p>
+        <Link href="/applications" className={`${linkClass} nd-btn-solid mt-4`}>
+          <span>{text.myApplications}</span>
         </Link>
       </>
     );
@@ -66,6 +77,7 @@ export function ApplyPanel({
         >
           <span>{text.applyStart}</span>
         </Link>
+        <p className="mt-4 text-sm text-(--muted)">{text.applyLimit(state.activeCount)}</p>
       </>
     );
   }
