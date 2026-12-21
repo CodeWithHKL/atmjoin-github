@@ -322,7 +322,7 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 
 ## 2026-12-02 (Photo backgrounds and heading reveal)
 - Page-hero backgrounds in `public/bands/`, shown by `components/site/SectionBackdrop.tsx` (a photo under a theme-token scrim, heavier on the left, so light text keeps AA contrast). All are public domain works of the U.S. military from Wikimedia Commons, the same rule as `public/hero`, resized to 1600 px wide:
-  - `eligibility.jpg` (Eligibility hero): same series, (9050550).jpg (Royal Malaysian Navy recruits, push-ups).
+  - `eligibility.jpg` (Eligibility hero): same series, (9050550).jpg (Royal Malaysian Air Force recruits, push-ups).
   - `careers.jpg` (Careers hero): "Survival in the Tropics- Malaysian Army Shares Essential Jungle Training with U S and Australian Soldiers (9191510).jpg".
   - `guide.jpg` (Guide hero): same series, (9191505).jpg.
   - `life.jpg` (Life in ATM hero): same Survival series, (9191514).jpg.
@@ -396,3 +396,21 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
 - Where a label stood in for missing content, the text now states only how this portal works, or stays general: FAQ answers (age range per intake, no fee to apply, stage dates shown on the Applications page, missing a stage, postings), the standards-by-track table (height, BMI and fitness events set per intake), opening hours ("Monday to Friday, during office hours"), reply time ("usually within a few working days") and reapplying to a later intake. These are PROPOSED wording, not confirmed ATM rules.
 - The pay table lists ranks only until salaries are filled in (`payRanks.ts`); its column appears once any rank has a salary. Rank names still need checking against ATM's real structure.
 - The people, stories, photos and contact details are still invented placeholders; the project report must say so, since the pages no longer do. The privacy and accessibility pages keep their tags (not part of this change).
+
+## 2026-12-22 (Malaysian photos on the Navy and Air Force pages)
+- At the owner's request the photos of foreign personnel on `/branches/navy` and `/branches/air-force` were replaced with Malaysian ones from Wikimedia Commons, all public domain or CC0, some cropped. The heroes and the Su-30MKM photo were already Malaysian and stay. New file names avoid stale image caches. Files in `public/branches/`:
+  - `navy/kd-lekir.jpg`: "Malaysian corvette KD Lekir (F-26) arrives at Pearl Harbor, Hawaii (USA), 27 June 2022 (220627-N-EE352-1039).JPG" (public domain).
+  - `navy/bridge-officer.jpg`: "US Navy 100609-N-0995C-002 Royal Malaysian Navy Sub Lt. Syamsul Hari points out equipment on a bridge simulator to Sailors assigned to the guided-missile frigate USS Vandegrift (FFG 48).jpg" (public domain); also on Life in ATM.
+  - `navy/thermal-imager.jpg`: "US Navy 100401-N-8335D-674 Damage Controlman 2nd Class Titan Brockopp shows Royal Malaysian navy sailors a Navy infrared thermal imager.jpg" (public domain).
+  - `navy/warfare-officer.jpg`: "MRF-SEA Marines, Royal Malaysian Armed Forces Continue Rapid Response Planning Process during CARAT Malaysia 2025 (9428573).jpg" (public domain).
+  - `navy/diver.jpg`: "US Navy 110609-N-VP123-086 A Royal Malaysian Navy diver enters the water for a tandem familiarization dive with a U.S. Navy Diver during Cooperatio.jpg" (public domain).
+  - `navy/super-lynx.jpg`: "A Royal Malaysian Navy Super Lynx helicopter prepares to land on the flight deck of the littoral combat ship USS Freedom (LCS 1) in the South China Sea during landing qualifications June 18, 2013, as part 130618-N-PD773-083.jpg" (public domain).
+  - `navy/medics.jpg`: "Sailors conduct emergency medical training. (9095462196).jpg" (public domain); the medics are from the Royal Medical Corps of the Malaysian Armed Forces, not the navy itself.
+  - `navy/instructor.jpg`: "CARAT Malaysia Explosive Ordnance Disposal Practical Demo (8730268).jpg" (public domain).
+  - `air-force/mig-29-formation.jpg`: "Royal Malaysian Air Force MiG-29's show off during the 2012 Singapore Airshow 120215-F-MQ656-003.jpg" (public domain).
+  - `air-force/hornet.jpg`: "F 18 Hornet on display during open day.jpg" (CC0); aircraft on display; no openly licensed photo of Malaysian technicians was found.
+  - `air-force/butterworth.jpg`: "Cope Taufan 140618-F-XT249-549.jpg" (public domain); stand-in: no openly licensed photo of Malaysian controllers was found; the formation includes U.S. aircraft.
+  - `air-force/paskau.jpg`: "65th Merdeka Day 2022 Picture 51.jpg" (CC0).
+  - `air-force/loadmaster.jpg`: "A Royal Malaysian Air Force (RMAF) loadmaster guides the loading of a cargo delivery system bundle onto a RMAF CN-235 transport aircraft at Pochentong Air Base, Cambodia, before the first flights of Pacific 130603-F-ZZ999-002.jpg" (public domain).
+  - `air-force/winch-rescue.jpg`: "Royal Malaysian Air Force Cpl. Shahzaihar Zainol, a combat air rescueman, recovers Capt. Daniel Parrish, 67th Fighter Squadron F-15C pilot, as part of Exercise Cope Taufan 2012 at TUDM Butterworth.jpg" (public domain).
+  - `air-force/map-planning.jpg`: "RMAF-USAF Cope Taufan 2012 (120411-F-LX290-008).jpg" (public domain).

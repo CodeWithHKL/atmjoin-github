@@ -73,9 +73,9 @@ export const SERVICE_THEMES: ServiceTheme[] = [
   {
     title: "Serving the nation",
     text: "Your work protects the country and helps communities in times of need, on land, at sea and in the air.",
-    image: "/branches/navy/seamanship.jpg",
-    alt: "Navy crew plotting a course on a ship's bridge",
-    position: "50% 50%",
+    image: "/branches/navy/bridge-officer.jpg",
+    alt: "Royal Malaysian Navy officer pointing out equipment on a bridge simulator",
+    position: "50% 25%",
   },
 ];
 
