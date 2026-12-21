@@ -9,6 +9,7 @@ import { getStageResultDetail, listStageWorklist } from "@/lib/queries/stages";
 import { IntakeSearchForm } from "./IntakeSearchForm";
 import { IntakeWorkspace } from "./IntakeWorkspace";
 import { ResultForm } from "./ResultForm";
+import { ResultOutcomeBadge } from "./ResultOutcomeBadge";
 import { StageResultSummary } from "./StageResultSummary";
 
 const text = messages.recruiter.stages;
@@ -114,9 +115,7 @@ export async function StageWorklist({
                                 : text.documentsComplete}
                             </span>
                           )}
-                          <span className="border border-(--line) px-2.5 py-1">
-                            {text.outcome[row.outcome]}
-                          </span>
+                          <ResultOutcomeBadge outcome={row.outcome} />
                           {row.locked && (
                             <span className="border border-(--line) px-2.5 py-1">
                               {text.locked}
