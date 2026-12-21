@@ -2,29 +2,28 @@ import { describe, expect, it } from "vitest";
 import { draftErrors, draftToValue, isDraftEmpty, valueToDraft } from "@/lib/requirement-drafts";
 import { INFO_ITEMS } from "@/lib/requirements";
 
-function keys() {
-  let next = 0;
-  return () => `k${(next += 1)}`;
-}
-
 describe("requirement drafts", () => {
   it("starts every item blank, and a blank draft counts as empty", () => {
     for (const item of INFO_ITEMS) {
-      const draft = valueToDraft(item, null, keys());
+      const draft = valueToDraft(item, null);
       expect(draft.item).toBe(item);
       expect(isDraftEmpty(draft)).toBe(true);
     }
   });
 
+  it("builds the same draft each time, so the server and the browser agree on field ids", () => {
+    for (const item of INFO_ITEMS) expect(valueToDraft(item, null)).toEqual(valueToDraft(item, null));
+  });
+
   it("round-trips a saved value through the form", () => {
     const value = { year: 2021, subjects: [{ subject: "Sejarah", grade: "A" }, { subject: "Matematik", grade: "B+" }] };
-    const draft = valueToDraft("SPM_RESULTS", value, keys());
+    const draft = valueToDraft("SPM_RESULTS", value);
     expect(draft).toEqual({
       item: "SPM_RESULTS",
       year: "2021",
       subjects: [
-        { key: "k1", subject: "Sejarah", grade: "A" },
-        { key: "k2", subject: "Matematik", grade: "B+" },
+        { key: "row-1", subject: "Sejarah", grade: "A" },
+        { key: "row-2", subject: "Matematik", grade: "B+" },
       ],
     });
     expect(draftToValue(draft)).toEqual(value);
@@ -32,7 +31,7 @@ describe("requirement drafts", () => {
   });
 
   it("drops the spare empty row of a list", () => {
-    const draft = valueToDraft("SPORTS_COCURRICULAR", null, keys());
+    const draft = valueToDraft("SPORTS_COCURRICULAR", null);
     if (draft.item !== "SPORTS_COCURRICULAR") throw new Error("wrong item");
     draft.activities.push({ key: "x", activity: "Kadet Polis", level: "STATE" });
     expect(draftToValue(draft)).toEqual({ activities: [{ activity: "Kadet Polis", level: "STATE" }] });
@@ -46,13 +45,13 @@ describe("requirement drafts", () => {
 
   it("never pre-ticks the truthful confirmation, and asks for details of a yes", () => {
     const saved = { criminalRecord: false, drugInvolvement: false, bankruptcy: false, chronicIllness: true, details: "Asthma", truthful: true };
-    const draft = valueToDraft("DECLARATIONS", saved, keys());
+    const draft = valueToDraft("DECLARATIONS", saved);
     expect(draft).toMatchObject({ chronicIllness: true, details: "Asthma", truthful: false });
     expect(draftErrors(draft)).toEqual(["truthful"]);
     expect(draftErrors({ ...draft, truthful: true, details: " " } as typeof draft)).toEqual(["details"]);
   });
 
   it("ignores a saved value that no longer fits the item", () => {
-    expect(valueToDraft("MARITAL_STATUS", { status: "ENGAGED" }, keys())).toEqual({ item: "MARITAL_STATUS", status: "" });
+    expect(valueToDraft("MARITAL_STATUS", { status: "ENGAGED" })).toEqual({ item: "MARITAL_STATUS", status: "" });
   });
 });

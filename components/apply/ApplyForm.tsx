@@ -19,7 +19,6 @@ import {
 import type { InfoItem } from "@/lib/requirements";
 
 const text = messages.applyForm;
-const newKey = () => crypto.randomUUID();
 
 export interface ApplyFormItem {
   item: InfoItem;
@@ -64,7 +63,7 @@ export function ApplyForm({
   const alertRef = useRef<HTMLDivElement>(null);
   const [drafts, setDrafts] = useState<Partial<Record<InfoItem, AnswerDraft>>>(() =>
     Object.fromEntries(
-      items.map((entry) => [entry.item, valueToDraft(entry.item, entry.prefill, newKey)]),
+      items.map((entry) => [entry.item, valueToDraft(entry.item, entry.prefill)]),
     ),
   );
   const [invalid, setInvalid] = useState<Partial<Record<InfoItem, string[]>>>({});

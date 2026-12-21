@@ -42,8 +42,11 @@ function assertNever(value: never): never {
 // An empty box becomes NaN, which the schema rejects on that field
 const toNumber = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
 
-/** A blank draft, or one filled from a saved value. `newKey` makes list-row keys (injectable for tests). */
-export function valueToDraft(item: InfoItem, value: unknown, newKey: () => string): AnswerDraft {
+// Field ids use these keys, so they must be the same on the server and in the browser to avoid a hydration mismatch
+const startingRowKey = (position: number) => `row-${position + 1}`;
+
+/** A blank draft, or one filled from a saved value. */
+export function valueToDraft(item: InfoItem, value: unknown): AnswerDraft {
   const parsed = value === null || value === undefined ? null : INFO_ITEM_SCHEMAS[item].safeParse(value);
   const saved = parsed?.success ? parsed.data : null;
   switch (item) {
@@ -57,8 +60,8 @@ export function valueToDraft(item: InfoItem, value: unknown, newKey: () => strin
     }
     case "SPM_RESULTS": {
       const v = saved as InfoAnswer<"SPM_RESULTS"> | null;
-      const subjects = v?.subjects.map((entry) => ({ key: newKey(), subject: entry.subject, grade: entry.grade })) ?? [];
-      return { item, year: v ? String(v.year) : "", subjects: subjects.length > 0 ? subjects : [{ key: newKey(), subject: "", grade: "" }] };
+      const subjects = v?.subjects.map((entry, position) => ({ key: startingRowKey(position), subject: entry.subject, grade: entry.grade })) ?? [];
+      return { item, year: v ? String(v.year) : "", subjects: subjects.length > 0 ? subjects : [{ key: startingRowKey(0), subject: "", grade: "" }] };
     }
     case "FIELD_OF_STUDY": {
       const v = saved as InfoAnswer<"FIELD_OF_STUDY"> | null;
@@ -83,8 +86,8 @@ export function valueToDraft(item: InfoItem, value: unknown, newKey: () => strin
     }
     case "SPORTS_COCURRICULAR": {
       const v = saved as InfoAnswer<"SPORTS_COCURRICULAR"> | null;
-      const activities = v?.activities.map((entry) => ({ key: newKey(), activity: entry.activity, level: entry.level })) ?? [];
-      return { item, activities: activities.length > 0 ? activities : [{ key: newKey(), activity: "", level: "" }] };
+      const activities = v?.activities.map((entry, position) => ({ key: startingRowKey(position), activity: entry.activity, level: entry.level })) ?? [];
+      return { item, activities: activities.length > 0 ? activities : [{ key: startingRowKey(0), activity: "", level: "" }] };
     }
     default:
       return assertNever(item);

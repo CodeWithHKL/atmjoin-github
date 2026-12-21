@@ -12,13 +12,12 @@ import { draftErrors, draftToValue, valueToDraft } from "@/lib/requirement-draft
 import type { InfoItem } from "@/lib/requirements";
 
 const text = messages.profile;
-const newKey = () => crypto.randomUUID();
 
 // One saved answer the apply form starts from. Saved on its own, so an error stays next to its item.
 export function ProfileAnswerItem({ item, saved }: { item: InfoItem; saved: unknown }) {
   const router = useRouter();
   const { confirm, notify } = useFeedback();
-  const [draft, setDraft] = useState(() => valueToDraft(item, saved, newKey));
+  const [draft, setDraft] = useState(() => valueToDraft(item, saved));
   const [invalid, setInvalid] = useState<string[]>([]);
   const [message, setMessage] = useState<ActionMessage | null>(null);
   const [pending, startTransition] = useTransition();
@@ -50,7 +49,7 @@ export function ProfileAnswerItem({ item, saved }: { item: InfoItem; saved: unkn
     startTransition(async () => {
       const result = await saveProfileAnswers({ [item]: null });
       if (result.ok) {
-        setDraft(valueToDraft(item, null, newKey));
+        setDraft(valueToDraft(item, null));
         setInvalid([]);
         notify({ tone: "success", title: text.itemCleared(label) });
         router.refresh();
