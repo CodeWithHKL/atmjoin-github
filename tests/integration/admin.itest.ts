@@ -471,6 +471,13 @@ describe("announcements and notifications", () => {
     const listed = await listMyNotifications({});
     expect(listed.total).toBe(2);
     expect(listed.items.every((row) => row.kind === "announcement.posted" && !row.read)).toBe(true);
+    // Each notification carries its message, and each announcement links to its unread notification.
+    for (const row of listed.items) {
+      expect(row.announcement?.body).toBe(row.announcement?.title === "First notice" ? "One" : "Two");
+    }
+    expect(listed.items.map((row) => row.announcement?.title).sort()).toEqual(["First notice", "Second notice"]);
+    const unreadIds = async () => (await listMyAnnouncements({})).items.map((row) => row.unreadNotificationId);
+    expect((await unreadIds()).sort()).toEqual(listed.items.map((row) => row.id).sort());
 
     // Another user's notification id matches nothing.
     const theirs = await prisma.notification.findFirstOrThrow({ where: { userId: people[1].userId } });
@@ -483,6 +490,13 @@ describe("announcements and notifications", () => {
     expect((await listMyNotifications({ unreadOnly: "true" })).total).toBe(1);
     expect(await markAllNotificationsRead()).toEqual({ ok: true, updated: 1 });
     expect(await countMyUnreadNotifications()).toBe(0);
+    expect(await unreadIds()).toEqual([null, null]);
+    // A rejected applicant keeps the notification but can no longer read the message.
+    await prisma.application.update({
+      where: { id: people[0].applicationId },
+      data: { status: "REJECTED", rejectedAtStage: "VERIFICATION" },
+    });
+    expect((await listMyNotifications({})).items.map((row) => row.announcement)).toEqual([null, null]);
     // The other applicant's notifications are untouched.
     signInAs(people[1].userId);
     expect(await countMyUnreadNotifications()).toBe(2);

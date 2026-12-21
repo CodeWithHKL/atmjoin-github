@@ -5,6 +5,7 @@ import { PortalPage } from "@/components/portal/PortalPage";
 import { messages } from "@/lib/messages/en";
 import { listMyAnnouncements } from "@/lib/queries/announcements";
 import { listMyNotifications } from "@/lib/queries/notifications";
+import { AnnouncementItem } from "./AnnouncementItem";
 import { describeNotification, formatWhen } from "./describe";
 import { MarkAllReadButton, MarkReadButton } from "./ReadButtons";
 
@@ -37,7 +38,8 @@ export async function NotificationsContent({ searchParams }: { searchParams: Pro
   return (
     <PortalPage title={text.title} intro={text.intro} notApplicant={messages.notApplicant}>
       <FilterChips
-        label="Show"
+        label={text.filterLabel}
+        hideLabel
         options={VIEWS}
         activeId={view}
         hrefFor={(id) => hrefFor(id as View, 1)}
@@ -73,18 +75,28 @@ async function NotificationList({ view, page }: { view: View; page: string | und
             key={item.id}
             className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4"
           >
-            <div>
-              <p className={item.read ? "" : "font-semibold"}>
-                {!item.read && (
-                  <span className="mr-2 bg-(--accent) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--on-accent)">
-                    {text.unreadBadge}
-                  </span>
-                )}
-                {describeNotification(item.kind, item.params)}
-              </p>
-              <p className="mt-1 text-sm text-(--muted)">{formatWhen(item.createdAt)}</p>
-            </div>
-            {!item.read && <MarkReadButton notificationId={item.id} />}
+            {item.announcement ? (
+              <AnnouncementItem
+                title={item.announcement.title}
+                intakeTitle={item.announcement.intakeTitle}
+                body={item.announcement.body}
+                when={formatWhen(item.createdAt)}
+                unreadNotificationId={item.read ? null : item.id}
+              />
+            ) : (
+              <div>
+                <p className={item.read ? "" : "font-semibold"}>
+                  {!item.read && (
+                    <span className="mr-2 bg-(--accent) px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-(--on-accent)">
+                      {text.unreadBadge}
+                    </span>
+                  )}
+                  {describeNotification(item.kind, item.params)}
+                </p>
+                <p className="mt-1 text-sm text-(--muted)">{formatWhen(item.createdAt)}</p>
+              </div>
+            )}
+            {!item.read && !item.announcement && <MarkReadButton notificationId={item.id} />}
           </li>
         ))}
       </ul>
@@ -97,23 +109,22 @@ async function NotificationList({ view, page }: { view: View; page: string | und
   );
 }
 
-// Announcements are plain text written by recruiters, rendered escaped
+// Includes announcements posted before the applicant applied, which have no notification
 async function AnnouncementList({ page }: { page: string | undefined }) {
   const result = await listMyAnnouncements({ page });
   if (result.total === 0) return <p className="text-(--muted)">{text.announcementsEmpty}</p>;
   return (
     <>
-      <ul className="space-y-6">
+      <ul className="divide-y divide-(--line) border-y border-(--line)">
         {result.items.map((announcement) => (
-          <li key={announcement.id} className="border border-(--line) p-6">
-            <p className="text-sm text-(--muted)">
-              {text.announcementFrom(announcement.intakeTitle)} ·{" "}
-              {formatWhen(announcement.createdAt)}
-            </p>
-            <h2 className="mt-1 font-(family-name:--font-rajdhani) text-2xl font-bold uppercase tracking-tight">
-              {announcement.title}
-            </h2>
-            <p className="mt-2 whitespace-pre-line">{announcement.body}</p>
+          <li key={announcement.id} className="flex py-4">
+            <AnnouncementItem
+              title={announcement.title}
+              intakeTitle={announcement.intakeTitle}
+              body={announcement.body}
+              when={formatWhen(announcement.createdAt)}
+              unreadNotificationId={announcement.unreadNotificationId}
+            />
           </li>
         ))}
       </ul>

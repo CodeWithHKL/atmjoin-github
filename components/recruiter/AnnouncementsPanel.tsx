@@ -46,10 +46,10 @@ export async function AnnouncementsPanel({
                   {result.items.map((announcement) => (
                     <li key={announcement.id} className="border border-(--line) p-5">
                       <p className="text-sm text-(--muted)">{formatWhen(announcement.createdAt)}</p>
-                      <h3 className="font-(family-name:--font-rajdhani) text-xl font-bold uppercase tracking-tight">
+                      <h3 className="font-(family-name:--font-rajdhani) text-xl font-bold uppercase tracking-tight wrap-anywhere">
                         {announcement.title}
                       </h3>
-                      <p className="mt-1 whitespace-pre-line">{announcement.body}</p>
+                      <p className="mt-1 whitespace-pre-line wrap-anywhere">{announcement.body}</p>
                     </li>
                   ))}
                 </ul>

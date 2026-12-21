@@ -190,7 +190,8 @@ export const messages = {
     unreadBadge: "New",
     announcementsTitle: "Announcements",
     announcementsEmpty: "No announcements.",
-    announcementFrom: (intake: string) => `About ${intake}`,
+    announcementHeading: (title: string) => `Announcement: ${title}`,
+    filterLabel: "Show",
     text: {
       "stage.passed": (stage: string) => `You passed the ${stage} stage and moved to the next one.`,
       "stage.rejected": (stage: string) =>

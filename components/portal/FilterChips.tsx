@@ -13,15 +13,24 @@ export function FilterChips({
   options,
   activeId,
   hrefFor,
+  hideLabel = false,
 }: {
   label: string;
   options: ChipOption[];
   activeId: string;
   hrefFor: (id: string) => string;
+  /** Keeps the label for screen readers only. */
+  hideLabel?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-      <p className="w-20 shrink-0 font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--muted)">
+      <p
+        className={
+          hideLabel
+            ? "sr-only"
+            : "w-20 shrink-0 font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-widest text-(--muted)"
+        }
+      >
         {label}
       </p>
       <ul className="flex flex-wrap gap-2">
