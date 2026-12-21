@@ -16,6 +16,7 @@ const SLIDES = [
     title: "Be the nation's\nfrontline",
     text: "Stand where it matters most. Join the Malaysian Armed Forces and become part of the force that keeps the nation safe, on land, at sea and in the air.",
     cta: "Start Your Journey",
+    href: "/careers/intakes",
   },
   {
     src: "/hero/army-radio.jpg",
@@ -23,6 +24,7 @@ const SLIDES = [
     title: "Lead with courage",
     text: "Step up as a commissioned officer. Train with the best, take on responsibility early, and build a career that serves the nation with purpose.",
     cta: "Explore Army Officer",
+    href: "/careers/tracks#officer",
   },
   {
     src: "/hero/navy.jpg",
@@ -30,6 +32,7 @@ const SLIDES = [
     title: "Command the seas",
     text: "Guard Malaysia's waters aboard modern ships. From the bridge to the engine room, the Navy trains you for roles you won't find anywhere else.",
     cta: "Explore Navy Careers",
+    href: "/branches/navy",
   },
   {
     src: "/hero/airforce.jpg",
@@ -37,6 +40,7 @@ const SLIDES = [
     title: "Take to the skies",
     text: "Fly, maintain and support the aircraft that protect our airspace and answer the call in times of crisis, from pilots to ground engineers.",
     cta: "Explore Air Force",
+    href: "/branches/air-force",
   },
   {
     src: "/hero/army-artillery.jpg",
@@ -44,6 +48,7 @@ const SLIDES = [
     title: "Stand with your team",
     text: "Serve alongside people who have your back. Join the Army as enlisted personnel and gain skills, discipline and brotherhood for life.",
     cta: "Explore Enlistment",
+    href: "/careers/tracks#enlistment",
   },
   {
     src: "/hero/su30mkm.jpg",
@@ -51,6 +56,7 @@ const SLIDES = [
     title: "Work with cutting edge technology",
     text: "Work on advanced aircraft like the Su-30MKM, the multirole fighter at the heart of Malaysia's air power. Bring your engineering or technical skills to the teams that keep our skies protected.",
     cta: "Become a Specialist",
+    href: "/careers/tracks#specialist",
   },
   {
     src: "/hero/benefits.jpg",
@@ -58,13 +64,15 @@ const SLIDES = [
     title: "A career that looks after you",
     text: "Learn new skills, gain professional qualifications and be supported with healthcare and benefits for you and your family. Serving the nation also builds your future.",
     cta: "See Benefits",
+    href: "/life-in-atm/benefits",
   },
   {
     src: "/hero/army-jungle.jpg",
     alt: "Malaysian Army soldiers sharing jungle training with international partners",
     title: "Train alongside the world",
     text: "Take part in joint exercises with partner nations, share skills and build friendships that reach far beyond Malaysia's borders.",
-    cta: "Explore Overseas Missions",
+    cta: "Explore Life in ATM",
+    href: "/life-in-atm",
   },
 ];
 
@@ -150,7 +158,7 @@ export function HeroCarousel() {
                 {s.text}
               </p>
               <Link
-                href="#"
+                href={s.href}
                 className="group mt-10 inline-flex items-center gap-3 bg-(--accent) px-6 py-4 font-(family-name:--font-rajdhani) text-sm font-bold uppercase tracking-wider text-(--on-light) transition-[filter] hover:brightness-110 sm:px-8 sm:text-base"
               >
                 {s.cta}
