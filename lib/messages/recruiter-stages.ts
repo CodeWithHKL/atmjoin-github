@@ -84,7 +84,7 @@ export const recruiterStageMessages = {
     weightKg: "Weight (kg)",
     fitForService: "Fit for service",
     doctorNote: "Doctor's note",
-    runSeconds: "2.4 km run (seconds)",
+    runTime: "2.4 km run",
     pushUps: "Push-ups",
     sitUps: "Sit-ups",
     derived: "Pass or fail is worked out from the intake criteria when you save.",

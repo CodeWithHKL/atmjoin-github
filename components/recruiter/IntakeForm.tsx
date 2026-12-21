@@ -17,9 +17,11 @@ import { IntakeRequirementFields } from "./IntakeRequirementFields";
 import type { EducationLevel, RequirementItem, Track } from "@/generated/prisma/enums";
 import type { IntakeFieldLocks, LockReason } from "@/lib/intake-rules";
 import { messages } from "@/lib/messages/en";
+import { parseRunTime } from "@/lib/run-time";
 import { defaultMaxAge, trackEducationRule } from "@/lib/track-rules";
 import { intakeInputSchema } from "@/lib/validation/intake";
 import type { RequirementRule } from "@/lib/requirements";
+import { RunTimeField } from "./RunTimeField";
 import {
   defaultIntakeInput,
   toFormValues,
@@ -62,12 +64,12 @@ function toInput(values: FormValues): unknown {
     bmiMax: num(values.bmiMax),
     benchmarks: {
       MALE: {
-        maxRunSeconds: num(values.maleRun),
+        maxRunSeconds: parseRunTime(values.maleRun),
         minPushUps: num(values.malePushUps),
         minSitUps: num(values.maleSitUps),
       },
       FEMALE: {
-        maxRunSeconds: num(values.femaleRun),
+        maxRunSeconds: parseRunTime(values.femaleRun),
         minPushUps: num(values.femalePushUps),
         minSitUps: num(values.femaleSitUps),
       },
@@ -185,7 +187,8 @@ export function IntakeForm({
       const next: Partial<Record<keyof FormValues | "weights", string>> = {};
       for (const issue of parsed.error.issues) {
         const field = fieldFor(issue.path);
-        if (field && !next[field]) next[field] = issue.message;
+        if (field && !next[field])
+          next[field] = field === "maleRun" || field === "femaleRun" ? text.runTimeError : issue.message;
       }
       setErrors(next);
       setOverlaps([]);
@@ -462,13 +465,11 @@ export function IntakeForm({
             <h3 className="font-(family-name:--font-rajdhani) text-lg font-bold uppercase tracking-wide">
               {label}
             </h3>
-            <TextField
+            <RunTimeField
               id={`${prefix}Run`}
-              type="number"
-              min="1"
-              label={text.runSeconds}
+              label={text.runTime}
               value={values[`${prefix}Run`]}
-              onChange={(event) => set(`${prefix}Run`, event.target.value)}
+              onChange={(value) => set(`${prefix}Run`, value)}
               disabled={criteriaLocked}
               labelAddon={criteriaBadge}
               error={error(`${prefix}Run`)}

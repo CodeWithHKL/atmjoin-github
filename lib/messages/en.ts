@@ -1,3 +1,4 @@
+import { formatRunTime } from "@/lib/run-time";
 import type { IntakeTiming } from "@/lib/intake-timing";
 import { adminMessages } from "./admin";
 import { findYourFitMessages } from "./find-your-fit";
@@ -479,8 +480,7 @@ export const messages = {
     PHYSICAL: "Physical",
     INTERVIEW: "Interview",
   },
-  runTime: (seconds: number) =>
-    `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`,
+  runTime: formatRunTime,
   intakeTiming(timing: IntakeTiming): string {
     switch (timing.kind) {
       case "opens_in":

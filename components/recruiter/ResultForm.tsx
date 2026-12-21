@@ -8,6 +8,8 @@ import { ActionFeedback, type ActionMessage } from "@/components/feedback/Action
 import type { Stage } from "@/generated/prisma/enums";
 import { messages } from "@/lib/messages/en";
 import type { StageResultDetail } from "@/lib/queries/stages";
+import { formatRunTime, parseRunTime } from "@/lib/run-time";
+import { RunTimeField } from "./RunTimeField";
 
 const text = messages.recruiter.stages;
 
@@ -37,7 +39,9 @@ export function ResultForm({
   const [weightKg, setWeightKg] = useState(str(detail?.weightKg));
   const [fit, setFit] = useState(detail?.fitForService ?? true);
   const [doctorNote, setDoctorNote] = useState(detail?.doctorNote ?? "");
-  const [runSeconds, setRunSeconds] = useState(str(detail?.runSeconds));
+  const [runTime, setRunTime] = useState(
+    typeof detail?.runSeconds === "number" ? formatRunTime(detail.runSeconds) : "",
+  );
   const [pushUps, setPushUps] = useState(str(detail?.pushUps));
   const [sitUps, setSitUps] = useState(str(detail?.sitUps));
   const [remark, setRemark] = useState("");
@@ -64,7 +68,7 @@ export function ResultForm({
         return {
           ...base,
           stage,
-          runSeconds: num(runSeconds),
+          runSeconds: parseRunTime(runTime),
           pushUps: num(pushUps),
           sitUps: num(sitUps),
         };
@@ -166,14 +170,9 @@ export function ResultForm({
         )}
         {stage === "PHYSICAL" && (
           <>
-            <TextField
-              id={`${id}-run`}
-              type="number"
-              min="1"
-              label={text.runSeconds}
-              value={runSeconds}
-              onChange={(event) => setRunSeconds(event.target.value)}
-            />
+            <div className="sm:col-span-2 sm:max-w-sm">
+              <RunTimeField id={`${id}-run`} label={text.runTime} value={runTime} onChange={setRunTime} />
+            </div>
             <TextField
               id={`${id}-pushups`}
               type="number"

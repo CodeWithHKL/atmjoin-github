@@ -59,7 +59,8 @@ test("an applicant is taken from application to an accepted offer by a recruiter
       await page.getByLabel("Weight (kg)").fill("55");
     });
     await enterAndFinalize(recruiter, intake.id, "physical", "Physical", async (page) => {
-      await page.getByLabel("2.4 km run (seconds)").fill("800");
+      await page.getByLabel("Minutes").selectOption("13");
+      await page.getByLabel("Seconds").selectOption("20");
       await page.getByLabel("Push-ups").fill("20");
       await page.getByLabel("Sit-ups").fill("30");
     });

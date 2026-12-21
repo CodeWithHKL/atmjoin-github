@@ -4,6 +4,7 @@ import { recruiterStageMessages } from "./recruiter-stages";
 
 // Text for the recruiter screens. Built text lives here so Bahasa Malaysia can be added next to it.
 export const recruiterMessages = {
+  runTimeField: { minutes: "Minutes", seconds: "Seconds", choose: "Choose" },
   ...recruiterStageMessages,
   ...recruiterAnalyticsMessages,
   notRecruiter: "This page is for recruiter accounts.",
@@ -92,7 +93,7 @@ export const recruiterMessages = {
     sectionScoringIntro:
       "Aptitude, physical, interview and academic weights must add up to 100. Medical is pass or fail with no weight.",
     sectionBenchmarks: "Physical benchmarks",
-    sectionBenchmarksIntro: "Run time is the longest allowed time for 2.4 km, in seconds.",
+    sectionBenchmarksIntro: "Run time is the longest allowed time for 2.4 km.",
     sectionRequirements: "What applicants must provide",
     sectionRequirementsIntro:
       "Every intake already needs the applicant's profile (name, IC, date of birth, gender, citizenship, education, contact), an IC copy, an academic certificate and a photo. Choose anything extra here. The list cannot change once the first application arrives.",
@@ -129,7 +130,8 @@ export const recruiterMessages = {
     weightTotal: (n: number) => `Total ${n} of 100`,
     male: "Male",
     female: "Female",
-    runSeconds: "Run, at most (seconds)",
+    runTime: "2.4 km run, at most",
+    runTimeError: "Choose the minutes and seconds.",
     pushUps: "Push-ups, at least",
     sitUps: "Sit-ups, at least",
     education: { SPM: "SPM or equivalent", DIPLOMA: "Diploma", DEGREE: "Degree" },

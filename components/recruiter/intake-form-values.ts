@@ -1,6 +1,7 @@
 import type { EducationLevel, RequirementItem, Track } from "@/generated/prisma/enums";
 import { addDays } from "@/lib/clock";
 import { ALL_REQUIREMENT_ITEMS, type RequirementRule } from "@/lib/requirements";
+import { formatRunTime } from "@/lib/run-time";
 import { defaultMaxAge } from "@/lib/track-rules";
 import type { IntakeInput } from "@/lib/validation/intake";
 
@@ -24,6 +25,7 @@ export interface FormValues {
   minHeightCm: string;
   bmiMin: string;
   bmiMax: string;
+  /** Run times are "minutes:seconds". */
   maleRun: string;
   malePushUps: string;
   maleSitUps: string;
@@ -54,10 +56,10 @@ export function toFormValues(input: IntakeInput): FormValues {
     minHeightCm: str(input.minHeightCm),
     bmiMin: str(input.bmiMin),
     bmiMax: str(input.bmiMax),
-    maleRun: str(input.benchmarks.MALE.maxRunSeconds),
+    maleRun: formatRunTime(input.benchmarks.MALE.maxRunSeconds),
     malePushUps: str(input.benchmarks.MALE.minPushUps),
     maleSitUps: str(input.benchmarks.MALE.minSitUps),
-    femaleRun: str(input.benchmarks.FEMALE.maxRunSeconds),
+    femaleRun: formatRunTime(input.benchmarks.FEMALE.maxRunSeconds),
     femalePushUps: str(input.benchmarks.FEMALE.minPushUps),
     femaleSitUps: str(input.benchmarks.FEMALE.minSitUps),
   };
