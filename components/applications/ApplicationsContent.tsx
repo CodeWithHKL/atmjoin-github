@@ -70,12 +70,14 @@ async function ApplicationList({ status, page }: { status: string; page: string 
         </ul>
       ) : (
         <div className="mt-8 border border-(--line) bg-(--sub) px-6 py-14 text-center">
-          <p className="text-(--muted)">{text.empty}</p>
+          <p className="text-(--muted)">
+            {status ? text.emptyFiltered(text.status[status as ApplicationStatus]) : text.empty}
+          </p>
           <Link
-            href="/careers/intakes"
+            href={status ? "/applications" : "/careers/intakes"}
             className="nd-btn-wipe nd-btn-solid mt-6 inline-flex items-center font-(family-name:--font-rajdhani) sm:px-8"
           >
-            <span>{text.browse}</span>
+            <span>{status ? text.showAll : text.browse}</span>
           </Link>
         </div>
       )}

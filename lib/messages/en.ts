@@ -73,6 +73,8 @@ export const messages = {
     info: "A stage's result appears once the stage is finalized for everyone in the intake. An application stops counting towards your limit once it ends or you withdraw it.",
     activeUsed: (active: number) => `${active} of ${MAX_ACTIVE_APPLICATIONS} active applications`,
     empty: "You have not applied to any intake yet.",
+    emptyFiltered: (status: string) => `You have no ${status.toLowerCase()} applications.`,
+    showAll: "Show all applications",
     browse: "Browse intakes",
     filterAll: "All",
     status: {
