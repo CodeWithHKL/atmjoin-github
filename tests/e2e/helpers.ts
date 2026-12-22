@@ -8,9 +8,8 @@ export async function signUpWithProfile(page: Page): Promise<void> {
   await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
   await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/");
-
-  await page.goto("/profile");
+  // New accounts land on their profile, which must be filled in before applying
+  await expect(page).toHaveURL("/profile");
   await page.getByLabel("Full name").fill("E2E Person");
   await page.getByLabel("IC number").fill(String(stamp).padStart(12, "0").slice(-12));
   await page.getByLabel("Date of birth").fill("2003-06-15");
@@ -67,7 +66,7 @@ export async function logInAs(page: Page, email: string): Promise<void> {
     ? "/recruiter/intakes"
     : email.startsWith("admin@")
       ? "/admin/metrics"
-      : "/";
+      : "/applications";
   await expect(page).toHaveURL(home);
 }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
-import { logIn } from "@/app/actions/auth";
+import { logInAfterSignup } from "@/app/actions/auth";
 import { signUpApplicant } from "@/app/actions/applicant-signup";
 import { ActionFeedback } from "@/components/feedback/ActionFeedback";
 import { PASSWORD_MIN_LENGTH } from "@/lib/config";
@@ -41,8 +41,8 @@ export function SignupForm() {
         else setError(created.error === "email_taken" ? text.errors.emailTaken : text.errors.signupInvalid);
         return;
       }
-      // Signed in straight away; the action redirects on success
-      const result = await logIn(formData);
+      // On success the action redirects to the profile
+      const result = await logInAfterSignup(formData);
       setError(text.errors[result.error]);
     });
   };

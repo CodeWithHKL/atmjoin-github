@@ -6,7 +6,7 @@ test("a new applicant completes a profile and sees the saved message", async ({ 
   await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
   await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/profile");
 
   await page.goto("/profile");
   await page.getByLabel("Full name").fill("E2E Person");
@@ -27,7 +27,7 @@ test("an invalid IC number highlights the field", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill("a-long-enough-password");
   await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/profile");
 
   await page.goto("/profile");
   await page.getByLabel("Full name").fill("E2E Person");

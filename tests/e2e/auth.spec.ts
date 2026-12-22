@@ -12,7 +12,7 @@ test("a visitor can sign up, is logged in, and can log out", async ({ page }) =>
   await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await page.getByRole("button", { name: "Create account" }).click();
 
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/profile");
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Logout" }).click();
   // Asks first; cancelling keeps the session
@@ -51,7 +51,7 @@ test("the demo applicant can log in", async ({ page }) => {
   await page.getByLabel("Email").fill("applicant@demo.atmjoin.test");
   await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/applications");
   await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
 });
 
@@ -72,7 +72,7 @@ test("signup asks for the password twice and refuses a mismatch", async ({ page 
   await page.getByLabel("Confirm password").fill("a-long-enough-password");
   await expect(page.getByText("The two passwords do not match.")).toHaveCount(0);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/profile");
 });
 
 test("login and signup sit on a full-page poster in a glass card, and only signup repeats the password", async ({
@@ -116,7 +116,7 @@ test("a weak password of enough length is still accepted: the meter only advises
   await page.getByLabel("Confirm password").fill("password123");
   await expect(page.getByTestId("password-strength")).toContainText("Weak");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/profile");
 });
 
 test("the login page has no strength meter", async ({ page }) => {

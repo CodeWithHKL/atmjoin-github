@@ -414,3 +414,6 @@ Each entry: date, decision, status (CONFIRMED by project owner / PROPOSED assump
   - `air-force/loadmaster.jpg`: "A Royal Malaysian Air Force (RMAF) loadmaster guides the loading of a cargo delivery system bundle onto a RMAF CN-235 transport aircraft at Pochentong Air Base, Cambodia, before the first flights of Pacific 130603-F-ZZ999-002.jpg" (public domain).
   - `air-force/winch-rescue.jpg`: "Royal Malaysian Air Force Cpl. Shahzaihar Zainol, a combat air rescueman, recovers Capt. Daniel Parrish, 67th Fighter Squadron F-15C pilot, as part of Exercise Cope Taufan 2012 at TUDM Butterworth.jpg" (public domain).
   - `air-force/map-planning.jpg`: "RMAF-USAF Cope Taufan 2012 (120411-F-LX290-008).jpg" (public domain).
+
+## 2026-12-22 (Applicants land on their applications; new accounts on their profile)
+- After logging in, an applicant goes to `/applications` (My applications), where progress, schedule and offers are. Straight after signup, a new account goes to `/profile` instead, because nobody can apply until the profile is filled in (`logInAfterSignup` in `app/actions/auth.ts`). Replaces "Applicants still land on the home page" from 2026-12-03. Owner asked for it on 2026-12-22.

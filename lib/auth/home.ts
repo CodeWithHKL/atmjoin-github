@@ -1,10 +1,10 @@
 import type { Role } from "@/generated/prisma/enums";
 
-/** Where each role lands after logging in: staff go straight to their own area, applicants to the home page. */
+/** Landing page for each role after login. */
 export function homePathFor(role: Role): string {
   switch (role) {
     case "applicant":
-      return "/";
+      return "/applications";
     case "recruiter":
       return "/recruiter/intakes";
     case "super_admin":
