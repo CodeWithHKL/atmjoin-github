@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { effectiveOffer, freePlaces, type ApplicationFacts } from "@/lib/application-rules";
+import { intakeSearchWhere } from "@/lib/applicant-search";
 import { requireRecruiter } from "@/lib/auth/authz";
 import { dateOnlyToString, malaysiaNow, malaysiaToday } from "@/lib/clock";
 import { prisma } from "@/lib/db";
@@ -9,8 +10,11 @@ import type { FinalizeBlocker } from "@/lib/pipeline";
 import type { RejectionReason, SelectionDecision } from "@/lib/selection";
 import { evaluateFinalSelection, selectedPoints } from "@/lib/selection-data";
 
+const searchSchema = z.string().trim().max(80).optional().catch(undefined);
+
 const previewFilterSchema = z.object({
   decision: z.enum(["SELECTED", "REJECTED"]).optional().catch(undefined),
+  q: searchSchema,
   page: pageParamSchema,
 });
 
@@ -47,8 +51,20 @@ export async function previewFinalSelection(intakeId: string, rawFilters: unknow
   const counts: Record<SelectionDecision, number> = { SELECTED: 0, REJECTED: 0 };
   for (const decision of evaluation.decisions) counts[decision.decision] += 1;
 
+  // Search filters the rows but keeps each rank from the full ranking
+  const matching = filters.q
+    ? new Set(
+        (
+          await prisma.application.findMany({
+            where: { intakeId: intake.id, ...intakeSearchWhere(filters.q) },
+            select: { id: true },
+          })
+        ).map((application) => application.id),
+      )
+    : null;
   const shown = evaluation.decisions
     .filter((decision) => !filters.decision || decision.decision === filters.decision)
+    .filter((decision) => !matching || matching.has(decision.id))
     .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.id.localeCompare(b.id));
   const window = pageWindow(filters.page);
   const slice = shown.slice(window.skip, window.skip + window.take);
@@ -100,7 +116,7 @@ export async function getSelectionSummary(intakeId: string): Promise<SelectionSu
   return { quota: intake.quota, heldPlaces: intake.quota - free, freePlaces: free };
 }
 
-const selectionListFilterSchema = z.object({ page: pageParamSchema });
+const selectionListFilterSchema = z.object({ q: searchSchema, page: pageParamSchema });
 
 export interface SelectionRow {
   applicationId: string;
@@ -120,7 +136,7 @@ export async function listSelection(intakeId: string, rawFilters: unknown): Prom
   if (!intake) return null;
 
   const today = malaysiaToday();
-  const where: Prisma.ApplicationWhereInput = { intakeId: intake.id, status: "SELECTED" };
+  const where: Prisma.ApplicationWhereInput = { intakeId: intake.id, status: "SELECTED", ...intakeSearchWhere(filters.q) };
   const [rows, total] = await Promise.all([
     prisma.application.findMany({
       where,

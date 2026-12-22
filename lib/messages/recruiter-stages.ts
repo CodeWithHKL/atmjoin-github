@@ -168,6 +168,10 @@ export const recruiterStageMessages = {
     rank: "Rank",
     points: "Points",
     reasonLabel: "Reason",
+    search: "Find an applicant by name or application code",
+    searchButton: "Search",
+    clearSearch: "Clear",
+    noMatches: "No applicants match your search.",
     reasons: {
       FAILED_INTERVIEW: "Did not pass the interview",
       INCOMPLETE_RESULTS: "Did not pass every stage",

@@ -408,3 +408,28 @@ describe("what applicants see", () => {
 async function signInAsRecruiter(cohort: Cohort): Promise<void> {
   signInAs(cohort.recruiterId);
 }
+
+describe("search", () => {
+  it("finds an applicant by code and keeps their rank from the full ranking, before and after confirming", async () => {
+    const cohort = await cohortAtInterview(4, 3);
+    await scoreInterviews(cohort);
+    const second = await prisma.application.findUniqueOrThrow({
+      where: { id: cohort.people[1].applicationId },
+      select: { code: true },
+    });
+
+    const preview = await previewFinalSelection(cohort.intakeId, { q: second.code.toLowerCase() });
+    if (!preview?.ok) throw new Error("preview failed");
+    expect(preview.rows.items.map((row) => [row.applicationId, row.rank])).toEqual([[cohort.people[1].applicationId, 2]]);
+    expect(preview.rows.total).toBe(1);
+    // The totals cover the whole intake, not the search
+    expect(preview.counts).toEqual({ SELECTED: 3, REJECTED: 1 });
+
+    const none = await previewFinalSelection(cohort.intakeId, { q: "no such applicant" });
+    expect(none?.ok && none.rows.items).toEqual([]);
+
+    await finalizeInterview({ intakeId: cohort.intakeId, fingerprint: preview.fingerprint });
+    const listed = await listSelection(cohort.intakeId, { q: second.code });
+    expect(listed?.items.map((row) => [row.applicationId, row.rank])).toEqual([[cohort.people[1].applicationId, 2]]);
+  });
+});

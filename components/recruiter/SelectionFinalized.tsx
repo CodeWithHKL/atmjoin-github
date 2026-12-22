@@ -5,6 +5,7 @@ import { firstParam, type SearchParams } from "@/components/portal/search-params
 import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { messages } from "@/lib/messages/en";
 import { getSelectionSummary, listSelection } from "@/lib/queries/selection";
+import { IntakeSearchForm } from "./IntakeSearchForm";
 
 const text = messages.recruiter.selection;
 
@@ -15,17 +16,20 @@ export async function SelectionFinalized({
   intakeId: string;
   query: SearchParams;
 }) {
+  const q = (firstParam(query.q) ?? "").trim().slice(0, 80);
+  const basePath = `/recruiter/intakes/${intakeId}/selection`;
   const [summary, result] = await Promise.all([
     getSelectionSummary(intakeId),
-    listSelection(intakeId, { page: firstParam(query.page) }),
+    listSelection(intakeId, { q, page: firstParam(query.page) }),
   ]);
   if (!summary || !result) return null;
 
   const hrefFor = (page: number) => {
     const search = new URLSearchParams();
+    if (q) search.set("q", q);
     if (page > 1) search.set("page", String(page));
     const suffix = search.toString();
-    return `/recruiter/intakes/${intakeId}/selection${suffix ? `?${suffix}` : ""}`;
+    return `${basePath}${suffix ? `?${suffix}` : ""}`;
   };
 
   return (
@@ -58,8 +62,20 @@ export async function SelectionFinalized({
         </HeadingWithInfo>
       </div>
 
+      <div className="mt-6">
+        <IntakeSearchForm
+          basePath={basePath}
+          query={q}
+          filterName="decision"
+          filterValue=""
+          label={text.search}
+          buttonLabel={text.searchButton}
+          clearLabel={text.clearSearch}
+        />
+      </div>
+
       {result.items.length === 0 ? (
-        <p className="mt-6 text-(--muted)">{text.empty}</p>
+        <p className="mt-6 text-(--muted)">{q ? text.noMatches : text.empty}</p>
       ) : (
         <div className="mt-6 overflow-x-auto">
           <table className="w-full text-left">

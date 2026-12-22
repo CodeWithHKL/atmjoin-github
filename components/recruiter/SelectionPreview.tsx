@@ -6,6 +6,7 @@ import { HeadingWithInfo } from "@/components/portal/HeadingWithInfo";
 import { messages } from "@/lib/messages/en";
 import { previewFinalSelection } from "@/lib/queries/selection";
 import { describeBlocker } from "./blockers";
+import { IntakeSearchForm } from "./IntakeSearchForm";
 import { ConfirmSelectionButton } from "./SelectionActions";
 
 const text = messages.recruiter.selection;
@@ -22,8 +23,11 @@ export async function SelectionPreview({
   query: SearchParams;
 }) {
   const decision = DECISIONS.find((value) => value === firstParam(query.decision)) ?? "";
+  const q = (firstParam(query.q) ?? "").trim().slice(0, 80);
+  const basePath = `/recruiter/intakes/${intakeId}/selection`;
   const preview = await previewFinalSelection(intakeId, {
     decision: decision || undefined,
+    q,
     page: firstParam(query.page),
   });
   if (!preview) return null;
@@ -31,9 +35,10 @@ export async function SelectionPreview({
   const hrefFor = (next: string, page: number) => {
     const search = new URLSearchParams();
     if (next) search.set("decision", next);
+    if (q) search.set("q", q);
     if (page > 1) search.set("page", String(page));
     const suffix = search.toString();
-    return `/recruiter/intakes/${intakeId}/selection${suffix ? `?${suffix}` : ""}`;
+    return `${basePath}${suffix ? `?${suffix}` : ""}`;
   };
 
   return (
@@ -80,6 +85,20 @@ export async function SelectionPreview({
               hrefFor={(next) => hrefFor(next, 1)}
             />
           </div>
+          <div className="mt-6">
+            <IntakeSearchForm
+              basePath={basePath}
+              query={q}
+              filterName="decision"
+              filterValue={decision}
+              label={text.search}
+              buttonLabel={text.searchButton}
+              clearLabel={text.clearSearch}
+            />
+          </div>
+          {preview.rows.items.length === 0 && q && (
+            <p className="mt-6 text-(--muted)">{text.noMatches}</p>
+          )}
           <table className="mt-6 w-full text-left">
             <thead>
               <tr className="border-b border-(--line) text-sm text-(--muted)">
