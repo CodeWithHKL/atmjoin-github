@@ -47,7 +47,7 @@ Captured in the light theme from the showcase demo data (every name and number i
 
 **Applicants**
 - Explore branches, careers, eligibility and step-by-step guides without signing in
-- "Find your fit" quiz that suggests a branch and track
+- "Find your fit" quiz that suggests a branch and track, and lists the open intakes whose criteria match the answers
 - Sign up, keep one profile, upload documents (PDF, JPEG, PNG)
 - Apply to open intakes of any branch. Eligibility (age, education, CGPA) is checked on the server
 - Track each application through the five stages, see the schedule for the next step, and receive in-app notifications
@@ -59,7 +59,7 @@ Captured in the light theme from the showcase demo data (every name and number i
 - Cancel an intake created in error (before final selection), with a reason shown to applicants and a typed confirmation
 - Enter the result of each offline assessment per applicant, flag results for review, and finalize each stage for the whole intake
 - Search stage worklists and applicant lists by name, email, application code or full IC number
-- Preview and confirm the ranked final selection, then follow each offer to its deadline
+- Preview, search and confirm the ranked final selection, then follow each offer to its deadline
 - Post announcements and view branch and intake analytics, filtered by year
 
 **Super admin**
@@ -130,8 +130,8 @@ flowchart TB
 - Irreversible actions ask for confirmation in the interface
 
 **Testing**
-- 214 unit tests cover the pure rules: eligibility, the stage gate, outcome derivation, scoring and ranking, offer rules, the post-login landing page, intake edit locks, Find Your Fit scoring, document type detection, pagination and date handling
-- 155 integration tests run every Server Action against a real PostgreSQL database (a separate test database that is created automatically). They cover role and branch isolation, double submission and concurrent finalize, selection, intake cancellation, worklist search, the stored time of intake dates, immediate effect of deactivation, the application cap, document access rules and that no sensitive value leaks into logs or audit text
+- 228 unit tests cover the pure rules: eligibility, the stage gate, outcome derivation, scoring and ranking, offer rules, the post-login landing page, intake edit locks, Find Your Fit scoring, document type detection, pagination and date handling
+- 158 integration tests run every Server Action against a real PostgreSQL database (a separate test database that is created automatically). They cover role and branch isolation, double submission and concurrent finalize, selection, intake cancellation, worklist search, the stored time of intake dates, immediate effect of deactivation, the application cap, document access rules and that no sensitive value leaks into logs or audit text
 - 72 Playwright end-to-end tests drive the real browser, including a full journey from application through all five stages to an accepted offer, and every sitemap link
 
 ## Stack
@@ -182,6 +182,8 @@ These scripts push fake data through the real Server Actions against your dev da
 | `scripts/demo-bulk.demo.ts` | One large cohort (150 applicants, quota 100) left ready for final selection |
 | `scripts/demo-documents.demo.ts` | Three sample documents for each applicant of the demo-data intake |
 
+`scripts/demo-realistic.demo.ts` is not for a fresh setup: it rebuilds intakes in an existing copy of the development database.
+
 The showcase and documents scripts read three images from `DEMO_DOCS_DIR` (default: the project root): `IC Demo.jpg`, `Passport Image Demo.jpg` and `SPM Certificate Demo.jpg`. They are not in the repository, so supply your own placeholders.
 
 ```bash
@@ -228,7 +230,7 @@ Confirm the recruitment rules with the organisation (including whether a waitlis
 
 ## Credits
 
-Several of the photographs behind the public page heroes and bands are public domain works of the U.S. military from Wikimedia Commons, taken during joint exercises with Malaysian forces.
+Several of the photographs behind the public page heroes and bands are public domain works of the U.S. military from Wikimedia Commons, taken during joint exercises with Malaysian forces. The sources of the Navy and Air Force page photographs (public domain or CC0) are listed in [docs/decisions.md](docs/decisions.md).
 
 ## Design decisions
 
